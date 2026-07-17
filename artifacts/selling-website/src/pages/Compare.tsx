@@ -3,6 +3,7 @@ import { useGetPackages } from '@workspace/api-client-react';
 import { Check, Minus } from 'lucide-react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 export default function Compare() {
   const { data: packages, isLoading } = useGetPackages();
@@ -11,7 +12,7 @@ export default function Compare() {
     return (
       <AppLayout>
         <div className="container mx-auto px-4 py-24 flex justify-center">
-          <div className="animate-pulse w-full h-96 bg-muted rounded-xl" />
+          <div className="animate-pulse w-full h-96 bg-slate-100 rounded-3xl" />
         </div>
       </AppLayout>
     );
@@ -24,42 +25,58 @@ export default function Compare() {
 
   return (
     <AppLayout>
-      <div className="bg-background py-20 border-b border-border">
-        <div className="container mx-auto px-4 text-center max-w-3xl">
-          <h1 className="font-display text-4xl font-bold mb-4">Compare Plans</h1>
-          <p className="text-muted-foreground text-lg">Find the exact features you need. From basic attendance to enterprise-grade compliance.</p>
+      <div className="relative overflow-hidden bg-background pt-24 pb-20 border-b border-border">
+        <div className="absolute inset-0 bg-dot-pattern opacity-40 pointer-events-none" />
+        <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-gradient-to-br from-purple-100 via-pink-50 to-transparent rounded-full blur-[80px] opacity-50 -translate-y-1/2 -translate-x-1/3" />
+        <div className="container mx-auto px-4 text-center max-w-3xl relative z-10">
+          <div className="text-sm font-bold tracking-wider text-[var(--color-compliance)] uppercase mb-4">Detailed Comparison</div>
+          <h1 className="font-display text-5xl md:text-6xl font-bold mb-6 text-slate-800">
+            Find the <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-compliance)] to-[var(--color-highlight)]">exact features</span> you need
+          </h1>
+          <p className="text-slate-600 text-lg md:text-xl">
+            From basic attendance to enterprise-grade compliance.
+          </p>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-16 overflow-x-auto">
-        <div className="min-w-[800px]">
+      <div className="container mx-auto px-4 py-16 overflow-x-auto pb-32">
+        <div className="min-w-[800px] max-w-6xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr>
-                <th className="p-6 bg-card border-b border-border w-1/4 sticky left-0 z-10 font-display text-xl">Features</th>
-                {publicPackages.map(pkg => (
-                  <th key={pkg.id} className="p-6 bg-card border-b border-border text-center">
-                    <div className="font-display text-xl mb-2">{pkg.name}</div>
-                    <div className="text-sm text-muted-foreground font-normal mb-4">{pkg.employeeLimits}</div>
-                    <Link href={`/checkout?packageId=${pkg.id}&cycle=annual`}>
-                      <Button variant={pkg.marketingBadges?.length > 0 ? "default" : "outline"} className="w-full">Get Started</Button>
-                    </Link>
-                  </th>
-                ))}
+                <th className="p-8 bg-slate-50 border-b border-slate-200 w-1/4 sticky left-0 z-10 font-display text-2xl text-slate-800 shadow-[1px_0_0_0_var(--color-border)]">Features</th>
+                {publicPackages.map((pkg, idx) => {
+                  const isHighlighted = pkg.marketingBadges?.length > 0;
+                  return (
+                    <th key={pkg.id} className={cn("p-8 border-b border-slate-200 text-center relative", isHighlighted ? "bg-green-50/30" : "bg-white")}>
+                      {isHighlighted && (
+                        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[var(--color-payroll)] to-[var(--color-performance)]" />
+                      )}
+                      <div className="font-display text-2xl font-bold mb-2 text-slate-800">{pkg.name}</div>
+                      <div className="text-sm text-slate-500 font-medium mb-6">{pkg.employeeLimits}</div>
+                      <Link href={pkg.tier === 'custom' || !pkg.prices?.annual ? '/contact' : `/checkout?packageId=${pkg.id}&cycle=annual`}>
+                        <Button className={cn("w-full rounded-full font-bold", isHighlighted ? "bg-[var(--color-payroll)] hover:bg-[var(--color-payroll)]/90 text-white border-0" : "bg-slate-100 hover:bg-slate-200 text-slate-800")}>
+                          {pkg.tier === 'custom' || !pkg.prices?.annual ? 'Contact Sales' : 'Get Started'}
+                        </Button>
+                      </Link>
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
             <tbody>
               {allFeatures.map((feat, i) => (
-                <tr key={i} className="hover:bg-muted/50 transition-colors">
-                  <td className="p-6 border-b border-border font-medium text-sm sticky left-0 bg-background z-10">{feat}</td>
-                  {publicPackages.map(pkg => {
+                <tr key={i} className="hover:bg-slate-50/50 transition-colors group">
+                  <td className="p-6 border-b border-slate-100 font-medium text-slate-700 sticky left-0 bg-white group-hover:bg-slate-50/50 z-10 shadow-[1px_0_0_0_var(--color-border)]">{feat}</td>
+                  {publicPackages.map((pkg, idx) => {
                     const hasFeat = pkg.comparisonHighlights.includes(feat);
+                    const isHighlighted = pkg.marketingBadges?.length > 0;
                     return (
-                      <td key={pkg.id} className="p-6 border-b border-border text-center">
+                      <td key={pkg.id} className={cn("p-6 border-b border-slate-100 text-center", isHighlighted ? "bg-green-50/10 group-hover:bg-green-50/30" : "")}>
                         {hasFeat ? (
-                          <Check className="w-5 h-5 text-success mx-auto" />
+                          <Check className="w-5 h-5 text-[var(--color-payroll)] mx-auto" />
                         ) : (
-                          <Minus className="w-5 h-5 text-muted-foreground/30 mx-auto" />
+                          <Minus className="w-5 h-5 text-slate-300 mx-auto" />
                         )}
                       </td>
                     );
@@ -67,12 +84,15 @@ export default function Compare() {
                 </tr>
               ))}
               <tr>
-                <td className="p-6 border-b border-border font-medium text-sm sticky left-0 bg-background z-10">Support Level</td>
-                {publicPackages.map(pkg => (
-                  <td key={pkg.id} className="p-6 border-b border-border text-center text-sm font-medium">
-                    {pkg.supportLevel}
-                  </td>
-                ))}
+                <td className="p-6 font-bold text-slate-800 sticky left-0 bg-slate-50 z-10 shadow-[1px_0_0_0_var(--color-border)] rounded-bl-3xl">Support Level</td>
+                {publicPackages.map((pkg, idx) => {
+                  const isHighlighted = pkg.marketingBadges?.length > 0;
+                  return (
+                    <td key={pkg.id} className={cn("p-6 text-center text-sm font-bold text-slate-700", isHighlighted ? "bg-green-50/30" : "bg-slate-50", idx === publicPackages.length - 1 ? "rounded-br-3xl" : "")}>
+                      {pkg.supportLevel}
+                    </td>
+                  );
+                })}
               </tr>
             </tbody>
           </table>

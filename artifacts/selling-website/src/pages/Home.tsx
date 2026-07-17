@@ -491,6 +491,7 @@ export default function Home() {
             {packages ? packages.slice(0, 3).map((pkg, i) => {
               const isPopular = i === 1;
               const price = isAnnual ? pkg.prices?.annual : pkg.prices?.monthly;
+              const isCustom = pkg.tier === 'custom' || !price;
               
               return (
                 <div key={pkg.id} className={`relative rounded-3xl bg-white ${isPopular ? 'border-2 border-primary shadow-xl md:-translate-y-4' : 'border border-slate-200 shadow-sm'} p-8`}>
@@ -503,11 +504,17 @@ export default function Home() {
                   <p className="text-slate-500 text-sm mb-6 h-10">{pkg.publicDescription}</p>
                   
                   <div className="mb-8">
-                    <span className="text-4xl font-display font-bold text-slate-800">
-                      ₹{price?.toLocaleString('en-IN') || '0'}
-                    </span>
-                    <span className="text-slate-500">/mo</span>
-                    {isAnnual && <div className="text-sm text-green-600 font-medium mt-1">Billed annually</div>}
+                    {isCustom ? (
+                      <span className="text-4xl font-display font-bold text-slate-800">Custom</span>
+                    ) : (
+                      <>
+                        <span className="text-4xl font-display font-bold text-slate-800">
+                          ₹{price?.toLocaleString('en-IN')}
+                        </span>
+                        <span className="text-slate-500">/mo</span>
+                        {isAnnual && <div className="text-sm text-green-600 font-medium mt-1">Billed annually</div>}
+                      </>
+                    )}
                   </div>
                   
                   <ul className="space-y-4 mb-8">
@@ -519,9 +526,9 @@ export default function Home() {
                     ))}
                   </ul>
                   
-                  <Link href={pkg.name.toLowerCase().includes('enterprise') ? '/contact' : '/checkout'}>
+                  <Link href={isCustom ? '/contact' : `/checkout?packageId=${pkg.id}&cycle=${isAnnual ? 'annual' : 'monthly'}`}>
                     <Button className={`w-full rounded-full h-12 border-0 ${isPopular ? 'bg-primary hover:bg-primary/90 text-white' : 'bg-slate-100 text-slate-800 hover:bg-slate-200'}`}>
-                      {pkg.name.toLowerCase().includes('enterprise') ? 'Contact Sales' : 'Get Started'}
+                      {isCustom ? 'Contact Sales' : 'Get Started'}
                     </Button>
                   </Link>
                 </div>
@@ -661,19 +668,26 @@ export default function Home() {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { tag: 'Guide', title: 'The 2026 Guide to Indian Payroll Compliance', color: 'from-blue-500 to-indigo-600' },
-              { tag: 'Case Study', title: 'How Nexus scaled from 50 to 500 employees', color: 'from-emerald-500 to-teal-600' },
-              { tag: 'Webinar', title: 'Mastering the New Labour Codes', color: 'from-orange-500 to-red-600' },
-              { tag: 'Report', title: 'State of Employee Engagement in IT', color: 'from-purple-500 to-pink-600' },
+              { tag: 'Guide', category: 'Payroll', title: 'The 2026 Guide to Indian Payroll Compliance', color: 'from-[var(--color-core-hr)] to-[var(--color-compliance)]', icon: FileText },
+              { tag: 'Case Study', category: 'Culture', title: 'How Nexus scaled from 50 to 500 employees', color: 'from-[var(--color-payroll)] to-[var(--color-performance)]', icon: Users },
+              { tag: 'Webinar', category: 'Compliance', title: 'Mastering the New Labour Codes', color: 'from-[var(--color-recruitment)] to-[var(--color-attendance)]', icon: Video },
+              { tag: 'Report', category: 'AI & Data', title: 'State of Employee Engagement in IT', color: 'from-[var(--color-compliance)] to-pink-500', icon: BarChart3 },
             ].map((article, i) => (
               <div key={i} className="group cursor-pointer">
-                <div className={`h-48 rounded-2xl mb-4 bg-gradient-to-br ${article.color} p-6 flex flex-col justify-between transform transition-transform group-hover:-translate-y-2`}>
-                  <span className="inline-block bg-white/20 text-white backdrop-blur-sm px-3 py-1 rounded-full text-xs font-medium self-start">
-                    {article.tag}
-                  </span>
-                  <ArrowUpRight className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity self-end" />
+                <div className={`h-56 rounded-2xl mb-4 bg-gradient-to-br ${article.color} p-6 flex flex-col justify-between transform transition-transform group-hover:-translate-y-2 relative overflow-hidden`}>
+                  <div className="absolute inset-0 opacity-20 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSJub25lIi8+CjxjaXJjbGUgY3g9IjEiIGN5PSIxIiByPSIxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4=')]"></div>
+                  <div className="relative z-10 flex justify-between items-start">
+                    <span className="inline-block bg-white/20 text-white backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border border-white/30">
+                      {article.category}
+                    </span>
+                    <ArrowUpRight className="w-5 h-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </div>
+                  <div className="relative z-10 self-end opacity-50 mt-auto">
+                     <article.icon className="w-16 h-16 text-white" strokeWidth={1} />
+                  </div>
                 </div>
-                <h3 className="font-bold text-slate-800 text-lg group-hover:text-primary transition-colors">{article.title}</h3>
+                <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">{article.tag}</div>
+                <h3 className="font-bold text-slate-800 text-lg group-hover:text-[var(--color-core-hr)] transition-colors">{article.title}</h3>
               </div>
             ))}
           </div>

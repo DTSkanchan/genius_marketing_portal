@@ -15,7 +15,7 @@ function Navbar() {
     { href: '/modules', label: 'Products' },
     { href: '/modules/hr', label: 'Modules' },
     { href: '/pricing', label: 'Pricing' },
-    { href: '/modules/performance', label: 'Performance' },
+    { href: '/modules#performance', label: 'Performance' },
     { href: '/compare', label: 'Compare' },
     { href: '/contact', label: 'Contact' },
   ];
@@ -118,7 +118,7 @@ function Footer() {
             <ul className="space-y-4 text-sm">
               <li><Link href="/modules/hr" className="hover:text-primary transition-colors">For HR Leaders</Link></li>
               <li><Link href="/modules/cfo" className="hover:text-primary transition-colors">For CFOs</Link></li>
-              <li><Link href="/about" className="hover:text-primary transition-colors">About Us</Link></li>
+              <li><Link href="/contact" className="hover:text-primary transition-colors">About Us</Link></li>
               <li><Link href="/contact" className="hover:text-primary transition-colors">Contact Sales</Link></li>
             </ul>
           </div>
