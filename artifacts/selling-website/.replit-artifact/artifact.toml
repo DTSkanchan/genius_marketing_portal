@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "GeniusPayHR Website"
+version = "1.0.0"
+id = "artifacts/selling-website"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24488
+
+[services.development]
+run = "pnpm --filter @workspace/selling-website run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/selling-website", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/selling-website/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24488"
+BASE_PATH = "/"

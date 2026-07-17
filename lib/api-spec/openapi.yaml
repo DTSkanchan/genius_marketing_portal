@@ -3,20 +3,24 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: GeniusPayHR Selling Website public API (prototype, mock Admin integration)
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: public
+  - name: leads
+  - name: demo
+  - name: trial
+  - name: orders
+  - name: tracking
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +28,211 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /public/packages:
+    get:
+      operationId: getPackages
+      tags: [public]
+      summary: Published packages and pricing (read-only, from Admin)
+      responses:
+        "200":
+          description: Packages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Package"
+  /public/modules:
+    get:
+      operationId: getModules
+      tags: [public]
+      summary: Module showcase content
+      responses:
+        "200":
+          description: Modules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ModuleContent"
+  /public/demo-availability:
+    get:
+      operationId: getDemoAvailability
+      tags: [public]
+      summary: Open BD demo slots (from Admin)
+      responses:
+        "200":
+          description: Availability
+      # keep array-of-entity pattern
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BdAvailability"
+  /public/coupons/validate:
+    post:
+      operationId: validateCoupon
+      tags: [public]
+      summary: Validate a coupon code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CouponValidationInput"
+      responses:
+        "200":
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouponValidationResult"
+  /leads:
+    post:
+      operationId: createLead
+      tags: [leads]
+      summary: Create a lead from any entry point (forwarded to Admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeadInput"
+      responses:
+        "201":
+          description: Lead created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+  /demo-requests:
+    post:
+      operationId: createDemoRequest
+      tags: [demo]
+      summary: Submit preferred demo slots (Pending Confirmation in Admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DemoRequestInput"
+      responses:
+        "201":
+          description: Demo request created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoRequest"
+  /trial-requests:
+    post:
+      operationId: createTrialRequest
+      tags: [trial]
+      summary: Trial signup pushed to Admin BD pipeline
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrialRequestInput"
+      responses:
+        "201":
+          description: Trial request created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrialRequest"
+  /trial-requests/verify-otp:
+    post:
+      operationId: verifyTrialOtp
+      tags: [trial]
+      summary: Verify mobile OTP for a trial signup (mocked, accepts 123456)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OtpVerificationInput"
+      responses:
+        "200":
+          description: Verification result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OtpVerificationResult"
+  /orders:
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Create an order with GST computation (test-mode payment)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OnlineOrder"
+  /orders/{orderId}/pay:
+    post:
+      operationId: payOrder
+      tags: [orders]
+      summary: Simulate gateway payment success and generate invoice
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Paid order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OnlineOrder"
+  /orders/{orderId}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Fetch an order / invoice status
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OnlineOrder"
+  /track/events:
+    post:
+      operationId: trackEvent
+      tags: [tracking]
+      summary: Record a visitor tracking event (fire-and-forget)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrackEventInput"
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackAck"
 components:
   schemas:
     HealthStatus:
@@ -31,6 +240,227 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
-
+      required: [status]
+    PackagePrices:
+      type: object
+      required: [monthly, quarterly, annual]
+      properties:
+        monthly: { type: number }
+        quarterly: { type: number }
+        annual: { type: number }
+    Package:
+      type: object
+      required: [id, name, tier, prices, modules, employeeLimits, trialDays, supportLevel, isPubliclyListed, publicDescription, comparisonHighlights, marketingBadges]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        tier: { type: string }
+        prices: { $ref: "#/components/schemas/PackagePrices" }
+        modules:
+          type: array
+          items: { type: string }
+        employeeLimits: { type: string }
+        trialDays: { type: integer }
+        supportLevel: { type: string }
+        isPubliclyListed: { type: boolean }
+        publicDescription: { type: string }
+        comparisonHighlights:
+          type: array
+          items: { type: string }
+        marketingBadges:
+          type: array
+          items: { type: string }
+    ModuleFeature:
+      type: object
+      required: [title, description]
+      properties:
+        title: { type: string }
+        description: { type: string }
+    ModuleContent:
+      type: object
+      required: [id, name, tagline, description, features, personas, isUsp]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        tagline: { type: string }
+        description: { type: string }
+        features:
+          type: array
+          items: { $ref: "#/components/schemas/ModuleFeature" }
+        personas:
+          type: array
+          items: { type: string }
+        isUsp: { type: boolean }
+    DemoSlot:
+      type: object
+      required: [start, end]
+      properties:
+        start: { type: string }
+        end: { type: string }
+    BdAvailability:
+      type: object
+      required: [bdOwnerId, availableSlots]
+      properties:
+        bdOwnerId: { type: string }
+        availableSlots:
+          type: array
+          items: { $ref: "#/components/schemas/DemoSlot" }
+    CouponValidationInput:
+      type: object
+      required: [code, packageId, billingCycle]
+      properties:
+        code: { type: string }
+        packageId: { type: string }
+        billingCycle: { type: string, enum: [monthly, quarterly, annual] }
+    CouponValidationResult:
+      type: object
+      required: [valid, discountPercent, message]
+      properties:
+        valid: { type: boolean }
+        discountPercent: { type: number }
+        message: { type: string }
+    LeadInput:
+      type: object
+      required: [company, contactName, email, phone, entryPoint]
+      properties:
+        company: { type: string }
+        contactName: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        country: { type: string }
+        state: { type: string }
+        city: { type: string }
+        industry: { type: string }
+        employeeCount: { type: ["integer", "null"] }
+        entryPoint: { type: string }
+        interestModule: { type: string }
+        notes: { type: string }
+        visitorScore: { type: ["number", "null"] }
+        hotLeadTriggers:
+          type: array
+          items: { type: string }
+        pageJourney:
+          type: array
+          items: { type: string }
+        utmSource: { type: string }
+        utmMedium: { type: string }
+        utmCampaign: { type: string }
+    Lead:
+      type: object
+      required: [leadId, status, createdAt]
+      properties:
+        leadId: { type: string }
+        status: { type: string }
+        createdAt: { type: string }
+    DemoRequestInput:
+      type: object
+      required: [leadId, preferredSlots, mode, aiAssisted]
+      properties:
+        leadId: { type: string }
+        preferredSlots:
+          type: array
+          items: { $ref: "#/components/schemas/DemoSlot" }
+        mode: { type: string, enum: [online, onsite] }
+        aiAssisted: { type: boolean }
+    DemoRequest:
+      type: object
+      required: [demoRequestId, leadId, status, preferredSlots, createdAt]
+      properties:
+        demoRequestId: { type: string }
+        leadId: { type: string }
+        status: { type: string }
+        preferredSlots:
+          type: array
+          items: { $ref: "#/components/schemas/DemoSlot" }
+        createdAt: { type: string }
+    TrialRequestInput:
+      type: object
+      required: [email, mobile, companySize, industry, modulesRequested]
+      properties:
+        leadId: { type: string }
+        email: { type: string }
+        mobile: { type: string }
+        companyName: { type: string }
+        companySize: { type: string }
+        industry: { type: string }
+        modulesRequested:
+          type: array
+          items: { type: string }
+        trialDays: { type: ["integer", "null"] }
+    TrialRequest:
+      type: object
+      required: [trialRequestId, email, otpVerified, provisioningStatus, trialDays, createdAt]
+      properties:
+        trialRequestId: { type: string }
+        email: { type: string }
+        otpVerified: { type: boolean }
+        sandboxUrl: { type: ["string", "null"] }
+        provisioningStatus: { type: string }
+        trialDays: { type: integer }
+        createdAt: { type: string }
+    OtpVerificationInput:
+      type: object
+      required: [trialRequestId, otp]
+      properties:
+        trialRequestId: { type: string }
+        otp: { type: string }
+    OtpVerificationResult:
+      type: object
+      required: [verified, provisioningStatus]
+      properties:
+        verified: { type: boolean }
+        provisioningStatus: { type: string }
+        sandboxUrl: { type: ["string", "null"] }
+    OrderInput:
+      type: object
+      required: [packageId, billingCycle, company, email, gateway]
+      properties:
+        leadId: { type: string }
+        packageId: { type: string }
+        billingCycle: { type: string, enum: [monthly, quarterly, annual] }
+        couponCode: { type: string }
+        company: { type: string }
+        contactName: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        gstin: { type: string }
+        state: { type: string }
+        gateway: { type: string, enum: [razorpay, stripe] }
+    OnlineOrder:
+      type: object
+      required: [orderId, packageId, billingCycle, gross, gst, discount, total, gateway, status]
+      properties:
+        orderId: { type: string }
+        leadId: { type: ["string", "null"] }
+        packageId: { type: string }
+        packageName: { type: string }
+        billingCycle: { type: string }
+        couponCode: { type: ["string", "null"] }
+        gross: { type: number }
+        gst: { type: number }
+        discount: { type: number }
+        total: { type: number }
+        gateway: { type: string }
+        gatewayTxnId: { type: ["string", "null"] }
+        status: { type: string }
+        invoiceUrl: { type: ["string", "null"] }
+        company: { type: string }
+        email: { type: string }
+        createdAt: { type: string }
+    TrackEventInput:
+      type: object
+      required: [sessionId, eventType, page]
+      properties:
+        sessionId: { type: string }
+        eventType: { type: string }
+        page: { type: string }
+        module: { type: string }
+        scrollDepth: { type: ["number", "null"] }
+        utmSource: { type: string }
+        utmMedium: { type: string }
+        utmCampaign: { type: string }
+    TrackAck:
+      type: object
+      required: [accepted]
+      properties:
+        accepted: { type: boolean }

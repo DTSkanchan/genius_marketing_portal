@@ -1,6 +1,6 @@
-# [Project name]
+# GeniusPayHR Selling Website
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Public marketing and lead-conversion site for GeniusPayHR (Indian HRMS/payroll SaaS): module showcase, pricing, demo booking, free trial signup, checkout with GST, chatbot lead capture, and visitor tracking — per the PRD in `attached_assets/`.
 
 ## Run & Operate
 
@@ -22,15 +22,21 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- Frontend: `artifacts/selling-website` (React + Vite + wouter, pages under `src/pages/`, chatbot + tracking under `src/components`/`src/hooks`)
+- API contract: `lib/api-spec/openapi.yaml` (single source of truth)
+- Backend routes: `artifacts/api-server/src/routes/{public,conversions}.ts`
+- Mock Admin data (packages, modules, demo slots, coupons): `artifacts/api-server/src/lib/mockData.ts`
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Prototype phase per PRD §9: all Admin-facing data is mocked in-memory in the api-server with payload shapes matching the Admin contract exactly, so the real API can be swapped in later with no payload changes. No database used.
+- Mock trial OTP is `123456`; payment is simulated via `POST /orders/:id/pay` (no real Razorpay/Stripe keys).
+- GST is 18%, computed server-side at order creation; prototype gross assumes a flat 100-employee count.
+- Coupons: WELCOME10 (10%), GENIUS20 (20%), ANNUAL15 (15%).
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+Home, module showcase with persona filtering (HR/CFO/Compliance Officer), pricing with billing-cycle toggle, competitor compare, gated resources, Book a Demo (pick 2–3 real slots → Pending Confirmation), free trial with OTP + onboarding wizard, checkout with coupon/GST/invoice, contact form, persistent chatbot lead capture, page-view tracking.
 
 ## User preferences
 

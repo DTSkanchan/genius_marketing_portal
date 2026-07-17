@@ -1,0 +1,172 @@
+import { ReactNode } from 'react';
+import { Link, useLocation } from 'wouter';
+import { Menu, X, CheckCircle, Mail, Twitter, Linkedin, Facebook, Instagram, Send } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useState } from 'react';
+import { useTracking } from '@/lib/tracking';
+import { Chatbot } from './Chatbot';
+
+function Navbar() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [location] = useLocation();
+
+  const links = [
+    { href: '/modules', label: 'Products' },
+    { href: '/modules/hr', label: 'Modules' },
+    { href: '/pricing', label: 'Pricing' },
+    { href: '/modules/performance', label: 'Performance' },
+    { href: '/compare', label: 'Compare' },
+    { href: '/contact', label: 'Contact' },
+  ];
+
+  return (
+    <header className="sticky top-0 z-40 w-full backdrop-blur-lg bg-background/80 border-b border-border">
+      <div className="container mx-auto px-4 md:px-6 h-20 flex items-center justify-between">
+        <div className="flex items-center gap-6">
+          <Link href="/" className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-display font-bold text-xl">G</div>
+            <span className="font-display font-bold text-xl tracking-tight text-foreground">GeniusPayHR</span>
+          </Link>
+          <div className="hidden xl:flex items-center gap-1.5 px-3 py-1 bg-green-50 text-green-700 rounded-full border border-green-200 text-xs font-medium">
+            <CheckCircle className="w-3.5 h-3.5" />
+            Trusted by 500+ HR Leaders
+          </div>
+        </div>
+
+        {/* Desktop Nav */}
+        <nav className="hidden lg:flex items-center gap-6">
+          {links.map(link => (
+            <Link key={link.label} href={link.href} className={`text-sm font-medium transition-colors hover:text-primary ${location === link.href ? 'text-primary' : 'text-muted-foreground'}`}>
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="hidden lg:flex items-center gap-4">
+          <Link href="/demo">
+            <Button variant="outline" className="border-primary text-primary hover:bg-primary/5 rounded-full">Book Demo</Button>
+          </Link>
+          <Link href="/trial">
+            <Button className="rounded-full">Sign Up</Button>
+          </Link>
+        </div>
+
+        {/* Mobile Toggle */}
+        <button className="lg:hidden p-2 text-foreground" onClick={() => setIsOpen(!isOpen)}>
+          {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
+      </div>
+
+      {/* Mobile Nav */}
+      {isOpen && (
+        <div className="lg:hidden absolute top-20 left-0 w-full bg-background border-b border-border shadow-lg py-4 px-4 flex flex-col gap-4">
+          {links.map(link => (
+            <Link key={link.label} href={link.href} onClick={() => setIsOpen(false)} className={`text-base font-medium p-2 rounded-md ${location === link.href ? 'bg-primary/5 text-primary' : 'text-foreground'}`}>
+              {link.label}
+            </Link>
+          ))}
+          <hr className="my-2 border-border" />
+          <Link href="/demo" onClick={() => setIsOpen(false)}>
+            <Button variant="outline" className="w-full justify-center border-primary text-primary rounded-full">Book Demo</Button>
+          </Link>
+          <Link href="/trial" onClick={() => setIsOpen(false)}>
+            <Button className="w-full justify-center rounded-full">Sign Up</Button>
+          </Link>
+        </div>
+      )}
+    </header>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="bg-[#0F172A] text-slate-300 pt-20 pb-8">
+      <div className="container mx-auto px-4 md:px-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
+          <div className="lg:col-span-2">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-display font-bold text-xl">G</div>
+              <span className="font-display font-bold text-2xl tracking-tight text-white">GeniusPayHR</span>
+            </div>
+            <p className="text-slate-400 text-sm mb-6 max-w-sm">
+              Streamline • Simplify • Succeed. The definitive HRMS & Payroll solution for modern Indian enterprises.
+            </p>
+            <form className="flex gap-2 max-w-sm" onSubmit={(e) => e.preventDefault()}>
+              <div className="relative flex-1">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <Input type="email" placeholder="Enter your email" className="pl-9 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-400 focus-visible:ring-primary rounded-full h-10" />
+              </div>
+              <Button size="icon" type="submit" className="rounded-full h-10 w-10 shrink-0">
+                <Send className="w-4 h-4" />
+              </Button>
+            </form>
+          </div>
+          
+          <div>
+            <h4 className="font-display font-semibold text-white mb-6">Product</h4>
+            <ul className="space-y-4 text-sm">
+              <li><Link href="/modules" className="hover:text-primary transition-colors">Core HR</Link></li>
+              <li><Link href="/modules" className="hover:text-primary transition-colors">Payroll Processing</Link></li>
+              <li><Link href="/modules" className="hover:text-primary transition-colors">Time & Attendance</Link></li>
+              <li><Link href="/modules" className="hover:text-primary transition-colors">Compliance (PF/ESI)</Link></li>
+            </ul>
+          </div>
+          
+          <div>
+            <h4 className="font-display font-semibold text-white mb-6">Solutions/Company</h4>
+            <ul className="space-y-4 text-sm">
+              <li><Link href="/modules/hr" className="hover:text-primary transition-colors">For HR Leaders</Link></li>
+              <li><Link href="/modules/cfo" className="hover:text-primary transition-colors">For CFOs</Link></li>
+              <li><Link href="/about" className="hover:text-primary transition-colors">About Us</Link></li>
+              <li><Link href="/contact" className="hover:text-primary transition-colors">Contact Sales</Link></li>
+            </ul>
+          </div>
+          
+          <div>
+            <h4 className="font-display font-semibold text-white mb-6">Resources & Legal</h4>
+            <ul className="space-y-4 text-sm">
+              <li><Link href="/resources" className="hover:text-primary transition-colors">Case Studies</Link></li>
+              <li><Link href="/resources" className="hover:text-primary transition-colors">HR Guides</Link></li>
+              <li><Link href="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
+              <li><Link href="/terms" className="hover:text-primary transition-colors">Terms of Service</Link></li>
+            </ul>
+          </div>
+        </div>
+        
+        <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-6 text-sm">
+          <p>© {new Date().getFullYear()} Genius HRTech Limited. All rights reserved.</p>
+          <div className="flex gap-4">
+            <Link href="#" className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-primary hover:text-white transition-colors">
+              <Twitter className="w-4 h-4" />
+            </Link>
+            <Link href="#" className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-primary hover:text-white transition-colors">
+              <Linkedin className="w-4 h-4" />
+            </Link>
+            <Link href="#" className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-primary hover:text-white transition-colors">
+              <Facebook className="w-4 h-4" />
+            </Link>
+            <Link href="#" className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-primary hover:text-white transition-colors">
+              <Instagram className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export function AppLayout({ children }: { children: ReactNode }) {
+  useTracking(); // Initialize tracking for page views
+  
+  return (
+    <div className="min-h-[100dvh] flex flex-col">
+      <Navbar />
+      <main className="flex-1 flex flex-col">
+        {children}
+      </main>
+      <Footer />
+      <Chatbot />
+    </div>
+  );
+}
