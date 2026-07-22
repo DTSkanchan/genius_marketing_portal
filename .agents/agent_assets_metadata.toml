@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "IjqjtklgMxNSd-8_PNijH"
+uri = "file://docs/PRD_Selling_Website_Integration_Scope.md"
+type = "text"
+title = "PRD — Selling Website Integration Scope"
