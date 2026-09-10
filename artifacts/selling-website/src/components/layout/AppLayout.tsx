@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { useState } from 'react';
 import { useTracking } from '@/lib/tracking';
 import { Chatbot } from './Chatbot';
+import { useTheme } from '@/components/ThemeProvider';
 
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -163,7 +164,8 @@ function Footer() {
 }
 
 export function AppLayout({ children }: { children: ReactNode }) {
-  useTracking(); // Initialize tracking for page views
+  const { theme } = useTheme();
+  useTracking(theme); // Initialize tracking for page views and conversion entry
   
   return (
     <div className="min-h-[100dvh] flex flex-col">

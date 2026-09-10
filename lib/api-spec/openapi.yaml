@@ -459,6 +459,16 @@ components:
         utmSource: { type: string }
         utmMedium: { type: string }
         utmCampaign: { type: string }
+        theme: { type: string, enum: [prism, kaleido, human, chooser] }
+        variant: { type: string, enum: [prism, kaleido, human] }
+        previousVariant: { type: string, enum: [prism, kaleido, human, chooser] }
+        location: { type: string, maxLength: 80 }
+        outcome: { type: string, maxLength: 80 }
+        mode: { type: string, maxLength: 40 }
+        companySize: { type: string, maxLength: 40 }
+        industry: { type: string, maxLength: 80 }
+        packageId: { type: string, maxLength: 80 }
+        billingCycle: { type: string, maxLength: 40 }
     TrackAck:
       type: object
       required: [accepted]

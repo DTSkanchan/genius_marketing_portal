@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar, Clock, Video, Building2, CheckCircle } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
+import { useTheme } from '@/components/ThemeProvider';
+import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
 
 const leadSchema = z.object({
   contactName: z.string().min(2, "Name required"),
@@ -23,6 +25,7 @@ export default function Demo() {
   const { data: availabilities, isLoading } = useGetDemoAvailability();
   const createLead = useCreateLead();
   const createDemo = useCreateDemoRequest();
+  const { theme } = useTheme();
   
   const [step, setStep] = useState(1);
   const [selectedSlots, setSelectedSlots] = useState<{start: string, end: string}[]>([]);
@@ -47,6 +50,11 @@ export default function Demo() {
       }
     }, {
       onSuccess: (lead) => {
+        trackAnalyticsEvent('demo_lead_submitted', {
+          theme: analyticsTheme(theme),
+          location: 'demo_form',
+          mode: data.mode,
+        });
         setLeadId(lead.leadId);
         setStep(2);
       }
@@ -65,6 +73,11 @@ export default function Demo() {
       }
     }, {
       onSuccess: () => {
+        trackAnalyticsEvent('demo_booked', {
+          theme: analyticsTheme(theme),
+          location: 'demo_booking',
+          mode: form.getValues().mode,
+        });
         setStep(3);
       }
     });

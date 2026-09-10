@@ -219,7 +219,7 @@ router.post("/track/events", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  req.log.debug({ sessionId: parsed.data.sessionId, eventType: parsed.data.eventType, page: parsed.data.page }, "Visitor event");
+  req.log.info({ analyticsEvent: parsed.data }, "Visitor event");
   res.status(202).json(TrackEventResponse.parse({ accepted: true }));
 });
 

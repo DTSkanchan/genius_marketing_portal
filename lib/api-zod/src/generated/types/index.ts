@@ -29,5 +29,8 @@ export * from './package';
 export * from './packagePrices';
 export * from './trackAck';
 export * from './trackEventInput';
+export * from './trackEventInputPreviousVariant';
+export * from './trackEventInputTheme';
+export * from './trackEventInputVariant';
 export * from './trialRequest';
 export * from './trialRequestInput';

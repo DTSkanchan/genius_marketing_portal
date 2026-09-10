@@ -280,6 +280,22 @@ export const GetOrderResponse = zod.object({
 /**
  * @summary Record a visitor tracking event (fire-and-forget)
  */
+export const trackEventBodyLocationMax = 80;
+
+export const trackEventBodyOutcomeMax = 80;
+
+export const trackEventBodyModeMax = 40;
+
+export const trackEventBodyCompanySizeMax = 40;
+
+export const trackEventBodyIndustryMax = 80;
+
+export const trackEventBodyPackageIdMax = 80;
+
+export const trackEventBodyBillingCycleMax = 40;
+
+
+
 export const TrackEventBody = zod.object({
   "sessionId": zod.string(),
   "eventType": zod.string(),
@@ -288,7 +304,17 @@ export const TrackEventBody = zod.object({
   "scrollDepth": zod.number().nullish(),
   "utmSource": zod.string().optional(),
   "utmMedium": zod.string().optional(),
-  "utmCampaign": zod.string().optional()
+  "utmCampaign": zod.string().optional(),
+  "theme": zod.enum(['prism', 'kaleido', 'human', 'chooser']).optional(),
+  "variant": zod.enum(['prism', 'kaleido', 'human']).optional(),
+  "previousVariant": zod.enum(['prism', 'kaleido', 'human', 'chooser']).optional(),
+  "location": zod.string().max(trackEventBodyLocationMax).optional(),
+  "outcome": zod.string().max(trackEventBodyOutcomeMax).optional(),
+  "mode": zod.string().max(trackEventBodyModeMax).optional(),
+  "companySize": zod.string().max(trackEventBodyCompanySizeMax).optional(),
+  "industry": zod.string().max(trackEventBodyIndustryMax).optional(),
+  "packageId": zod.string().max(trackEventBodyPackageIdMax).optional(),
+  "billingCycle": zod.string().max(trackEventBodyBillingCycleMax).optional()
 })
 
 export const TrackEventResponse = zod.object({

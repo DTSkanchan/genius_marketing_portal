@@ -218,6 +218,35 @@ export interface OnlineOrder {
   createdAt?: string;
 }
 
+export type TrackEventInputTheme = typeof TrackEventInputTheme[keyof typeof TrackEventInputTheme];
+
+
+export const TrackEventInputTheme = {
+  prism: 'prism',
+  kaleido: 'kaleido',
+  human: 'human',
+  chooser: 'chooser',
+} as const;
+
+export type TrackEventInputVariant = typeof TrackEventInputVariant[keyof typeof TrackEventInputVariant];
+
+
+export const TrackEventInputVariant = {
+  prism: 'prism',
+  kaleido: 'kaleido',
+  human: 'human',
+} as const;
+
+export type TrackEventInputPreviousVariant = typeof TrackEventInputPreviousVariant[keyof typeof TrackEventInputPreviousVariant];
+
+
+export const TrackEventInputPreviousVariant = {
+  prism: 'prism',
+  kaleido: 'kaleido',
+  human: 'human',
+  chooser: 'chooser',
+} as const;
+
 export interface TrackEventInput {
   sessionId: string;
   eventType: string;
@@ -228,6 +257,23 @@ export interface TrackEventInput {
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
+  theme?: TrackEventInputTheme;
+  variant?: TrackEventInputVariant;
+  previousVariant?: TrackEventInputPreviousVariant;
+  /** @maxLength 80 */
+  location?: string;
+  /** @maxLength 80 */
+  outcome?: string;
+  /** @maxLength 40 */
+  mode?: string;
+  /** @maxLength 40 */
+  companySize?: string;
+  /** @maxLength 80 */
+  industry?: string;
+  /** @maxLength 80 */
+  packageId?: string;
+  /** @maxLength 40 */
+  billingCycle?: string;
 }
 
 export interface TrackAck {

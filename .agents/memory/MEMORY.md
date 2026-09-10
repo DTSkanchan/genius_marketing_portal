@@ -1,0 +1,1 @@
+- [API codegen ESM paths](api-codegen-esm-paths.md) — Orval config must use ESM-native paths and type-only imports to avoid destructive input-resolution failures.

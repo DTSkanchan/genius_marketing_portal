@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Rocket, ShieldCheck, ArrowRight, CheckCircle, ExternalLink, Shield } from 'lucide-react';
 import { Link } from 'wouter';
+import { useTheme } from '@/components/ThemeProvider';
+import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
 
 const signupSchema = z.object({
   email: z.string().email("Valid email required"),
@@ -30,6 +32,7 @@ export default function Trial() {
 
   const createTrial = useCreateTrialRequest();
   const verifyOtp = useVerifyTrialOtp();
+  const { theme } = useTheme();
 
   const signupForm = useForm<z.infer<typeof signupSchema>>({
     resolver: zodResolver(signupSchema),
@@ -49,6 +52,12 @@ export default function Trial() {
       }
     }, {
       onSuccess: (res) => {
+        trackAnalyticsEvent('trial_requested', {
+          theme: analyticsTheme(theme),
+          location: 'trial_form',
+          company_size: data.companySize,
+          industry: data.industry,
+        });
         setTrialReqId(res.trialRequestId);
         setStep(2);
       }
@@ -65,6 +74,10 @@ export default function Trial() {
     }, {
       onSuccess: (res) => {
         if (res.verified) {
+          trackAnalyticsEvent('trial_activated', {
+            theme: analyticsTheme(theme),
+            location: 'trial_verification',
+          });
           setSandboxUrl(res.sandboxUrl || 'https://sandbox.geniuspayhr.com/t/' + trialReqId);
           setStep(3);
         } else {

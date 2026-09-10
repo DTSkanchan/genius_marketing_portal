@@ -11,6 +11,8 @@ import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { CheckCircle, ShieldCheck, FileText, Download } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/components/ThemeProvider';
+import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
 
 const checkoutSchema = z.object({
   company: z.string().min(2, "Company required"),
@@ -32,6 +34,7 @@ export default function Checkout() {
   const validateCoupon = useValidateCoupon();
   const createOrder = useCreateOrder();
   const payOrder = usePayOrder();
+  const { theme } = useTheme();
 
   const [coupon, setCoupon] = useState('');
   const [discountPct, setDiscountPct] = useState(0);
@@ -90,6 +93,13 @@ export default function Checkout() {
       }
     }, {
       onSuccess: (res) => {
+        trackAnalyticsEvent('order_created', {
+          theme: analyticsTheme(theme),
+          location: 'checkout_details',
+          package_id: selectedPackage.id,
+          billing_cycle: initialCycle,
+          mode: data.gateway,
+        });
         setOrderId(res.orderId);
         setStep('payment');
       }
@@ -100,6 +110,13 @@ export default function Checkout() {
     if (!orderId) return;
     payOrder.mutate({ orderId }, {
       onSuccess: () => {
+        trackAnalyticsEvent('payment_completed', {
+          theme: analyticsTheme(theme),
+          location: 'checkout_payment',
+          package_id: selectedPackage.id,
+          billing_cycle: initialCycle,
+          mode: form.getValues().gateway,
+        });
         setStep('success');
       }
     });

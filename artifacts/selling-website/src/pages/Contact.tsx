@@ -9,6 +9,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useCreateLead } from '@workspace/api-client-react';
 import { useToast } from '@/hooks/use-toast';
 import { Mail, MapPin, Phone, MessageSquare } from 'lucide-react';
+import { useTheme } from '@/components/ThemeProvider';
+import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
 
 const contactSchema = z.object({
   contactName: z.string().min(2, "Name is required"),
@@ -21,6 +23,7 @@ const contactSchema = z.object({
 export default function Contact() {
   const createLead = useCreateLead();
   const { toast } = useToast();
+  const { theme } = useTheme();
 
   const form = useForm<z.infer<typeof contactSchema>>({
     resolver: zodResolver(contactSchema),
@@ -41,6 +44,10 @@ export default function Contact() {
       }
     }, {
       onSuccess: () => {
+        trackAnalyticsEvent('contact_submitted', {
+          theme: analyticsTheme(theme),
+          location: 'contact_form',
+        });
         toast({ title: "Message Sent", description: "Our team will reach out to you shortly." });
         form.reset();
       },

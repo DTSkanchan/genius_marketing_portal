@@ -1,12 +1,17 @@
 import { useTheme } from '@/components/ThemeProvider';
 import { Sparkles, Users, LayoutTemplate, ArrowRight } from 'lucide-react';
 import { useLocation } from 'wouter';
+import { trackAnalyticsEvent } from '@/lib/tracking';
 
 export default function ThemeChooser() {
   const { setTheme } = useTheme();
   const [_, setLocation] = useLocation();
 
   const handleSelect = (theme: 'prism' | 'kaleido' | 'human', path: string) => {
+    trackAnalyticsEvent('theme_selected', {
+      variant: theme,
+      location: 'theme_chooser',
+    });
     setTheme(theme);
     setLocation(path);
   };

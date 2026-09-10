@@ -5,6 +5,9 @@
  * GeniusPayHR Selling Website public API (prototype, mock Admin integration)
  * OpenAPI spec version: 0.1.0
  */
+import type { TrackEventInputPreviousVariant } from './trackEventInputPreviousVariant';
+import type { TrackEventInputTheme } from './trackEventInputTheme';
+import type { TrackEventInputVariant } from './trackEventInputVariant';
 
 export interface TrackEventInput {
   sessionId: string;
@@ -16,4 +19,21 @@ export interface TrackEventInput {
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
+  theme?: TrackEventInputTheme;
+  variant?: TrackEventInputVariant;
+  previousVariant?: TrackEventInputPreviousVariant;
+  /** @maxLength 80 */
+  location?: string;
+  /** @maxLength 80 */
+  outcome?: string;
+  /** @maxLength 40 */
+  mode?: string;
+  /** @maxLength 40 */
+  companySize?: string;
+  /** @maxLength 80 */
+  industry?: string;
+  /** @maxLength 80 */
+  packageId?: string;
+  /** @maxLength 40 */
+  billingCycle?: string;
 }

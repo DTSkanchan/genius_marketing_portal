@@ -4,6 +4,7 @@ import { Palette, X } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation } from 'wouter';
 import { cn } from '@/lib/utils';
+import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
 
 export function ThemeSwitcher() {
   const { theme, setTheme } = useTheme();
@@ -11,6 +12,17 @@ export function ThemeSwitcher() {
   const [_, setLocation] = useLocation();
 
   if (!theme) return null;
+
+  const switchTheme = (nextTheme: 'prism' | 'kaleido' | 'human') => {
+    trackAnalyticsEvent('theme_switched', {
+      variant: nextTheme,
+      previous_variant: analyticsTheme(theme),
+      location: 'theme_switcher',
+    });
+    setTheme(nextTheme);
+    setLocation('/');
+    setIsOpen(false);
+  };
 
   return (
     <div className="fixed bottom-6 left-6 z-50 flex items-end gap-3">
@@ -20,20 +32,20 @@ export function ThemeSwitcher() {
             Select Theme
           </div>
           <button
-            onClick={() => { setTheme('prism'); setLocation('/'); setIsOpen(false); }}
+            onClick={() => switchTheme('prism')}
             className={cn("px-4 py-2.5 rounded-xl text-sm font-medium text-left transition-colors", theme === 'prism' ? "bg-slate-100 dark:bg-slate-800 text-foreground" : "hover:bg-slate-50 dark:hover:bg-slate-800/50 text-muted-foreground")}
           >
             Prism Core
           </button>
           <button
-            onClick={() => { setTheme('kaleido'); setLocation('/'); setIsOpen(false); }}
+            onClick={() => switchTheme('kaleido')}
             className={cn("px-4 py-2.5 rounded-xl text-sm font-medium text-left transition-colors flex items-center justify-between gap-4", theme === 'kaleido' ? "bg-pink-50 dark:bg-pink-950/30 text-pink-700 dark:text-pink-400" : "hover:bg-slate-50 dark:hover:bg-slate-800/50 text-muted-foreground")}
           >
             <span>Kaleido Bloom</span>
             <span className="flex gap-1"><span className="w-2 h-2 rounded-full bg-pink-500"/><span className="w-2 h-2 rounded-full bg-purple-500"/></span>
           </button>
           <button
-            onClick={() => { setTheme('human'); setLocation('/'); setIsOpen(false); }}
+            onClick={() => switchTheme('human')}
             className={cn("px-4 py-2.5 rounded-xl text-sm font-medium text-left transition-colors flex items-center justify-between gap-4", theme === 'human' ? "bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-400" : "hover:bg-slate-50 dark:hover:bg-slate-800/50 text-muted-foreground")}
           >
             <span>Human Stories</span>
