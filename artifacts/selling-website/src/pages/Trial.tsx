@@ -33,6 +33,9 @@ export default function Trial() {
   const createTrial = useCreateTrialRequest();
   const verifyOtp = useVerifyTrialOtp();
   const { theme } = useTheme();
+  const isKaleido = theme === 'kaleido';
+  const isHuman = theme === 'human';
+  const isPrism = theme === 'prism';
 
   const signupForm = useForm<z.infer<typeof signupSchema>>({
     resolver: zodResolver(signupSchema),
@@ -89,7 +92,7 @@ export default function Trial() {
 
   return (
     <AppLayout>
-      <div className="flex min-h-[calc(100vh-80px)] bg-slate-50 dark:bg-slate-950">
+      <div className="flex min-h-[calc(100vh-80px)] bg-muted">
 
         {/* Left Side: immersive value prop */}
         <div className="hidden lg:flex w-[45%] xl:w-1/2 bg-[var(--color-navy)] text-white flex-col justify-between p-12 xl:p-20 relative overflow-hidden">
@@ -117,7 +120,7 @@ export default function Trial() {
                 </div>
                 <div>
                   <h4 className="font-bold text-xl mb-1">Full premium access</h4>
-                  <p className="text-slate-400 text-sm leading-relaxed">Test every enterprise feature. We don't gate functionality during trials.</p>
+                  <p className="text-muted-foreground text-sm leading-relaxed">Test every enterprise feature. We don't gate functionality during trials.</p>
                 </div>
               </div>
               <div className="flex gap-5">
@@ -126,7 +129,7 @@ export default function Trial() {
                 </div>
                 <div>
                   <h4 className="font-bold text-xl mb-1">No credit card required</h4>
-                  <p className="text-slate-400 text-sm leading-relaxed">Zero risk setup. We'll automatically pause your sandbox when the trial ends.</p>
+                  <p className="text-muted-foreground text-sm leading-relaxed">Zero risk setup. We'll automatically pause your sandbox when the trial ends.</p>
                 </div>
               </div>
             </div>
@@ -141,26 +144,26 @@ export default function Trial() {
               <div className="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold text-sm border-2 border-slate-600">SM</div>
               <div>
                 <p className="text-sm font-bold text-white">Sanjay Menon</p>
-                <p className="text-xs text-slate-400">CFO, InnovateTech</p>
+                <p className="text-xs text-muted-foreground">CFO, InnovateTech</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Right Side: Form */}
-        <div className="flex-1 flex flex-col justify-center p-6 sm:p-12 xl:p-24 bg-white dark:bg-slate-950 shadow-[-20px_0_40px_-20px_rgba(0,0,0,0.1)] relative z-20 overflow-y-auto">
+        <div className="flex-1 flex flex-col justify-center p-6 sm:p-12 xl:p-24 bg-card shadow-[-20px_0_40px_-20px_rgba(0,0,0,0.1)] relative z-20 overflow-y-auto">
           <div className="max-w-xl w-full mx-auto">
             {step === 1 && (
               <div className="animate-in fade-in slide-in-from-bottom-8 duration-500">
-                <h3 className="font-display text-4xl font-extrabold mb-4 text-slate-900 dark:text-white">Create your Sandbox</h3>
-                <p className="text-slate-500 dark:text-slate-400 mb-10 text-lg">Enter your organization details to provision your environment instantly.</p>
+                <h3 className="font-display text-4xl font-extrabold mb-4 text-foreground">Create your Sandbox</h3>
+                <p className="text-muted-foreground mb-10 text-lg">Enter your organization details to provision your environment instantly.</p>
 
                 <Form {...signupForm}>
                   <form onSubmit={signupForm.handleSubmit(onSignupSubmit)} className="space-y-6">
                     <FormField control={signupForm.control} name="companyName" render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Company Name *</FormLabel>
-                        <FormControl><Input className="h-14 rounded-xl bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800" placeholder="Acme Corp" {...field} /></FormControl>
+                        <FormLabel className="text-foreground font-semibold">Company Name *</FormLabel>
+                        <FormControl><Input className="h-14 rounded-xl bg-muted border-border" placeholder="Acme Corp" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )} />
@@ -168,9 +171,9 @@ export default function Trial() {
                     <div className="grid grid-cols-2 gap-6">
                       <FormField control={signupForm.control} name="companySize" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Company Size *</FormLabel>
+                          <FormLabel className="text-foreground font-semibold">Company Size *</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl><SelectTrigger className="h-14 rounded-xl bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800"><SelectValue placeholder="Select..." /></SelectTrigger></FormControl>
+                            <FormControl><SelectTrigger className="h-14 rounded-xl bg-muted border-border"><SelectValue placeholder="Select..." /></SelectTrigger></FormControl>
                             <SelectContent>
                               <SelectItem value="1-50">1-50 employees</SelectItem>
                               <SelectItem value="51-200">51-200 employees</SelectItem>
@@ -183,9 +186,9 @@ export default function Trial() {
                       )} />
                       <FormField control={signupForm.control} name="industry" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Industry *</FormLabel>
+                          <FormLabel className="text-foreground font-semibold">Industry *</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl><SelectTrigger className="h-14 rounded-xl bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800"><SelectValue placeholder="Select..." /></SelectTrigger></FormControl>
+                            <FormControl><SelectTrigger className="h-14 rounded-xl bg-muted border-border"><SelectValue placeholder="Select..." /></SelectTrigger></FormControl>
                             <SelectContent>
                               <SelectItem value="IT">IT / Tech</SelectItem>
                               <SelectItem value="Manufacturing">Manufacturing</SelectItem>
@@ -200,23 +203,23 @@ export default function Trial() {
 
                     <FormField control={signupForm.control} name="email" render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Work Email *</FormLabel>
-                        <FormControl><Input className="h-14 rounded-xl bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800" type="email" placeholder="you@company.com" {...field} /></FormControl>
+                        <FormLabel className="text-foreground font-semibold">Work Email *</FormLabel>
+                        <FormControl><Input className="h-14 rounded-xl bg-muted border-border" type="email" placeholder="you@company.com" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )} />
                     <FormField control={signupForm.control} name="mobile" render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Mobile Number *</FormLabel>
-                        <FormControl><Input className="h-14 rounded-xl bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800" placeholder="+91..." {...field} /></FormControl>
+                        <FormLabel className="text-foreground font-semibold">Mobile Number *</FormLabel>
+                        <FormControl><Input className="h-14 rounded-xl bg-muted border-border" placeholder="+91..." {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )} />
 
-                    <Button type="submit" className="w-full h-16 rounded-2xl text-lg font-bold mt-8 bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xl hover:-translate-y-0.5 transition-transform" disabled={createTrial.isPending}>
+                    <Button type="submit" className="w-full h-16 rounded-2xl text-lg font-bold mt-8 bg-slate-900 dark:bg-white text-white dark:text-foreground shadow-xl hover:-translate-y-0.5 transition-transform" disabled={createTrial.isPending}>
                       {createTrial.isPending ? "Provisioning..." : "Provision Environment"} <ArrowRight className="ml-2 w-5 h-5" />
                     </Button>
-                    <p className="text-center text-sm text-slate-500 pt-4">
+                    <p className="text-center text-sm text-muted-foreground pt-4">
                       By continuing, you agree to our <Link href="/terms" className="underline font-medium hover:text-[var(--color-core-hr)]">Terms of Service</Link>.
                     </p>
                   </form>
@@ -229,8 +232,8 @@ export default function Trial() {
                 <div className="w-20 h-20 bg-blue-50 dark:bg-blue-900/20 rounded-3xl flex items-center justify-center mb-10 border border-blue-100 dark:border-blue-800">
                   <ShieldCheck className="w-10 h-10 text-blue-600 dark:text-blue-400" />
                 </div>
-                <h3 className="font-display text-4xl font-extrabold mb-4 text-slate-900 dark:text-white">Security Check</h3>
-                <p className="text-slate-500 dark:text-slate-400 mb-10 text-lg leading-relaxed">
+                <h3 className="font-display text-4xl font-extrabold mb-4 text-foreground">Security Check</h3>
+                <p className="text-muted-foreground mb-10 text-lg leading-relaxed">
                   We've sent a secure 6-digit OTP to your mobile number. <br/>
                   <span className="inline-block mt-4 text-sm font-bold text-amber-700 dark:text-amber-500 bg-amber-50 dark:bg-amber-900/30 px-4 py-2 rounded-lg border border-amber-200 dark:border-amber-800">For demo purposes, use OTP: 123456</span>
                 </p>
@@ -243,7 +246,7 @@ export default function Trial() {
                           <Input
                             {...field}
                             maxLength={6}
-                            className="text-center text-4xl tracking-[0.5em] font-display h-24 rounded-2xl bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-inner"
+                            className="text-center text-4xl tracking-[0.5em] font-display h-24 rounded-2xl bg-muted border-border shadow-inner"
                             placeholder="------"
                           />
                         </FormControl>
@@ -264,25 +267,25 @@ export default function Trial() {
                   <div className="absolute inset-0 border-4 border-green-100 dark:border-green-800 rounded-full animate-ping opacity-50 duration-1000"></div>
                   <CheckCircle className="w-16 h-16 text-green-500 relative z-10" />
                 </div>
-                <h3 className="font-display text-5xl font-extrabold mb-6 text-slate-900 dark:text-white">Sandbox Live!</h3>
-                <p className="text-slate-600 dark:text-slate-400 mb-12 text-xl max-w-md mx-auto">
+                <h3 className="font-display text-5xl font-extrabold mb-6 text-foreground">Sandbox Live!</h3>
+                <p className="text-muted-foreground mb-12 text-xl max-w-md mx-auto">
                   Your dedicated environment is configured and ready. We've seeded it with sample data to get you started.
                 </p>
 
-                <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 rounded-[2.5rem] mb-10 shadow-sm relative overflow-hidden">
+                <div className="bg-muted border border-border p-10 rounded-3xl mb-10 shadow-sm relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--color-core-hr)]/10 rounded-bl-full pointer-events-none" />
 
-                  <div className="text-sm font-bold text-slate-500 uppercase tracking-widest mb-4">Your Private URL</div>
-                  <div className="font-mono bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl text-base md:text-lg mb-8 break-all shadow-inner text-slate-800 dark:text-slate-200">
+                  <div className="text-sm font-bold text-muted-foreground uppercase tracking-widest mb-4">Your Private URL</div>
+                  <div className="font-mono bg-card border border-border p-6 rounded-2xl text-base md:text-lg mb-8 break-all shadow-inner text-foreground">
                     {sandboxUrl}
                   </div>
 
-                  <a href={sandboxUrl || '#'} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 h-16 rounded-2xl text-lg font-bold shadow-xl hover:-translate-y-0.5 transition-transform">
+                  <a href={sandboxUrl || '#'} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center w-full bg-slate-900 dark:bg-white text-white dark:text-foreground h-16 rounded-2xl text-lg font-bold shadow-xl hover:-translate-y-0.5 transition-transform">
                     Enter Dashboard <ExternalLink className="ml-2 w-6 h-6" />
                   </a>
                 </div>
 
-                <p className="text-base text-slate-500 font-medium">An email with admin credentials has been sent to your inbox.</p>
+                <p className="text-base text-muted-foreground font-medium">An email with admin credentials has been sent to your inbox.</p>
               </div>
             )}
           </div>

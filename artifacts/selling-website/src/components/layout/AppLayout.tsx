@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Menu, X, CheckCircle, Mail, Twitter, Linkedin, Facebook, Instagram, Send } from 'lucide-react';
@@ -11,6 +12,10 @@ import { useTheme } from '@/components/ThemeProvider';
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [location] = useLocation();
+  const { theme } = useTheme();
+
+  const isKaleido = theme === 'kaleido';
+  const isHuman = theme === 'human';
 
   const links = [
     { href: '/modules', label: 'Products' },
@@ -22,14 +27,33 @@ function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full backdrop-blur-lg bg-background/80 border-b border-border">
-      <div className="container mx-auto px-4 md:px-6 h-20 flex items-center justify-between">
+    <header className={cn(
+      "sticky top-0 z-40 w-full transition-all duration-300",
+      isKaleido ? "pt-4 px-4" : "border-b border-border bg-background/80 backdrop-blur-lg"
+    )}>
+      <div className={cn(
+        "container mx-auto flex items-center justify-between",
+        isKaleido ? "bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-full px-6 h-16 shadow-lg shadow-pink-500/5" : "px-4 md:px-6 h-20"
+      )}>
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-display font-bold text-xl">G</div>
-            <span className="font-display font-bold text-xl tracking-tight text-foreground">GeniusPayHR</span>
+            <div className={cn(
+              "flex items-center justify-center text-white font-display font-bold text-xl",
+              isKaleido ? "w-8 h-8 rounded-full bg-gradient-to-br from-pink-500 to-purple-600" :
+              isHuman ? "w-8 h-8 rounded-xl bg-primary" :
+              "w-8 h-8 rounded-lg bg-primary"
+            )}>G</div>
+            <span className={cn(
+              "font-display font-bold tracking-tight text-foreground",
+              isKaleido ? "text-xl" : "text-xl"
+            )}>GeniusPayHR</span>
           </Link>
-          <div className="hidden xl:flex items-center gap-1.5 px-3 py-1 bg-green-50 text-green-700 rounded-full border border-green-200 text-xs font-medium">
+          <div className={cn(
+            "hidden xl:flex items-center gap-1.5 px-3 py-1 text-xs font-medium",
+            isKaleido ? "bg-pink-50 text-pink-700 rounded-full border border-pink-100" :
+            isHuman ? "bg-primary/10 text-primary rounded-xl" :
+            "bg-green-50 text-green-700 rounded-full border border-green-200"
+          )}>
             <CheckCircle className="w-3.5 h-3.5" />
             Trusted by 500+ HR Leaders
           </div>
@@ -46,10 +70,17 @@ function Navbar() {
 
         <div className="hidden lg:flex items-center gap-4">
           <Link href="/demo">
-            <Button variant="outline" className="border-primary text-primary hover:bg-primary/5 rounded-full">Book Demo</Button>
+            <Button variant="outline" className={cn(
+              "text-primary hover:bg-primary/5",
+              isKaleido ? "rounded-full border-pink-200 hover:bg-pink-50" :
+              isHuman ? "rounded-xl border-primary" : "border-primary rounded-full"
+            )}>Book Demo</Button>
           </Link>
           <Link href="/trial">
-            <Button className="rounded-full">Sign Up</Button>
+            <Button className={cn(
+              isKaleido ? "rounded-full bg-gradient-to-r from-pink-500 to-purple-600 border-0 text-white hover:opacity-90 shadow-lg shadow-pink-500/20" :
+              isHuman ? "rounded-xl" : "rounded-full"
+            )}>Sign Up</Button>
           </Link>
         </div>
 
@@ -67,7 +98,10 @@ function Navbar() {
 
       {/* Mobile Nav */}
       {isOpen && (
-        <div className="lg:hidden absolute top-20 left-0 w-full bg-background border-b border-border shadow-lg py-4 px-4 flex flex-col gap-4">
+        <div className={cn(
+          "lg:hidden absolute left-0 w-full bg-background border-b border-border shadow-lg py-4 px-4 flex flex-col gap-4",
+          isKaleido ? "top-24 rounded-3xl mx-4 w-[calc(100%-32px)] border" : "top-20"
+        )}>
           {links.map(link => (
             <Link key={link.label} href={link.href} onClick={() => setIsOpen(false)} className={`text-base font-medium p-2 rounded-md ${location === link.href ? 'bg-primary/5 text-primary' : 'text-foreground'}`}>
               {link.label}
@@ -75,10 +109,10 @@ function Navbar() {
           ))}
           <hr className="my-2 border-border" />
           <Link href="/demo" onClick={() => setIsOpen(false)}>
-            <Button variant="outline" className="w-full justify-center border-primary text-primary rounded-full">Book Demo</Button>
+            <Button variant="outline" className={cn("w-full justify-center text-primary", isKaleido ? "rounded-full" : isHuman ? "rounded-xl" : "border-primary rounded-full")}>Book Demo</Button>
           </Link>
           <Link href="/trial" onClick={() => setIsOpen(false)}>
-            <Button className="w-full justify-center rounded-full">Sign Up</Button>
+            <Button className={cn("w-full justify-center", isKaleido ? "rounded-full bg-gradient-to-r from-pink-500 to-purple-600" : isHuman ? "rounded-xl" : "rounded-full")}>Sign Up</Button>
           </Link>
         </div>
       )}

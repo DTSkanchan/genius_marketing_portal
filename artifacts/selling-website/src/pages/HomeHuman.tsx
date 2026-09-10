@@ -1,10 +1,607 @@
-import Home from './Home';
+import { AppLayout } from '@/components/layout/AppLayout';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
+import { Link } from 'wouter';
+import { useState } from 'react';
+import { ArrowRight, PlayCircle, ShieldCheck, Clock, Users, Building, Globe, Zap, BarChart3, FileText, CheckCircle2, Star, ChevronLeft, ChevronRight, Phone, Mail, MessageCircle, ChevronDown, Check, ArrowUpRight, Briefcase, MessageSquare, FileSpreadsheet, Video, Layout, Cloud, Box } from 'lucide-react';
+import { useGetPackages, useCreateLead } from '@workspace/api-client-react';
+import { toast } from 'sonner';
+import { HOME_CONTENT, EXPLORE_MODULES, LOGOS } from '@/data/homeContent';
 
-/**
- * Human Stories uses the canonical homepage content.
- * The active theme is selected by the route and applied through ThemeProvider,
- * so only presentation changes between homepage themes.
- */
+
+
+
+
 export default function HomeHuman() {
-  return <Home />;
+  const { data: packages } = useGetPackages();
+  const [activeModule, setActiveModule] = useState(EXPLORE_MODULES[0]);
+  const [isAnnual, setIsAnnual] = useState(false);
+
+  const createLead = useCreateLead();
+  const [activeTestimonialIdx, setActiveTestimonialIdx] = useState(0);
+
+  const handleContactSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    createLead.mutate({
+      data: {
+        contactName: formData.get('name') as string,
+        email: formData.get('email') as string,
+        phone: 'Not provided',
+        company: formData.get('company') as string,
+        notes: formData.get('message') as string,
+        entryPoint: 'Contact Form'
+      }
+    }, {
+      onSuccess: () => {
+        toast.success("Message sent! Our team will reach out shortly.");
+        (e.target as HTMLFormElement).reset();
+      },
+      onError: () => toast.error("Failed to send message. Please try again.")
+    });
+  };
+
+
+  return (
+    <AppLayout>
+      {/* HERO SECTION */}
+      <section className="relative overflow-hidden bg-background pt-24 pb-32">
+        <div className="container relative mx-auto px-4 md:px-6 z-10 flex flex-col items-center text-center">
+          <div className="max-w-4xl mx-auto">
+            <h1 className="font-display text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground mb-8 leading-tight animate-in fade-in duration-1000">
+              {HOME_CONTENT.hero.titlePrefix} <br/>
+              <span className="italic font-light opacity-90 text-[var(--color-core-hr)]">{HOME_CONTENT.hero.titleHighlight}</span> {HOME_CONTENT.hero.titleSuffix}
+            </h1>
+
+            <p className="text-xl md:text-2xl text-muted-foreground mb-12 leading-relaxed max-w-2xl mx-auto font-sans font-light animate-in fade-in duration-1000 delay-200">
+              {HOME_CONTENT.hero.subtitle}
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 animate-in fade-in duration-1000 delay-300">
+              <Link href="/trial" className="w-full sm:w-auto">
+                <Button size="lg" className="h-16 px-10 text-lg rounded-2xl bg-primary hover:bg-primary/90 text-white border-0 transition-colors w-full shadow-lg shadow-primary/20">
+                  Start Free Trial
+                </Button>
+              </Link>
+              <Link href="/demo" className="w-full sm:w-auto">
+                <Button size="lg" variant="outline" className="h-16 px-10 text-lg rounded-2xl border-border bg-transparent hover:bg-muted text-foreground w-full transition-colors">
+                  <PlayCircle className="mr-3 w-5 h-5 text-primary" /> See it in action
+                </Button>
+              </Link>
+            </div>
+            <div className="mt-8 text-sm text-muted-foreground font-sans tracking-wide uppercase">No credit card required • Cancel anytime</div>
+          </div>
+
+          <div className="w-full max-w-6xl mx-auto mt-20 relative animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-500">
+             <div className="aspect-[16/9] bg-muted rounded-3xl overflow-hidden relative shadow-2xl">
+                {/* Elegant placeholder for an image/dashboard */}
+                <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 to-transparent mix-blend-overlay"></div>
+                <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/20 to-transparent"></div>
+
+                <div className="absolute bottom-8 left-8 right-8 flex justify-between items-end">
+                  <div className="bg-background/90 backdrop-blur-md p-6 rounded-2xl shadow-xl max-w-sm">
+                    <p className="text-sm font-bold text-primary uppercase tracking-widest mb-1">Impact</p>
+                    <p className="font-display text-xl text-foreground leading-snug">"Since switching, our team spends 80% less time on manual data entry."</p>
+                  </div>
+                  <div className="bg-background/90 backdrop-blur-md px-6 py-4 rounded-2xl shadow-xl flex gap-6">
+                    <div>
+                      <div className="text-muted-foreground text-sm font-sans">Payroll Accuracy</div>
+                      <div className="font-display text-3xl font-bold text-[var(--color-payroll)]">99.9%</div>
+                    </div>
+                  </div>
+                </div>
+             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CLIENT LOGO BAR */}
+      <section className="py-16 bg-background">
+        <div className="container mx-auto px-4 text-center">
+          <p className="text-sm font-sans font-medium text-muted-foreground mb-10 tracking-widest uppercase">{HOME_CONTENT.logos.kicker}</p>
+          <div className="flex flex-wrap justify-center items-center gap-12 md:gap-24 opacity-60">
+            {LOGOS.map((logo, i) => (
+              <span key={i} className="font-display font-semibold text-2xl text-foreground">{logo}</span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. QUICK STATS ROW */}
+      <section className="py-16 bg-muted">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center md:divide-x divide-slate-200">
+            {HOME_CONTENT.stats.map((stat, i) => (
+              <div key={i}>
+                <div className="font-display text-4xl font-bold text-foreground mb-2">{stat.value}</div>
+                <div className="text-muted-foreground font-medium">{stat.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* EVERYTHING YOU NEED */}
+      <section className="py-32 bg-card">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="grid lg:grid-cols-12 gap-16 items-start">
+            <div className="lg:col-span-5 sticky top-32">
+              <h2 className="font-display text-4xl md:text-5xl font-bold mb-6 text-foreground leading-tight">{HOME_CONTENT.everythingYouNeed.title}</h2>
+              <p className="text-lg text-muted-foreground mb-8 font-sans font-light leading-relaxed">{HOME_CONTENT.everythingYouNeed.subtitle}</p>
+              <Link href="/modules">
+                <Button className="rounded-xl bg-foreground text-background hover:bg-foreground/90 h-14 px-8 font-sans text-base">
+                  Explore Features <ArrowRight className="w-5 h-5 ml-2" />
+                </Button>
+              </Link>
+            </div>
+            <div className="lg:col-span-7 grid sm:grid-cols-2 gap-8">
+              {HOME_CONTENT.everythingYouNeed.modules.map((mod, i) => (
+                <div key={i} className="bg-background rounded-3xl p-8 border border-border hover:bg-muted transition-colors duration-500">
+                  <div className="mb-8 opacity-90">
+                    <mod.icon className="w-10 h-10" style={{ color: mod.color }} strokeWidth={1.5} />
+                  </div>
+                  <h3 className="font-display text-2xl font-bold text-foreground mb-3">{mod.title}</h3>
+                  <p className="text-muted-foreground font-sans font-light leading-relaxed">Automate and streamline your daily operations with AI.</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* MID-PAGE PHOTO/STORY BANNER */}
+      <section className="py-32 bg-background">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="grid md:grid-cols-2 gap-0 rounded-3xl overflow-hidden shadow-2xl">
+            <div className="bg-foreground p-16 md:p-24 flex flex-col justify-center">
+              <h2 className="font-display text-4xl md:text-5xl font-bold text-background mb-8 leading-tight">{HOME_CONTENT.banner.title}</h2>
+              <p className="text-lg text-muted font-sans font-light leading-relaxed mb-12">{HOME_CONTENT.everythingYouNeed.subtitle}</p>
+              <Button className="rounded-xl bg-background text-foreground hover:bg-muted h-14 px-8 self-start font-sans text-base">
+                Read our story
+              </Button>
+            </div>
+            <div className="bg-muted aspect-square md:aspect-auto relative">
+               <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSJub25lIi8+CjxjaXJjbGUgY3g9IjEiIGN5PSIxIiByPSIxIiBmaWxsPSIjMWMyYTIyIiBmaWxsLW9wYWNpdHk9IjAuMSIvPgo8L3N2Zz4=')] opacity-30 mix-blend-multiply" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. GRADIENT KPI BAND */}
+      <section className="py-20 bg-gradient-to-r from-blue-600 via-purple-600 via-pink-500 to-orange-500 text-white">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 text-center">
+            {HOME_CONTENT.kpi.map((kpi, i) => (
+              <div key={i} className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 transform md:-translate-y-6">
+                <div className="text-5xl md:text-6xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-white/70 mb-4">{kpi.value}</div>
+                <div className="text-lg font-medium text-white/90">{kpi.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* MODULES DEEP DIVE */}
+      <section className="py-32 bg-card">
+        <div className="container mx-auto px-4 md:px-6 max-w-5xl">
+          <div className="text-center mb-20">
+            <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-6">Deep dive into the modules</h2>
+          </div>
+
+          <div className="flex flex-col gap-6">
+            {EXPLORE_MODULES.map((mod, index) => (
+              <div key={mod.id} className="border-t border-border pt-10 pb-6 group">
+                <div className="grid md:grid-cols-3 gap-8 items-start">
+                  <h3 className="font-display text-3xl font-bold text-foreground md:group-hover:translate-x-4 transition-transform duration-500">
+                    {index + 1}. {mod.label}
+                  </h3>
+                  <div className="md:col-span-2">
+                    <ul className="space-y-4 mb-8">
+                      {mod.features.map((feat, i) => (
+                        <li key={i} className="flex items-start gap-4 text-muted-foreground font-sans font-light text-lg">
+                          <span className="text-primary mt-1">—</span> {feat}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="flex gap-12 pt-6 border-t border-border/50">
+                      {mod.stats.map((stat, i) => (
+                         <div key={i}>
+                           <div className="text-3xl font-display font-bold text-foreground mb-1">{stat.value}</div>
+                           <div className="text-sm font-sans text-muted-foreground tracking-wide uppercase">{stat.label}</div>
+                         </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* PRICING PREVIEW */}
+      <section className="py-32 bg-background">
+        <div className="container mx-auto px-4 md:px-6 max-w-5xl text-center">
+          <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-6">{HOME_CONTENT.pricing.title}</h2>
+          <p className="text-lg text-muted-foreground mb-16 font-sans font-light"></p>
+
+          <div className="grid md:grid-cols-3 gap-8 text-left">
+            {packages?.filter(p => p.isPubliclyListed).slice(0, 3).map((pkg, i) => (
+              <div key={pkg.id} className={`bg-card rounded-3xl p-12 border ${i === 1 ? 'border-primary shadow-xl' : 'border-border shadow-sm'}`}>
+                <h3 className="font-display text-3xl font-bold text-foreground mb-2">{pkg.name}</h3>
+                <p className="text-muted-foreground font-sans font-light mb-8 h-12">{pkg.publicDescription}</p>
+                <div className="mb-10 pb-10 border-b border-border">
+                  <span className="text-5xl font-display font-bold text-foreground">
+                    ₹{pkg.prices.monthly}
+                  </span>
+                  <span className="text-muted-foreground font-sans">/mo</span>
+                </div>
+                <ul className="space-y-4 mb-10">
+                  {pkg.comparisonHighlights.slice(0, 4).map((h, j) => (
+                    <li key={j} className="flex items-start gap-4 text-muted-foreground font-sans font-light">
+                      <Check className="w-5 h-5 text-[var(--color-payroll)] shrink-0" strokeWidth={1.5} /> {h}
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/trial">
+                  <Button className={`w-full rounded-xl h-14 font-sans text-base ${i === 1 ? 'bg-primary hover:bg-primary/90 text-primary-foreground' : 'bg-muted hover:bg-muted/80 text-foreground'}`}>
+                    Start Free Trial
+                  </Button>
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    <section className="py-24 bg-muted">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <div className="text-sm font-bold tracking-wider text-[var(--color-recruitment)] uppercase mb-4">{HOME_CONTENT.whyChooseUs.kicker}</div>
+            <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground">{HOME_CONTENT.whyChooseUs.title}</h2>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {HOME_CONTENT.whyChooseUs.items.map((item, i) => (
+              <div key={i} className="bg-white rounded-3xl p-8 shadow-sm border border-border relative overflow-hidden group">
+                <div className="absolute top-0 right-0 w-32 h-32 opacity-10 rounded-bl-full transform translate-x-1/2 -translate-y-1/2 transition-transform duration-500 group-hover:scale-150" style={{ backgroundColor: item.color }} />
+                <div className="w-14 h-14 rounded-2xl mb-6 flex items-center justify-center" style={{ backgroundColor: `${item.color}20`, color: item.color }}>
+                  <item.icon className="w-7 h-7" />
+                </div>
+                <h3 className="font-display text-xl font-bold text-foreground mb-3">{item.title}</h3>
+                <p className="text-muted-foreground leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 10 & 11. THE GENIUSPAYHR DIFFERENCE + STAT STRIP */}
+      <section className="bg-[var(--color-navy)] py-24 text-white overflow-hidden">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="grid lg:grid-cols-2 gap-16 items-center mb-16">
+            <div>
+              <h2 className="font-display text-4xl md:text-5xl font-bold mb-6">The GeniusPayHR Difference</h2>
+              <p className="text-muted-foreground text-lg mb-8 max-w-lg">Unlike legacy systems that take months to deploy and nickel-and-dime you for support, we partner in your success.</p>
+
+              <ul className="space-y-5 mb-10">
+                {['Zero implementation fees', 'Dedicated account manager', 'Free data migration', 'Unlimited training sessions'].map((item, i) => (
+                  <li key={i} className="flex items-center gap-3">
+                    <div className="w-6 h-6 rounded-full bg-green-500/20 flex items-center justify-center text-green-400 shrink-0">
+                      <Check className="w-4 h-4" />
+                    </div>
+                    <span className="font-medium text-slate-200">{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Link href="/demo">
+                <Button size="lg" className="rounded-full bg-white text-[var(--color-navy)] hover:bg-slate-200 h-14 px-8 border-0">
+                  See It In Action <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
+            </div>
+
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-500/30 to-purple-500/30 blur-3xl rounded-full" />
+              <div className="bg-slate-800 border border-slate-700 rounded-3xl p-6 sm:p-8 relative z-10">
+                <div className="flex justify-between items-center pb-6 border-b border-slate-700 mb-6 text-sm font-medium text-muted-foreground">
+                  <span>Feature</span>
+                  <div className="flex gap-4 sm:gap-8">
+                    <span className="text-white">GeniusPayHR</span>
+                    <span className="hidden sm:inline">Legacy ERP</span>
+                  </div>
+                </div>
+                {[
+                  { label: 'Setup Time', us: '< 24 hours', them: '3-6 months' },
+                  { label: 'UI/UX', us: 'Modern & Intuitive', them: 'Clunky & Dated' },
+                  { label: 'Hidden Fees', us: 'None', them: 'High' },
+                  { label: 'Updates', us: 'Continuous, Free', them: 'Annual, Paid' }
+                ].map((row, i) => (
+                  <div key={i} className="flex justify-between items-center py-4 text-sm md:text-base">
+                    <span className="text-slate-300 w-1/3">{row.label}</span>
+                    <div className="flex gap-4 sm:gap-8 text-right w-2/3 justify-end">
+                      <span className="font-semibold text-green-400 w-1/2">{row.us}</span>
+                      <span className="text-muted-foreground w-1/2 hidden sm:inline">{row.them}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* 11. DIFFERENITIATOR STAT STRIP */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 pt-12 border-t border-slate-800 text-center">
+            <div>
+              <div className="font-display text-4xl font-bold text-[var(--color-core-hr)] mb-2">24/7</div>
+              <div className="text-muted-foreground text-sm font-medium uppercase tracking-wider">Expert Support</div>
+            </div>
+            <div>
+              <div className="font-display text-4xl font-bold text-[var(--color-compliance)] mb-2">45+</div>
+              <div className="text-muted-foreground text-sm font-medium uppercase tracking-wider">Countries</div>
+            </div>
+            <div>
+              <div className="font-display text-4xl font-bold text-[var(--color-highlight)] mb-2">4.9/5</div>
+              <div className="text-muted-foreground text-sm font-medium uppercase tracking-wider">Customer Rating</div>
+            </div>
+            <div>
+              <div className="font-display text-4xl font-bold text-[var(--color-payroll)] mb-2">&lt;24h</div>
+              <div className="text-muted-foreground text-sm font-medium uppercase tracking-wider">Setup Time</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 13. FAQ ACCORDION */}
+      <section className="py-24 bg-muted">
+        <div className="container mx-auto px-4 md:px-6 max-w-3xl">
+          <div className="text-center mb-12">
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-4">Frequently Asked Questions</h2>
+          </div>
+
+          <Accordion type="single" collapsible className="w-full bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm">
+            <AccordionItem value="item-1">
+              <AccordionTrigger className="text-left font-semibold text-foreground">Is there a free trial?</AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                Yes, we offer a 14-day full-featured free trial. No credit card is required to sign up. You can explore all modules and invite your team members.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="item-2">
+              <AccordionTrigger className="text-left font-semibold text-foreground">Can I change plans later?</AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                Absolutely. You can upgrade or downgrade your plan at any time. Prorated charges or credits will automatically be applied to your account.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="item-3">
+              <AccordionTrigger className="text-left font-semibold text-foreground">What payment methods do you accept?</AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                We accept all major credit cards, UPI, Net Banking, and NEFT/RTGS transfers for Indian customers. We also provide compliant GST invoicing.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="item-4">
+              <AccordionTrigger className="text-left font-semibold text-foreground">Is my data secure?</AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                Security is our top priority. We are SOC 2 Type II compliant, use 256-bit AES encryption, and host all data in highly secure AWS data centers located in India to comply with local regulations.
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+      </section>
+
+      {/* 14. SEAMLESS INTEGRATIONS */}
+      <section className="py-24 bg-white border-y border-border">
+        <div className="container mx-auto px-4 md:px-6 text-center">
+          <div className="text-sm font-bold tracking-wider text-[var(--color-payroll)] uppercase mb-4">Seamless Integrations</div>
+          <h2 className="font-display text-4xl font-bold text-foreground mb-12">Connects With Your Favorite Tools</h2>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8 max-w-4xl mx-auto">
+            {[
+              { icon: MessageSquare, name: "Slack", color: "#E01E5A" },
+              { icon: FileSpreadsheet, name: "QuickBooks", color: "#2CA01C" },
+              { icon: Video, name: "Zoom", color: "#0B5CFF" },
+              { icon: Layout, name: "Microsoft 365", color: "#00A4EF" },
+              { icon: Globe, name: "Google Workspace", color: "#4285F4" },
+              { icon: Cloud, name: "Salesforce", color: "#00A1E0" },
+              { icon: Box, name: "Dropbox", color: "#0061FF" },
+              { icon: Zap, name: "Zapier", color: "#FF4A00" },
+            ].map((tool, i) => (
+              <div key={i} className="flex flex-col items-center gap-3 p-4 sm:p-6 rounded-2xl hover:bg-muted transition-colors border border-transparent hover:border-border">
+                <tool.icon size={40} className="sm:w-12 sm:h-12" style={{ color: tool.color }} />
+                <span className="font-medium text-muted-foreground">{tool.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 15. TRUSTED BY INDUSTRY LEADERS */}
+      <section className="py-24 bg-muted overflow-hidden">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="text-center mb-16">
+            <div className="text-sm font-bold tracking-wider text-[var(--color-core-hr)] uppercase mb-4">Customer Success</div>
+            <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground">Trusted by Industry Leaders</h2>
+          </div>
+
+          <div className="max-w-5xl mx-auto">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 md:p-12 shadow-xl shadow-slate-200/50 border border-border relative">
+              <div className="absolute top-8 sm:top-12 right-8 sm:right-12 text-7xl sm:text-9xl text-slate-100 font-display leading-none font-black opacity-50">"</div>
+
+              <div className="flex gap-1 text-amber-400 mb-8">
+                {[1,2,3,4,5].map(i => <Star key={i} className="fill-current w-5 h-5 sm:w-6 sm:h-6" />)}
+              </div>
+
+              <p className="text-xl sm:text-2xl md:text-3xl text-foreground font-medium leading-relaxed mb-12 relative z-10">
+                "GeniusPayHR completely transformed how we handle employee management. We're now processing payroll <span className="inline-block px-3 py-1 bg-green-100 text-[var(--color-payroll)] rounded-lg mx-1 -rotate-2 transform font-bold">75% faster</span> and the team loves the self-service portal. We've seen a <span className="inline-block px-3 py-1 bg-purple-100 text-[var(--color-compliance)] rounded-lg mx-1 rotate-2 transform font-bold">3.4x ROI</span> in just the first six months."
+              </p>
+
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-indigo-100 flex items-center justify-center text-[var(--color-core-hr)] font-bold text-xl shrink-0">
+                  AS
+                </div>
+                <div>
+                  <div className="font-bold text-lg text-foreground">Anjali Sharma</div>
+                  <div className="text-muted-foreground">VP of HR, TechFlow India</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-center gap-2 mt-8">
+              {[0,1,2].map(i => (
+                <button
+                  key={i}
+                  onClick={() => setActiveTestimonialIdx(i)}
+                  className={`w-3 h-3 rounded-full transition-all ${activeTestimonialIdx === i ? 'bg-primary w-8' : 'bg-slate-300'}`}
+                />
+              ))}
+            </div>
+
+            <div className="flex flex-wrap justify-center items-center gap-8 mt-12 opacity-50 grayscale">
+              {LOGOS.slice(0, 4).map((logo, i) => (
+                <span key={i} className="font-display font-bold text-xl text-foreground">{logo}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 16. STAY AHEAD WITH HR INSIGHTS */}
+      <section className="py-24 bg-white">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="flex justify-between items-end mb-12">
+            <div>
+              <div className="text-sm font-bold tracking-wider text-[var(--color-performance)] uppercase mb-4">Resources & Insights</div>
+              <h2 className="font-display text-4xl font-bold text-foreground">Stay Ahead in HR</h2>
+            </div>
+            <Link href="/resources" className="hidden md:flex items-center text-primary font-medium hover:text-primary/80">
+              View All <ArrowRight className="w-4 h-4 ml-1" />
+            </Link>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              { tag: 'Guide', category: 'Payroll', title: 'The 2026 Guide to Indian Payroll Compliance', color: 'from-[var(--color-core-hr)] to-[var(--color-compliance)]', icon: FileText },
+              { tag: 'Case Study', category: 'Culture', title: 'How Nexus scaled from 50 to 500 employees', color: 'from-[var(--color-payroll)] to-[var(--color-performance)]', icon: Users },
+              { tag: 'Webinar', category: 'Compliance', title: 'Mastering the New Labour Codes', color: 'from-[var(--color-recruitment)] to-[var(--color-attendance)]', icon: Video },
+              { tag: 'Report', category: 'AI & Data', title: 'State of Employee Engagement in IT', color: 'from-[var(--color-compliance)] to-pink-500', icon: BarChart3 },
+            ].map((article, i) => (
+              <div key={i} className="group cursor-pointer">
+                <div className={`h-56 rounded-2xl mb-4 bg-gradient-to-br ${article.color} p-6 flex flex-col justify-between transform transition-transform group-hover:-translate-y-2 relative overflow-hidden`}>
+                  <div className="absolute inset-0 opacity-20 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSJub25lIi8+CjxjaXJjbGUgY3g9IjEiIGN5PSIxIiByPSIxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4=')]"></div>
+                  <div className="relative z-10 flex justify-between items-start">
+                    <span className="inline-block bg-white/20 text-white backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border border-white/30">
+                      {article.category}
+                    </span>
+                    <ArrowUpRight className="w-5 h-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </div>
+                  <div className="relative z-10 self-end opacity-50 mt-auto">
+                     <article.icon className="w-16 h-16 text-white" strokeWidth={1} />
+                  </div>
+                </div>
+                <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">{article.tag}</div>
+                <h3 className="font-bold text-foreground text-lg group-hover:text-[var(--color-core-hr)] transition-colors">{article.title}</h3>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 17. NEWSLETTER SUBSCRIBE BANNER */}
+      <section className="py-12 bg-slate-900 border-b border-slate-800">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-8 bg-slate-800/50 rounded-3xl p-6 sm:p-8 border border-slate-700">
+            <div>
+              <h3 className="font-display text-2xl font-bold text-white mb-2">Get HR insights delivered weekly</h3>
+              <p className="text-muted-foreground">Join 10,000+ HR professionals reading our newsletter.</p>
+            </div>
+            <form className="flex w-full md:w-auto gap-2" onSubmit={(e) => e.preventDefault()}>
+              <Input
+                type="email"
+                placeholder="Enter your work email"
+                className="bg-slate-900 border-slate-700 text-white w-full md:w-72 h-12 rounded-full px-6 focus-visible:ring-[var(--color-core-hr)]"
+              />
+              <Button type="submit" className="h-12 rounded-full px-6 sm:px-8 bg-gradient-to-r from-[var(--color-core-hr)] to-[var(--color-compliance)] hover:opacity-90 text-white border-0 shrink-0">
+                Subscribe
+              </Button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      {/* 18. FINAL CTA + CONTACT */}
+      <section className="py-24 bg-[#0F172A] relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-[var(--color-core-hr)]/20 to-transparent pointer-events-none" />
+
+        <div className="container mx-auto px-4 md:px-6 relative z-10">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            <div>
+              <h2 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
+                Ready to upgrade your HR experience?
+              </h2>
+              <p className="text-slate-300 text-lg mb-12 max-w-lg">
+                Talk to our experts today to see how GeniusPayHR can be configured for your specific needs.
+              </p>
+
+              <div className="space-y-6">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-[var(--color-core-hr)] shrink-0">
+                    <Phone className="w-6 h-6 text-blue-400" />
+                  </div>
+                  <div>
+                    <div className="text-sm text-muted-foreground">Call Us (24/7)</div>
+                    <div className="text-lg text-white font-medium">+91 1800-123-4567</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-[var(--color-payroll)] shrink-0">
+                    <Mail className="w-6 h-6 text-green-400" />
+                  </div>
+                  <div>
+                    <div className="text-sm text-muted-foreground">Email Sales</div>
+                    <div className="text-lg text-white font-medium">hello@geniuspayhr.com</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-[var(--color-compliance)] shrink-0">
+                    <MessageCircle className="w-6 h-6 text-purple-400" />
+                  </div>
+                  <div>
+                    <div className="text-sm text-muted-foreground">Live Chat</div>
+                    <div className="text-lg text-white font-medium">Available right now</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-3xl p-6 sm:p-8 md:p-10 shadow-2xl">
+              <h3 className="font-display text-2xl font-bold text-foreground mb-6">Send Us a Message</h3>
+              <form onSubmit={handleContactSubmit} className="space-y-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-slate-700">Full Name <span className="text-red-500">*</span></label>
+                  <Input name="name" required placeholder="John Doe" className="h-12 bg-muted" />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-slate-700">Work Email <span className="text-red-500">*</span></label>
+                  <Input type="email" name="email" required placeholder="john@company.com" className="h-12 bg-muted" />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-slate-700">Company Name</label>
+                  <Input name="company" placeholder="Acme Corp" className="h-12 bg-muted" />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-slate-700">Message <span className="text-red-500">*</span></label>
+                  <Textarea name="message" required placeholder="How can we help you?" className="min-h-[120px] bg-muted resize-none" />
+                </div>
+                <Button type="submit" disabled={createLead.isPending} className="w-full h-14 rounded-full text-lg mt-4 bg-primary hover:bg-primary/90 text-white border-0">
+                  {createLead.isPending ? 'Sending...' : 'Send Message'} <ArrowRight className="w-5 h-5 ml-2" />
+                </Button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </AppLayout>
+  );
 }

@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { FileText, Download, Lock, CheckCircle2, BookOpen, Presentation, Calculator } from 'lucide-react';
+import { useTheme } from '@/components/ThemeProvider';
 import { cn } from '@/lib/utils';
 
 const leadSchema = z.object({
@@ -57,6 +58,11 @@ const resources = [
 ];
 
 export default function Resources() {
+  const { theme } = useTheme();
+  const isKaleido = theme === 'kaleido';
+  const isHuman = theme === 'human';
+  const isPrism = theme === 'prism';
+
   const [selectedResource, setSelectedResource] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
   const createLead = useCreateLead();
@@ -83,33 +89,33 @@ export default function Resources() {
   return (
     <AppLayout>
       {/* Hero */}
-      <div className="relative overflow-hidden bg-slate-950 pt-32 pb-32 border-b border-border text-white">
+      <div className={cn("relative overflow-hidden pt-32 pb-32 border-border", isPrism ? "bg-background text-foreground border-b-4 border-b-primary/10" : isHuman ? "bg-[#F9F7F4] dark:bg-slate-900 text-slate-900 dark:text-white border-none" : "bg-slate-950 text-white border-b")}>
         <div className="absolute inset-0 bg-dot-pattern opacity-20 pointer-events-none" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-gradient-to-r from-[var(--color-compliance)]/30 to-[var(--color-core-hr)]/30 rounded-full blur-[120px] pointer-events-none" />
 
-        <div className="container mx-auto px-4 text-center max-w-4xl relative z-10">
+        <div className={cn("container mx-auto px-4 relative z-10", isPrism ? "text-left max-w-7xl" : "text-center max-w-4xl")}>
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 mb-8 backdrop-blur-md">
             <Lock className="w-4 h-4 text-amber-400" />
             <span className="text-sm font-bold tracking-wide uppercase">Premium Insights</span>
           </div>
-          <h1 className="font-display text-5xl md:text-7xl font-extrabold mb-8 leading-[1.1]">
+          <h1 className={cn("font-display font-extrabold mb-8 leading-[1.1]", isPrism ? "text-5xl md:text-6xl tracking-tight" : isHuman ? "text-5xl md:text-7xl tracking-normal" : "text-5xl md:text-7xl tracking-tight")}>
             Expert resources to <br/>
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-compliance)] via-[var(--color-core-hr)] to-pink-400">elevate your HR strategy</span>
           </h1>
-          <p className="text-slate-300 text-lg md:text-2xl max-w-3xl mx-auto leading-relaxed">
+          <p className={cn("text-lg md:text-2xl leading-relaxed", isPrism ? "text-muted-foreground max-w-2xl mx-0" : isHuman ? "text-slate-600 dark:text-slate-400 max-w-3xl mx-auto" : "text-slate-300 max-w-3xl mx-auto")}>
             Data-backed reports, practical templates, and deep-dive guides for modern Indian enterprises.
           </p>
         </div>
       </div>
 
       {/* Grid */}
-      <div className="bg-slate-50 dark:bg-background py-24 pb-32">
+      <div className="bg-muted dark:bg-background py-24 pb-32">
         <div className="container mx-auto px-4 max-w-7xl">
-          <div className="grid lg:grid-cols-2 gap-8">
+          <div className={cn("grid gap-8", isPrism ? "lg:grid-cols-3" : isHuman ? "lg:grid-cols-2 max-w-5xl mx-auto gap-12" : "lg:grid-cols-2")}>
             {resources.map(res => (
-              <div key={res.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] p-6 sm:p-8 flex flex-col md:flex-row gap-8 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 group">
+              <div key={res.id} className={cn("bg-card p-6 sm:p-8 flex gap-8 transition-all duration-300 group hover:-translate-y-1", isPrism ? "flex-col rounded-none border border-l-4 border-l-primary hover:shadow-lg" : isHuman ? "flex-col md:flex-row rounded-[2.5rem] border-0 bg-muted/40 backdrop-blur-md hover:shadow-xl" : "flex-col md:flex-row border border-border rounded-3xl hover:shadow-2xl")}>
 
-                <div className={cn("w-full md:w-56 h-56 rounded-3xl bg-gradient-to-br p-6 flex flex-col justify-between shrink-0 relative overflow-hidden", res.color)}>
+                <div className={cn("w-full h-56 bg-gradient-to-br p-6 flex flex-col justify-between shrink-0 relative overflow-hidden", res.color, isPrism ? "rounded-none md:w-full" : isHuman ? "rounded-3xl md:w-64" : "rounded-3xl md:w-56")}>
                   <div className="absolute inset-0 bg-black/10 mix-blend-overlay"></div>
                   <div className="absolute inset-0 opacity-30 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSJub25lIi8+CjxjaXJjbGUgY3g9IjEiIGN5PSIxIiByPSIxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4=')]"></div>
 
@@ -120,12 +126,12 @@ export default function Resources() {
                 </div>
 
                 <div className="flex flex-col flex-1 py-2">
-                  <h3 className="font-display text-2xl font-bold mb-4 text-slate-900 dark:text-white leading-snug group-hover:text-[var(--color-core-hr)] transition-colors">{res.title}</h3>
-                  <p className="text-slate-600 dark:text-slate-400 text-base mb-8 flex-1 leading-relaxed">{res.desc}</p>
+                  <h3 className="font-display text-2xl font-bold mb-4 text-foreground leading-snug group-hover:text-[var(--color-core-hr)] transition-colors">{res.title}</h3>
+                  <p className="text-muted-foreground text-base mb-8 flex-1 leading-relaxed">{res.desc}</p>
 
                   <Button
                     onClick={() => { setSelectedResource(res.id); setIsSuccess(false); form.reset(); }}
-                    className="w-full sm:w-auto rounded-2xl h-14 font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white hover:bg-[var(--color-core-hr)] hover:text-white transition-colors border-0"
+                    className="w-full sm:w-auto rounded-2xl h-14 font-bold bg-muted text-foreground hover:bg-[var(--color-core-hr)] hover:text-white transition-colors border-0"
                   >
                     <Lock className="w-4 h-4 mr-2" /> Unlock & Download
                   </Button>
@@ -139,10 +145,10 @@ export default function Resources() {
       {/* Modal */}
       {selectedResource && (
         <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-in fade-in duration-300">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl rounded-[2.5rem] p-8 md:p-12 max-w-lg w-full relative animate-in zoom-in-95 duration-300">
+          <div className="bg-card border border-border shadow-2xl rounded-3xl p-8 md:p-12 max-w-lg w-full relative animate-in zoom-in-95 duration-300">
             <button
               onClick={() => setSelectedResource(null)}
-              className="absolute top-6 right-6 w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+              className="absolute top-6 right-6 w-10 h-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
             >✕</button>
 
             {isSuccess ? (
@@ -151,9 +157,9 @@ export default function Resources() {
                   <div className="absolute inset-0 border-4 border-green-100 dark:border-green-800 rounded-full animate-ping opacity-50"></div>
                   <CheckCircle2 className="w-12 h-12 relative z-10" />
                 </div>
-                <h3 className="font-display text-4xl font-bold mb-4 text-slate-900 dark:text-white">Success!</h3>
-                <p className="text-slate-600 dark:text-slate-400 mb-10 text-lg">Your resource has been sent to your email.</p>
-                <Button className="w-full rounded-2xl h-14 font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-lg" onClick={() => setSelectedResource(null)}>Close</Button>
+                <h3 className="font-display text-4xl font-bold mb-4 text-foreground">Success!</h3>
+                <p className="text-muted-foreground mb-10 text-lg">Your resource has been sent to your email.</p>
+                <Button className="w-full rounded-2xl h-14 font-bold bg-slate-900 dark:bg-white text-white dark:text-foreground text-lg" onClick={() => setSelectedResource(null)}>Close</Button>
               </div>
             ) : (
               <>
@@ -161,33 +167,33 @@ export default function Resources() {
                   <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-[var(--color-core-hr)] mb-6">
                     <Download className="w-6 h-6" />
                   </div>
-                  <h3 className="font-display text-3xl font-bold mb-3 text-slate-900 dark:text-white">Get this resource</h3>
-                  <p className="text-slate-600 dark:text-slate-400 text-base leading-relaxed">Fill in your details to download <strong className="text-slate-900 dark:text-white">{resources.find(r => r.id === selectedResource)?.title}</strong> instantly.</p>
+                  <h3 className="font-display text-3xl font-bold mb-3 text-foreground">Get this resource</h3>
+                  <p className="text-muted-foreground text-base leading-relaxed">Fill in your details to download <strong className="text-foreground">{resources.find(r => r.id === selectedResource)?.title}</strong> instantly.</p>
                 </div>
 
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
                     <FormField control={form.control} name="contactName" render={({ field }) => (
                       <FormItem>
-                        <FormControl><Input className="h-14 rounded-xl bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800" placeholder="Full Name *" {...field} /></FormControl>
+                        <FormControl><Input className="h-14 rounded-xl bg-muted border-border" placeholder="Full Name *" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )} />
                     <FormField control={form.control} name="email" render={({ field }) => (
                       <FormItem>
-                        <FormControl><Input className="h-14 rounded-xl bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800" type="email" placeholder="Work Email *" {...field} /></FormControl>
+                        <FormControl><Input className="h-14 rounded-xl bg-muted border-border" type="email" placeholder="Work Email *" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )} />
                     <FormField control={form.control} name="company" render={({ field }) => (
                       <FormItem>
-                        <FormControl><Input className="h-14 rounded-xl bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800" placeholder="Company Name *" {...field} /></FormControl>
+                        <FormControl><Input className="h-14 rounded-xl bg-muted border-border" placeholder="Company Name *" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )} />
                     <FormField control={form.control} name="phone" render={({ field }) => (
                       <FormItem>
-                        <FormControl><Input className="h-14 rounded-xl bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800" placeholder="Phone Number *" {...field} /></FormControl>
+                        <FormControl><Input className="h-14 rounded-xl bg-muted border-border" placeholder="Phone Number *" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )} />

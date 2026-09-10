@@ -3,9 +3,15 @@ import { useGetModules } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
 import { Link, useRoute } from 'wouter';
 import { CheckCircle2, Building, ShieldCheck, Users, LineChart, Banknote, ChevronRight, Zap, Star, ArrowRight, Activity, Clock } from 'lucide-react';
+import { useTheme } from '@/components/ThemeProvider';
 import { cn } from '@/lib/utils';
 
 export default function Modules() {
+  const { theme } = useTheme();
+  const isKaleido = theme === 'kaleido';
+  const isHuman = theme === 'human';
+  const isPrism = theme === 'prism';
+
   const { data: modules, isLoading } = useGetModules();
   const [match, params] = useRoute('/modules/:persona');
   const currentPersona = match ? params.persona : null;
@@ -23,28 +29,28 @@ export default function Modules() {
   return (
     <AppLayout>
       {/* Hero Section */}
-      <div className="relative overflow-hidden bg-background pt-32 pb-24 border-b border-border">
+      <div className={cn("relative overflow-hidden bg-background border-border", isPrism ? "pt-40 pb-20 border-b-4 border-b-primary/10" : isHuman ? "pt-32 pb-32 border-none" : "pt-32 pb-24 border-b border-border bg-gradient-to-b from-purple-500/5 to-transparent")}>
         {/* Rich Gradient Atmospheres */}
         <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gradient-to-br from-[var(--color-core-hr)]/20 via-[var(--color-compliance)]/10 to-transparent rounded-full blur-[100px] opacity-70 -translate-y-1/3 translate-x-1/3 pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-gradient-to-tr from-[var(--color-payroll)]/20 to-transparent rounded-full blur-[80px] opacity-60 translate-y-1/3 -translate-x-1/4 pointer-events-none" />
         <div className="absolute inset-0 bg-dot-pattern opacity-[0.15] pointer-events-none" />
 
-        <div className="container mx-auto px-4 md:px-6 relative z-10 flex flex-col items-center text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 mb-8">
+        <div className={cn("container mx-auto px-4 md:px-6 relative z-10 flex flex-col", isPrism ? "items-start text-left max-w-[1200px] border-l-4 border-primary pl-8" : "items-center text-center", isHuman ? "max-w-[800px] gap-6" : "max-w-5xl")}>
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-muted/50 border border-border mb-8">
             <span className="flex h-2 w-2 rounded-full bg-[var(--color-core-hr)] animate-pulse" />
-            <span className="text-sm font-bold tracking-wide text-slate-800 dark:text-slate-200 uppercase">Modular HR Platform</span>
+            <span className="text-sm font-bold tracking-wide text-foreground uppercase">Modular HR Platform</span>
           </div>
 
-          <h1 className="font-display text-5xl md:text-7xl font-extrabold mb-8 text-slate-900 dark:text-white max-w-5xl leading-[1.1]">
+          <h1 className={cn("font-display font-extrabold mb-8 text-foreground leading-[1.1]", isPrism ? "text-5xl md:text-6xl tracking-tight max-w-4xl" : isHuman ? "text-5xl md:text-7xl tracking-normal max-w-3xl mx-auto" : "text-5xl md:text-7xl tracking-tight max-w-5xl")}>
             Build your HR tech stack, <br/>
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] via-[var(--color-compliance)] to-[var(--color-payroll)]">exactly how you need it.</span>
           </h1>
 
-          <p className="text-slate-600 dark:text-slate-300 text-lg md:text-2xl max-w-3xl mb-12 leading-relaxed">
+          <p className="text-muted-foreground dark:text-slate-300 text-lg md:text-2xl max-w-3xl mb-12 leading-relaxed">
             Start with the core, and seamlessly plug in payroll, compliance, and performance as you scale. GeniusPayHR adapts to your growth.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 w-full justify-center max-w-md">
+          <div className={cn("flex flex-col sm:flex-row gap-4 w-full max-w-md", isPrism ? "justify-start" : "justify-center")}>
             <Link href="/demo">
               <Button size="lg" className="w-full h-14 rounded-full text-lg font-bold bg-[var(--color-core-hr)] hover:bg-[var(--color-core-hr)]/90 text-white shadow-lg shadow-[var(--color-core-hr)]/25">
                 Explore Platform <ChevronRight className="ml-2 w-5 h-5" />
@@ -59,10 +65,10 @@ export default function Modules() {
 
           {/* Trust Signals */}
           <div className="mt-20 pt-10 border-t border-border w-full max-w-4xl flex flex-col items-center">
-            <p className="text-sm font-semibold text-slate-500 uppercase tracking-widest mb-6">Trusted by High-Growth Enterprises</p>
+            <p className="text-sm font-semibold text-muted-foreground uppercase tracking-widest mb-6">Trusted by High-Growth Enterprises</p>
             <div className="flex flex-wrap justify-center gap-8 md:gap-16 opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
               {['Acme Corp', 'TechFlow', 'GlobalSys', 'Nexus', 'Pinnacle'].map((brand) => (
-                <div key={brand} className="text-xl font-display font-black text-slate-800 dark:text-slate-300">{brand}</div>
+                <div key={brand} className="text-xl font-display font-black text-foreground dark:text-slate-300">{brand}</div>
               ))}
             </div>
           </div>
@@ -70,14 +76,14 @@ export default function Modules() {
       </div>
 
       {/* Modules Grid Section */}
-      <div className="bg-slate-50 dark:bg-slate-900 py-24 relative">
+      <div className="bg-muted py-24 relative">
         <div className="container mx-auto px-4 md:px-6">
           <div className="flex flex-col md:flex-row justify-between items-end gap-6 mb-16">
             <div className="max-w-2xl">
-              <h2 className="font-display text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-6">
+              <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-6">
                 Discover the Modules
               </h2>
-              <p className="text-slate-600 dark:text-slate-400 text-lg">
+              <p className="text-muted-foreground text-lg">
                 Filter by your role to see the tools designed specifically for your daily workflow.
               </p>
             </div>
@@ -85,14 +91,14 @@ export default function Modules() {
             <div className="flex flex-wrap gap-3">
               <Link href="/modules" className={cn(
                 "px-5 py-2.5 rounded-full font-bold text-sm transition-all border shadow-sm flex items-center gap-2",
-                !currentPersona ? "bg-slate-800 text-white border-slate-800" : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700"
+                !currentPersona ? "bg-slate-800 text-white border-slate-800" : "bg-white dark:bg-slate-800 text-muted-foreground dark:text-slate-300 border-border hover:bg-muted dark:hover:bg-slate-700"
               )}>
                 <Activity className="w-4 h-4" /> All
               </Link>
               {personas.map(p => (
                 <Link key={p.id} href={`/modules/${p.id}`} className={cn(
                   "px-5 py-2.5 rounded-full font-bold text-sm transition-all border shadow-sm flex items-center gap-2",
-                  currentPersona === p.id ? "bg-slate-800 text-white border-slate-800" : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700"
+                  currentPersona === p.id ? "bg-slate-800 text-white border-slate-800" : "bg-white dark:bg-slate-800 text-muted-foreground dark:text-slate-300 border-border hover:bg-muted dark:hover:bg-slate-700"
                 )}>
                   <p.icon className="w-4 h-4" /> {p.label}
                 </Link>
@@ -116,7 +122,7 @@ export default function Modules() {
                 const accentColor = mod.isUsp ? 'var(--color-compliance)' : colors[index % colors.length];
 
                 return (
-                  <div key={mod.id} className="group bg-white dark:bg-slate-950 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col relative hover:-translate-y-1">
+                  <div key={mod.id} className="group bg-card rounded-3xl border border-border shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col relative hover:-translate-y-1">
                     <div className="absolute top-0 right-0 w-48 h-48 opacity-[0.08] dark:opacity-[0.15] rounded-bl-full transform translate-x-1/3 -translate-y-1/3 transition-transform duration-700 group-hover:scale-150" style={{ backgroundColor: accentColor }} />
 
                     <div className="p-8 flex-1 relative z-10">
@@ -131,17 +137,17 @@ export default function Modules() {
                         )}
                       </div>
 
-                      <h3 className="font-display text-2xl font-bold mb-3 text-slate-900 dark:text-white">{mod.name}</h3>
+                      <h3 className="font-display text-2xl font-bold mb-3 text-foreground">{mod.name}</h3>
                       <p className="font-semibold text-sm mb-6 uppercase tracking-wider" style={{ color: accentColor }}>{mod.tagline}</p>
-                      <p className="text-slate-600 dark:text-slate-400 mb-8 leading-relaxed line-clamp-3">{mod.description}</p>
+                      <p className="text-muted-foreground mb-8 leading-relaxed line-clamp-3">{mod.description}</p>
 
                       <div className="space-y-4">
                         {mod.features.slice(0, 3).map((feat, i) => (
                           <div key={i} className="flex gap-4 items-start">
                             <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" style={{ color: accentColor }} />
                             <div>
-                              <p className="font-bold text-slate-900 dark:text-slate-200 text-sm mb-0.5">{feat.title}</p>
-                              <p className="text-slate-500 dark:text-slate-500 text-sm leading-relaxed">{feat.description}</p>
+                              <p className="font-bold text-foreground dark:text-slate-200 text-sm mb-0.5">{feat.title}</p>
+                              <p className="text-muted-foreground text-sm leading-relaxed">{feat.description}</p>
                             </div>
                           </div>
                         ))}
@@ -150,7 +156,7 @@ export default function Modules() {
 
                     <div className="p-8 pt-0 mt-auto relative z-10">
                       <Link href="/demo">
-                        <Button className="w-full justify-between h-14 rounded-xl font-bold text-base bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:text-white border-0 transition-all duration-300 group-hover:shadow-md" style={{ '--tw-hover-bg': accentColor } as React.CSSProperties} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = accentColor} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = ''}>
+                        <Button className="w-full justify-between h-14 rounded-xl font-bold text-base bg-muted text-foreground hover:text-white border-0 transition-all duration-300 group-hover:shadow-md" style={{ '--tw-hover-bg': accentColor } as React.CSSProperties} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = accentColor} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = ''}>
                           See it in action <ArrowRight className="w-5 h-5" />
                         </Button>
                       </Link>
@@ -164,18 +170,18 @@ export default function Modules() {
       </div>
 
       {/* Integration & Data Flow Section */}
-      <div className="py-24 bg-white dark:bg-background border-t border-border">
+      <div className="py-24 bg-background border-t border-border">
         <div className="container mx-auto px-4 md:px-6">
           <div className="max-w-4xl mx-auto text-center mb-16">
-            <h2 className="font-display text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-6">
+            <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-6">
               A unified data layer for your entire organization
             </h2>
-            <p className="text-slate-600 dark:text-slate-400 text-lg md:text-xl">
+            <p className="text-muted-foreground text-lg md:text-xl">
               Modules don't just sit next to each other—they talk. A salary update in HR instantly reflects in Payroll. A new hire in Recruitment automatically provisions Core HR records.
             </p>
           </div>
 
-          <div className="bg-slate-50 dark:bg-slate-900 rounded-[2.5rem] p-8 md:p-12 border border-slate-200 dark:border-slate-800 shadow-xl flex flex-col md:flex-row items-center gap-12 relative overflow-hidden">
+          <div className="bg-muted rounded-3xl p-8 md:p-12 border border-border shadow-xl flex flex-col md:flex-row items-center gap-12 relative overflow-hidden">
              <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--color-core-hr)]/10 rounded-full blur-3xl" />
              <div className="flex-1 w-full relative z-10">
                <div className="grid grid-cols-2 gap-4">
@@ -185,26 +191,26 @@ export default function Modules() {
                    { t: 'Compensation', i: Banknote, c: 'var(--color-payroll)' },
                    { t: 'Statutory Reports', i: ShieldCheck, c: 'var(--color-compliance)' }
                  ].map((item, i) => (
-                   <div key={i} className="bg-white dark:bg-slate-950 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-3">
+                   <div key={i} className="bg-card p-6 rounded-2xl border border-border shadow-sm flex flex-col gap-3">
                      <item.i className="w-8 h-8" style={{ color: item.c }} />
-                     <span className="font-bold text-slate-900 dark:text-white text-sm">{item.t}</span>
+                     <span className="font-bold text-foreground text-sm">{item.t}</span>
                    </div>
                  ))}
                </div>
              </div>
              <div className="flex-1 space-y-6 relative z-10">
-               <h3 className="font-display text-3xl font-bold text-slate-900 dark:text-white">Zero Data Duplication</h3>
-               <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-lg">
+               <h3 className="font-display text-3xl font-bold text-foreground">Zero Data Duplication</h3>
+               <p className="text-muted-foreground leading-relaxed text-lg">
                  Say goodbye to CSV uploads and mismatched spreadsheets. Our unified architecture ensures that every stakeholder—from HR to Finance—looks at the exact same truth.
                </p>
                <ul className="space-y-3 pt-4">
-                 <li className="flex items-center gap-3 font-medium text-slate-800 dark:text-slate-300">
+                 <li className="flex items-center gap-3 font-medium text-foreground dark:text-slate-300">
                    <CheckCircle2 className="w-5 h-5 text-[var(--color-core-hr)]" /> Real-time state syncing
                  </li>
-                 <li className="flex items-center gap-3 font-medium text-slate-800 dark:text-slate-300">
+                 <li className="flex items-center gap-3 font-medium text-foreground dark:text-slate-300">
                    <CheckCircle2 className="w-5 h-5 text-[var(--color-core-hr)]" /> Automated audit trails
                  </li>
-                 <li className="flex items-center gap-3 font-medium text-slate-800 dark:text-slate-300">
+                 <li className="flex items-center gap-3 font-medium text-foreground dark:text-slate-300">
                    <CheckCircle2 className="w-5 h-5 text-[var(--color-core-hr)]" /> Bank-grade encryption
                  </li>
                </ul>
@@ -225,7 +231,7 @@ export default function Modules() {
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <Link href="/demo">
-              <Button size="lg" className="w-full sm:w-auto h-14 px-8 rounded-full text-lg font-bold bg-[var(--color-highlight)] hover:bg-[var(--color-highlight)]/90 text-slate-900 border-0">
+              <Button size="lg" className="w-full sm:w-auto h-14 px-8 rounded-full text-lg font-bold bg-[var(--color-highlight)] hover:bg-[var(--color-highlight)]/90 text-foreground border-0">
                 Book a Live Demo
               </Button>
             </Link>

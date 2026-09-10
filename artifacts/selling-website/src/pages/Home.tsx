@@ -5,44 +5,20 @@ import { Textarea } from '@/components/ui/textarea';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Link } from 'wouter';
 import { useState } from 'react';
-import { 
-  ArrowRight, PlayCircle, ShieldCheck, Clock, Users, Building, Globe, Zap, 
-  BarChart3, FileText, CheckCircle2, Star, ChevronLeft, ChevronRight, Phone, 
+import {
+  ArrowRight, PlayCircle, ShieldCheck, Clock, Users, Building, Globe, Zap,
+  BarChart3, FileText, CheckCircle2, Star, ChevronLeft, ChevronRight, Phone,
   Mail, MessageCircle, ChevronDown, Check, ArrowUpRight, Briefcase,
   MessageSquare, FileSpreadsheet, Video, Layout, Cloud, Box
 } from 'lucide-react';
 import { useGetPackages, useCreateLead } from '@workspace/api-client-react';
 import { toast } from 'sonner';
+import { HOME_CONTENT, EXPLORE_MODULES, LOGOS } from '@/data/homeContent';
 
 // --- Data Constants ---
-const LOGOS = ["Acme Corp", "TechFlow", "Nexus", "GlobalSystems", "Innovate HR", "Vertex"];
 
-const EXPLORE_MODULES = [
-  { id: 'payroll', label: 'Payroll', color: 'var(--color-payroll)', 
-    features: ['Automated PF, ESI, PT', 'One-click pay slip generation', 'TDS calculation & Form 16', 'Bank integrations'],
-    stats: [ { label: 'Time Saved', value: '80%' }, { label: 'Accuracy', value: '99.9%' }, { label: 'Disbursals', value: 'Instant' } ] },
-  { id: 'attendance', label: 'Time & Attendance', color: 'var(--color-attendance)', 
-    features: ['Biometric & Geo-fencing', 'Shift & Roster Management', 'Overtime calculation', 'Real-time tracking'],
-    stats: [ { label: 'Compliance', value: '100%' }, { label: 'Discrepancies', value: '0' }, { label: 'Tracking', value: 'Real-time' } ] },
-  { id: 'recruitment', label: 'Recruitment & ATS', color: 'var(--color-recruitment)', 
-    features: ['Job board syndication', 'AI resume screening', 'Interview scheduling', 'Offer letter generation'],
-    stats: [ { label: 'Time to Hire', value: '-40%' }, { label: 'Quality', value: 'Top 10%' }, { label: 'Sourcing', value: '5x Faster' } ] },
-  { id: 'performance', label: 'Performance', color: 'var(--color-performance)', 
-    features: ['OKRs & Goal setting', '360° Feedback', 'Continuous check-ins', 'Appraisal cycles'],
-    stats: [ { label: 'Engagement', value: '+35%' }, { label: 'Turnover', value: '-15%' }, { label: 'Goal Alignment', value: '100%' } ] },
-  { id: 'leave', label: 'Leave', color: 'var(--color-highlight)', 
-    features: ['Custom leave policies', 'Multi-level approval workflows', 'Holiday calendar', 'Accrual logic'],
-    stats: [ { label: 'Admin Time', value: '-90%' }, { label: 'Self-serve', value: '100%' }, { label: 'Errors', value: '0' } ] },
-  { id: 'analytics', label: 'Analytics & Reports', color: 'var(--color-core-hr)', 
-    features: ['Headcount & Diversity', 'Turnover analytics', 'Compensation planning', 'Custom report builder'],
-    stats: [ { label: 'Insights', value: 'Real-time' }, { label: 'Data accuracy', value: '100%' }, { label: 'Reports', value: '50+' } ] },
-  { id: 'learning', label: 'Learning & Development', color: 'var(--color-compliance)', 
-    features: ['LMS Integration', 'Skill gap analysis', 'Certification tracking', 'Training budgets'],
-    stats: [ { label: 'Completion', value: '85%' }, { label: 'Upskilling', value: 'Continuous' }, { label: 'Compliance', value: '100%' } ] },
-  { id: 'hr_admin', label: 'HR Administration', color: 'var(--color-navy)', 
-    features: ['Employee self-service', 'Document management', 'Helpdesk ticketing', 'Asset tracking'],
-    stats: [ { label: 'Queries', value: '-70%' }, { label: 'Paperless', value: '100%' }, { label: 'SLA', value: '<2hrs' } ] },
-];
+
+
 
 export default function Home() {
   const { data: packages } = useGetPackages();
@@ -79,19 +55,19 @@ export default function Home() {
         <div className="absolute inset-0 bg-dot-pattern opacity-40 pointer-events-none" />
         <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gradient-to-br from-blue-100 via-purple-100 to-orange-50 rounded-full blur-[100px] opacity-60 -translate-y-1/2 translate-x-1/3" />
         <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-gradient-to-tr from-blue-50 via-teal-50 to-emerald-50 rounded-full blur-[80px] opacity-60 translate-y-1/3 -translate-x-1/4" />
-        
+
         <div className="container relative mx-auto px-4 md:px-6 z-10">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
-            
+
             <div className="max-w-2xl">
               <h1 className="font-display text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground mb-6 leading-[1.1]">
-                Transform Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] via-[var(--color-compliance)] to-[var(--color-recruitment)]">HR Operations</span> with AI-Powered ERP
+                {HOME_CONTENT.hero.titlePrefix}<span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] via-[var(--color-compliance)] to-[var(--color-recruitment)]">{HOME_CONTENT.hero.titleHighlight}</span>{HOME_CONTENT.hero.titleSuffix}
               </h1>
-              
+
               <p className="text-lg md:text-xl text-muted-foreground mb-8 leading-relaxed max-w-lg">
-                Unify your workforce, automate complex payroll compliance, and drive performance with a platform that adapts to your growth.
+                {HOME_CONTENT.hero.subtitle}
               </p>
-              
+
               <div className="flex flex-col sm:flex-row items-center gap-4 mb-8">
                 <Link href="/trial" className="w-full sm:w-auto">
                   <Button size="lg" className="h-14 px-8 text-base rounded-full shadow-lg shadow-primary/20 w-full bg-primary hover:bg-primary/90 text-white border-0">
@@ -104,8 +80,8 @@ export default function Home() {
                   </Button>
                 </Link>
               </div>
-              
-              <div className="flex flex-wrap items-center gap-6 text-sm font-medium text-slate-600">
+
+              <div className="flex flex-wrap items-center gap-6 text-sm font-medium text-muted-foreground">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-5 h-5 text-[var(--color-payroll)]" /> SOC 2 Compliant
                 </div>
@@ -130,8 +106,8 @@ export default function Home() {
                 </div>
 
                 {/* Dashboard Frame */}
-                <div className="bg-slate-50 rounded-xl overflow-hidden border border-slate-100 shadow-inner">
-                  <div className="h-12 bg-white border-b border-slate-100 flex items-center px-4 gap-4">
+                <div className="bg-muted rounded-xl overflow-hidden border border-border shadow-inner">
+                  <div className="h-12 bg-white border-b border-border flex items-center px-4 gap-4">
                     <div className="flex gap-1.5">
                       <div className="w-3 h-3 rounded-full bg-red-400" />
                       <div className="w-3 h-3 rounded-full bg-amber-400" />
@@ -141,22 +117,22 @@ export default function Home() {
                   </div>
                   <div className="p-4 sm:p-6 grid grid-cols-2 gap-4">
                     <div className="col-span-2 flex flex-col sm:flex-row gap-4">
-                      <div className="flex-1 bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
-                        <div className="text-xs text-slate-500 mb-1">Payroll Processed</div>
-                        <div className="text-2xl font-bold text-slate-800">₹42.5M</div>
+                      <div className="flex-1 bg-white p-4 rounded-xl border border-border shadow-sm">
+                        <div className="text-xs text-muted-foreground mb-1">Payroll Processed</div>
+                        <div className="text-2xl font-bold text-foreground">₹42.5M</div>
                         <div className="w-full h-1.5 bg-slate-100 rounded-full mt-3 overflow-hidden">
                           <div className="h-full bg-[var(--color-core-hr)] w-[85%]" />
                         </div>
                       </div>
-                      <div className="flex-1 bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
-                        <div className="text-xs text-slate-500 mb-1">Active Employees</div>
-                        <div className="text-2xl font-bold text-slate-800">1,248</div>
+                      <div className="flex-1 bg-white p-4 rounded-xl border border-border shadow-sm">
+                        <div className="text-xs text-muted-foreground mb-1">Active Employees</div>
+                        <div className="text-2xl font-bold text-foreground">1,248</div>
                         <div className="w-full h-1.5 bg-slate-100 rounded-full mt-3 overflow-hidden">
                           <div className="h-full bg-[var(--color-performance)] w-[92%]" />
                         </div>
                       </div>
                     </div>
-                    <div className="col-span-2 bg-white p-4 rounded-xl border border-slate-100 shadow-sm h-40 flex items-end gap-2 px-6">
+                    <div className="col-span-2 bg-white p-4 rounded-xl border border-border shadow-sm h-40 flex items-end gap-2 px-6">
                       {/* Animated Chart Bars */}
                       {[40, 70, 45, 90, 65, 85, 100].map((h, i) => (
                         <div key={i} className="flex-1 bg-gradient-to-t from-[var(--color-core-hr)] to-[var(--color-compliance)] rounded-t-sm opacity-80" style={{ height: `${h}%` }} />
@@ -174,34 +150,34 @@ export default function Home() {
       {/* 3. CLIENT LOGO BAR */}
       <section className="py-10 border-y border-border bg-white overflow-hidden">
         <div className="container mx-auto px-4 text-center">
-          <p className="text-sm font-medium text-muted-foreground mb-6">Powering HR for 500+ Companies Worldwide</p>
+          <p className="text-sm font-medium text-muted-foreground mb-6">{HOME_CONTENT.logos.kicker}</p>
           <div className="flex flex-wrap justify-center items-center gap-8 md:gap-16 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
             {LOGOS.map((logo, i) => (
-              <span key={i} className="font-display font-bold text-xl md:text-2xl text-slate-800">{logo}</span>
+              <span key={i} className="font-display font-bold text-xl md:text-2xl text-foreground">{logo}</span>
             ))}
           </div>
         </div>
       </section>
 
       {/* 4. QUICK STATS ROW */}
-      <section className="py-16 bg-slate-50">
+      <section className="py-16 bg-muted">
         <div className="container mx-auto px-4 md:px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center md:divide-x divide-slate-200">
             <div>
-              <div className="font-display text-4xl font-bold text-slate-800 mb-2">500+</div>
-              <div className="text-slate-600 font-medium">Companies</div>
+              <div className="font-display text-4xl font-bold text-foreground mb-2">500+</div>
+              <div className="text-muted-foreground font-medium">Companies</div>
             </div>
             <div>
-              <div className="font-display text-4xl font-bold text-slate-800 mb-2">100k+</div>
-              <div className="text-slate-600 font-medium">Employees Managed</div>
+              <div className="font-display text-4xl font-bold text-foreground mb-2">100k+</div>
+              <div className="text-muted-foreground font-medium">Employees Managed</div>
             </div>
             <div>
-              <div className="font-display text-4xl font-bold text-slate-800 mb-2">45+</div>
-              <div className="text-slate-600 font-medium">Countries Served</div>
+              <div className="font-display text-4xl font-bold text-foreground mb-2">45+</div>
+              <div className="text-muted-foreground font-medium">Countries Served</div>
             </div>
             <div>
-              <div className="font-display text-4xl font-bold text-slate-800 mb-2">99.9%</div>
-              <div className="text-slate-600 font-medium">Uptime</div>
+              <div className="font-display text-4xl font-bold text-foreground mb-2">99.9%</div>
+              <div className="text-muted-foreground font-medium">Uptime</div>
             </div>
           </div>
         </div>
@@ -255,35 +231,26 @@ export default function Home() {
       </section>
 
       {/* 7. EVERYTHING YOU NEED TO MANAGE YOUR WORKFORCE */}
-      <section className="py-24 bg-slate-50">
+      <section className="py-24 bg-muted">
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <div className="text-sm font-bold tracking-wider text-[var(--color-core-hr)] uppercase mb-4">Complete HR Suite</div>
-            <h2 className="font-display text-4xl md:text-5xl font-bold mb-6 text-slate-800">Everything You Need to Manage Your Workforce</h2>
-            <p className="text-lg text-slate-600">A unified platform built for speed, accuracy, and employee satisfaction.</p>
+            <h2 className="font-display text-4xl md:text-5xl font-bold mb-6 text-foreground">Everything You Need to Manage Your Workforce</h2>
+            <p className="text-lg text-muted-foreground">A unified platform built for speed, accuracy, and employee satisfaction.</p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-            {[
-              { title: 'Employee Management', icon: Users, color: 'var(--color-core-hr)', bg: 'bg-indigo-50' },
-              { title: 'Smart Payroll', icon: Zap, color: 'var(--color-payroll)', bg: 'bg-green-50' },
-              { title: 'Time & Attendance', icon: Clock, color: 'var(--color-attendance)', bg: 'bg-red-50' },
-              { title: 'Leave Management', icon: FileText, color: 'var(--color-highlight)', bg: 'bg-amber-50' },
-              { title: 'Performance & Goals', icon: Star, color: 'var(--color-performance)', bg: 'bg-teal-50' },
-              { title: 'Recruitment & ATS', icon: Briefcase, color: 'var(--color-recruitment)', bg: 'bg-orange-50' },
-              { title: 'Analytics & Reports', icon: BarChart3, color: 'var(--color-core-hr)', bg: 'bg-blue-50' },
-              { title: 'Compliance & Security', icon: ShieldCheck, color: 'var(--color-compliance)', bg: 'bg-purple-50' }
-            ].map((mod, i) => (
-              <div key={i} className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-shadow group cursor-pointer">
+            {HOME_CONTENT.everythingYouNeed.modules.map((mod, i) => (
+              <div key={i} className="bg-white rounded-2xl p-6 border border-border shadow-sm hover:shadow-md transition-shadow group cursor-pointer">
                 <div className={`w-12 h-12 rounded-xl ${mod.bg} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300`}>
                   <mod.icon className="w-6 h-6" style={{ color: mod.color }} />
                 </div>
-                <h3 className="font-display font-semibold text-lg text-slate-800 mb-2">{mod.title}</h3>
-                <p className="text-sm text-slate-500">Automate and streamline your daily operations with AI.</p>
+                <h3 className="font-display font-semibold text-lg text-foreground mb-2">{mod.title}</h3>
+                <p className="text-sm text-muted-foreground">Automate and streamline your daily operations with AI.</p>
               </div>
             ))}
           </div>
-          
+
           <div className="text-center">
             <Link href="/modules" className="inline-flex items-center text-primary font-medium hover:text-primary/80 transition-colors">
               Explore All Modules <ArrowRight className="w-4 h-4 ml-1" />
@@ -297,23 +264,23 @@ export default function Home() {
         <div className="container mx-auto px-4 md:px-6">
           <div className="mb-12">
             <div className="text-sm font-bold tracking-wider text-[var(--color-compliance)] uppercase mb-4">Powered by AI</div>
-            <h2 className="font-display text-4xl md:text-5xl font-bold text-slate-800">Explore Our HRMS Modules</h2>
+            <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground">Explore Our HRMS Modules</h2>
           </div>
 
           <div className="flex flex-col lg:flex-row gap-12">
             <div className="lg:w-1/3 flex flex-col gap-2">
               {EXPLORE_MODULES.map(mod => (
-                <button 
+                <button
                   key={mod.id}
                   onClick={() => setActiveModule(mod)}
                   className={`text-left px-6 py-4 rounded-xl flex items-center gap-4 transition-all ${
-                    activeModule.id === mod.id 
-                      ? 'bg-slate-50 shadow-sm border border-slate-200' 
-                      : 'hover:bg-slate-50/50 border border-transparent'
+                    activeModule.id === mod.id
+                      ? 'bg-muted shadow-sm border border-slate-200'
+                      : 'hover:bg-muted/50 border border-transparent'
                   }`}
                 >
                   <div className="w-3 h-3 rounded-full" style={{ backgroundColor: mod.color }} />
-                  <span className={`font-semibold text-lg ${activeModule.id === mod.id ? 'text-slate-900' : 'text-slate-500'}`}>
+                  <span className={`font-semibold text-lg ${activeModule.id === mod.id ? 'text-foreground' : 'text-muted-foreground'}`}>
                     {mod.label}
                   </span>
                 </button>
@@ -321,11 +288,11 @@ export default function Home() {
             </div>
 
             <div className="lg:w-2/3">
-              <div className="bg-slate-50 border border-slate-200 rounded-3xl p-6 sm:p-8 md:p-12 transition-all duration-500">
+              <div className="bg-muted border border-slate-200 rounded-3xl p-6 sm:p-8 md:p-12 transition-all duration-500">
                 <h3 className="font-display text-3xl font-bold mb-8" style={{ color: activeModule.color }}>
                   {activeModule.label}
                 </h3>
-                
+
                 <div className="grid md:grid-cols-2 gap-8 md:gap-12">
                   <div>
                     <ul className="space-y-4 mb-8">
@@ -342,11 +309,11 @@ export default function Home() {
                       </Button>
                     </Link>
                   </div>
-                  
+
                   <div className="space-y-4">
                     {activeModule.stats.map((stat, i) => (
-                      <div key={i} className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-slate-500 font-medium">{stat.label}</span>
+                      <div key={i} className="bg-white p-5 rounded-2xl border border-border shadow-sm flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-muted-foreground font-medium">{stat.label}</span>
                         <span className="font-display font-bold text-2xl" style={{ color: activeModule.color }}>{stat.value}</span>
                       </div>
                     ))}
@@ -359,29 +326,22 @@ export default function Home() {
       </section>
 
       {/* 9. WHY TEAMS CHOOSE GENIUSPAYHR */}
-      <section className="py-24 bg-slate-50">
+      <section className="py-24 bg-muted">
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <div className="text-sm font-bold tracking-wider text-[var(--color-recruitment)] uppercase mb-4">Why Choose Us</div>
-            <h2 className="font-display text-4xl md:text-5xl font-bold text-slate-800">Built to Scale With You</h2>
+            <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground">Built to Scale With You</h2>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[
-              { title: 'AI-Powered Automation', desc: 'Eliminate manual data entry and let AI handle the heavy lifting.', color: 'var(--color-core-hr)', icon: Zap },
-              { title: 'Save 80% of HR Time', desc: 'Redirect focus from administrative tasks to strategic people initiatives.', color: 'var(--color-payroll)', icon: Clock },
-              { title: 'Enterprise-Grade Security', desc: 'Bank-level encryption, SOC 2 compliance, and role-based access.', color: 'var(--color-compliance)', icon: ShieldCheck },
-              { title: 'Reduce Costs by 60%', desc: 'Consolidate multiple tools into one unified platform.', color: 'var(--color-recruitment)', icon: BarChart3 },
-              { title: 'Built for Every Team Size', desc: 'From 50 to 50,000 employees, our architecture scales seamlessly.', color: 'var(--color-highlight)', icon: Building },
-              { title: 'Real-Time Analytics', desc: 'Make data-driven decisions with instant access to workforce metrics.', color: 'var(--color-performance)', icon: Globe },
-            ].map((item, i) => (
-              <div key={i} className="bg-white rounded-3xl p-8 shadow-sm border border-slate-100 relative overflow-hidden group">
+            {HOME_CONTENT.whyChooseUs.items.map((item, i) => (
+              <div key={i} className="bg-white rounded-3xl p-8 shadow-sm border border-border relative overflow-hidden group">
                 <div className="absolute top-0 right-0 w-32 h-32 opacity-10 rounded-bl-full transform translate-x-1/2 -translate-y-1/2 transition-transform duration-500 group-hover:scale-150" style={{ backgroundColor: item.color }} />
                 <div className="w-14 h-14 rounded-2xl mb-6 flex items-center justify-center" style={{ backgroundColor: `${item.color}20`, color: item.color }}>
                   <item.icon className="w-7 h-7" />
                 </div>
-                <h3 className="font-display text-xl font-bold text-slate-800 mb-3">{item.title}</h3>
-                <p className="text-slate-600 leading-relaxed">{item.desc}</p>
+                <h3 className="font-display text-xl font-bold text-foreground mb-3">{item.title}</h3>
+                <p className="text-muted-foreground leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -394,8 +354,8 @@ export default function Home() {
           <div className="grid lg:grid-cols-2 gap-16 items-center mb-16">
             <div>
               <h2 className="font-display text-4xl md:text-5xl font-bold mb-6">The GeniusPayHR Difference</h2>
-              <p className="text-slate-400 text-lg mb-8 max-w-lg">Unlike legacy systems that take months to deploy and nickel-and-dime you for support, we partner in your success.</p>
-              
+              <p className="text-muted-foreground text-lg mb-8 max-w-lg">Unlike legacy systems that take months to deploy and nickel-and-dime you for support, we partner in your success.</p>
+
               <ul className="space-y-5 mb-10">
                 {['Zero implementation fees', 'Dedicated account manager', 'Free data migration', 'Unlimited training sessions'].map((item, i) => (
                   <li key={i} className="flex items-center gap-3">
@@ -406,18 +366,18 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-              
+
               <Link href="/demo">
                 <Button size="lg" className="rounded-full bg-white text-[var(--color-navy)] hover:bg-slate-200 h-14 px-8 border-0">
                   See It In Action <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </Link>
             </div>
-            
+
             <div className="relative">
               <div className="absolute inset-0 bg-gradient-to-r from-blue-500/30 to-purple-500/30 blur-3xl rounded-full" />
               <div className="bg-slate-800 border border-slate-700 rounded-3xl p-6 sm:p-8 relative z-10">
-                <div className="flex justify-between items-center pb-6 border-b border-slate-700 mb-6 text-sm font-medium text-slate-400">
+                <div className="flex justify-between items-center pb-6 border-b border-slate-700 mb-6 text-sm font-medium text-muted-foreground">
                   <span>Feature</span>
                   <div className="flex gap-4 sm:gap-8">
                     <span className="text-white">GeniusPayHR</span>
@@ -434,31 +394,31 @@ export default function Home() {
                     <span className="text-slate-300 w-1/3">{row.label}</span>
                     <div className="flex gap-4 sm:gap-8 text-right w-2/3 justify-end">
                       <span className="font-semibold text-green-400 w-1/2">{row.us}</span>
-                      <span className="text-slate-500 w-1/2 hidden sm:inline">{row.them}</span>
+                      <span className="text-muted-foreground w-1/2 hidden sm:inline">{row.them}</span>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
           </div>
-          
+
           {/* 11. DIFFERENITIATOR STAT STRIP */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 pt-12 border-t border-slate-800 text-center">
             <div>
               <div className="font-display text-4xl font-bold text-[var(--color-core-hr)] mb-2">24/7</div>
-              <div className="text-slate-400 text-sm font-medium uppercase tracking-wider">Expert Support</div>
+              <div className="text-muted-foreground text-sm font-medium uppercase tracking-wider">Expert Support</div>
             </div>
             <div>
               <div className="font-display text-4xl font-bold text-[var(--color-compliance)] mb-2">45+</div>
-              <div className="text-slate-400 text-sm font-medium uppercase tracking-wider">Countries</div>
+              <div className="text-muted-foreground text-sm font-medium uppercase tracking-wider">Countries</div>
             </div>
             <div>
               <div className="font-display text-4xl font-bold text-[var(--color-highlight)] mb-2">4.9/5</div>
-              <div className="text-slate-400 text-sm font-medium uppercase tracking-wider">Customer Rating</div>
+              <div className="text-muted-foreground text-sm font-medium uppercase tracking-wider">Customer Rating</div>
             </div>
             <div>
               <div className="font-display text-4xl font-bold text-[var(--color-payroll)] mb-2">&lt;24h</div>
-              <div className="text-slate-400 text-sm font-medium uppercase tracking-wider">Setup Time</div>
+              <div className="text-muted-foreground text-sm font-medium uppercase tracking-wider">Setup Time</div>
             </div>
           </div>
         </div>
@@ -469,18 +429,18 @@ export default function Home() {
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <div className="text-sm font-bold tracking-wider text-blue-600 uppercase mb-4">Simple, Transparent Pricing</div>
-            <h2 className="font-display text-4xl md:text-5xl font-bold text-slate-800 mb-8">Choose the right plan for your team</h2>
-            
+            <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-8">Choose the right plan for your team</h2>
+
             <div className="inline-flex items-center bg-slate-100 rounded-full p-1 border border-slate-200">
-              <button 
-                onClick={() => setIsAnnual(false)} 
-                className={`px-6 py-2 rounded-full text-sm font-semibold transition-all ${!isAnnual ? 'bg-white shadow-sm text-slate-800' : 'text-slate-500'}`}
+              <button
+                onClick={() => setIsAnnual(false)}
+                className={`px-6 py-2 rounded-full text-sm font-semibold transition-all ${!isAnnual ? 'bg-white shadow-sm text-foreground' : 'text-muted-foreground'}`}
               >
                 Monthly
               </button>
-              <button 
-                onClick={() => setIsAnnual(true)} 
-                className={`px-6 py-2 rounded-full text-sm font-semibold transition-all flex items-center gap-2 ${isAnnual ? 'bg-white shadow-sm text-slate-800' : 'text-slate-500'}`}
+              <button
+                onClick={() => setIsAnnual(true)}
+                className={`px-6 py-2 rounded-full text-sm font-semibold transition-all flex items-center gap-2 ${isAnnual ? 'bg-white shadow-sm text-foreground' : 'text-muted-foreground'}`}
               >
                 Annual <span className="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Save 20%</span>
               </button>
@@ -492,7 +452,7 @@ export default function Home() {
               const isPopular = i === 1;
               const price = isAnnual ? pkg.prices?.annual : pkg.prices?.monthly;
               const isCustom = pkg.tier === 'custom' || !price;
-              
+
               return (
                 <div key={pkg.id} className={`relative rounded-3xl bg-white ${isPopular ? 'border-2 border-primary shadow-xl md:-translate-y-4' : 'border border-slate-200 shadow-sm'} p-8`}>
                   {isPopular && (
@@ -500,34 +460,34 @@ export default function Home() {
                       Most Popular
                     </div>
                   )}
-                  <h3 className="font-display text-2xl font-bold text-slate-800 mb-2">{pkg.name}</h3>
-                  <p className="text-slate-500 text-sm mb-6 h-10">{pkg.publicDescription}</p>
-                  
+                  <h3 className="font-display text-2xl font-bold text-foreground mb-2">{pkg.name}</h3>
+                  <p className="text-muted-foreground text-sm mb-6 h-10">{pkg.publicDescription}</p>
+
                   <div className="mb-8">
                     {isCustom ? (
-                      <span className="text-4xl font-display font-bold text-slate-800">Custom</span>
+                      <span className="text-4xl font-display font-bold text-foreground">Custom</span>
                     ) : (
                       <>
-                        <span className="text-4xl font-display font-bold text-slate-800">
+                        <span className="text-4xl font-display font-bold text-foreground">
                           ₹{price?.toLocaleString('en-IN')}
                         </span>
-                        <span className="text-slate-500">/mo</span>
+                        <span className="text-muted-foreground">/mo</span>
                         {isAnnual && <div className="text-sm text-green-600 font-medium mt-1">Billed annually</div>}
                       </>
                     )}
                   </div>
-                  
+
                   <ul className="space-y-4 mb-8">
                     {pkg.comparisonHighlights?.map((feat, j) => (
                       <li key={j} className="flex items-start gap-3">
-                        <CheckCircle2 className={`w-5 h-5 mt-0.5 shrink-0 ${isPopular ? 'text-primary' : 'text-slate-400'}`} />
-                        <span className="text-slate-600 text-sm">{feat}</span>
+                        <CheckCircle2 className={`w-5 h-5 mt-0.5 shrink-0 ${isPopular ? 'text-primary' : 'text-muted-foreground'}`} />
+                        <span className="text-muted-foreground text-sm">{feat}</span>
                       </li>
                     ))}
                   </ul>
-                  
+
                   <Link href={isCustom ? '/contact' : `/checkout?packageId=${pkg.id}&cycle=${isAnnual ? 'annual' : 'monthly'}`}>
-                    <Button className={`w-full rounded-full h-12 border-0 ${isPopular ? 'bg-primary hover:bg-primary/90 text-white' : 'bg-slate-100 text-slate-800 hover:bg-slate-200'}`}>
+                    <Button className={`w-full rounded-full h-12 border-0 ${isPopular ? 'bg-primary hover:bg-primary/90 text-white' : 'bg-slate-100 text-foreground hover:bg-slate-200'}`}>
                       {isCustom ? 'Contact Sales' : 'Get Started'}
                     </Button>
                   </Link>
@@ -542,34 +502,34 @@ export default function Home() {
       </section>
 
       {/* 13. FAQ ACCORDION */}
-      <section className="py-24 bg-slate-50">
+      <section className="py-24 bg-muted">
         <div className="container mx-auto px-4 md:px-6 max-w-3xl">
           <div className="text-center mb-12">
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-slate-800 mb-4">Frequently Asked Questions</h2>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-4">Frequently Asked Questions</h2>
           </div>
-          
+
           <Accordion type="single" collapsible className="w-full bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm">
             <AccordionItem value="item-1">
-              <AccordionTrigger className="text-left font-semibold text-slate-800">Is there a free trial?</AccordionTrigger>
-              <AccordionContent className="text-slate-600">
+              <AccordionTrigger className="text-left font-semibold text-foreground">Is there a free trial?</AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
                 Yes, we offer a 14-day full-featured free trial. No credit card is required to sign up. You can explore all modules and invite your team members.
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="item-2">
-              <AccordionTrigger className="text-left font-semibold text-slate-800">Can I change plans later?</AccordionTrigger>
-              <AccordionContent className="text-slate-600">
+              <AccordionTrigger className="text-left font-semibold text-foreground">Can I change plans later?</AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
                 Absolutely. You can upgrade or downgrade your plan at any time. Prorated charges or credits will automatically be applied to your account.
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="item-3">
-              <AccordionTrigger className="text-left font-semibold text-slate-800">What payment methods do you accept?</AccordionTrigger>
-              <AccordionContent className="text-slate-600">
+              <AccordionTrigger className="text-left font-semibold text-foreground">What payment methods do you accept?</AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
                 We accept all major credit cards, UPI, Net Banking, and NEFT/RTGS transfers for Indian customers. We also provide compliant GST invoicing.
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="item-4">
-              <AccordionTrigger className="text-left font-semibold text-slate-800">Is my data secure?</AccordionTrigger>
-              <AccordionContent className="text-slate-600">
+              <AccordionTrigger className="text-left font-semibold text-foreground">Is my data secure?</AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
                 Security is our top priority. We are SOC 2 Type II compliant, use 256-bit AES encryption, and host all data in highly secure AWS data centers located in India to comply with local regulations.
               </AccordionContent>
             </AccordionItem>
@@ -578,11 +538,11 @@ export default function Home() {
       </section>
 
       {/* 14. SEAMLESS INTEGRATIONS */}
-      <section className="py-24 bg-white border-y border-slate-100">
+      <section className="py-24 bg-white border-y border-border">
         <div className="container mx-auto px-4 md:px-6 text-center">
           <div className="text-sm font-bold tracking-wider text-[var(--color-payroll)] uppercase mb-4">Seamless Integrations</div>
-          <h2 className="font-display text-4xl font-bold text-slate-800 mb-12">Connects With Your Favorite Tools</h2>
-          
+          <h2 className="font-display text-4xl font-bold text-foreground mb-12">Connects With Your Favorite Tools</h2>
+
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8 max-w-4xl mx-auto">
             {[
               { icon: MessageSquare, name: "Slack", color: "#E01E5A" },
@@ -594,9 +554,9 @@ export default function Home() {
               { icon: Box, name: "Dropbox", color: "#0061FF" },
               { icon: Zap, name: "Zapier", color: "#FF4A00" },
             ].map((tool, i) => (
-              <div key={i} className="flex flex-col items-center gap-3 p-4 sm:p-6 rounded-2xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100">
+              <div key={i} className="flex flex-col items-center gap-3 p-4 sm:p-6 rounded-2xl hover:bg-muted transition-colors border border-transparent hover:border-border">
                 <tool.icon size={40} className="sm:w-12 sm:h-12" style={{ color: tool.color }} />
-                <span className="font-medium text-slate-600">{tool.name}</span>
+                <span className="font-medium text-muted-foreground">{tool.name}</span>
               </div>
             ))}
           </div>
@@ -604,49 +564,49 @@ export default function Home() {
       </section>
 
       {/* 15. TRUSTED BY INDUSTRY LEADERS */}
-      <section className="py-24 bg-slate-50 overflow-hidden">
+      <section className="py-24 bg-muted overflow-hidden">
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center mb-16">
             <div className="text-sm font-bold tracking-wider text-[var(--color-core-hr)] uppercase mb-4">Customer Success</div>
-            <h2 className="font-display text-4xl md:text-5xl font-bold text-slate-800">Trusted by Industry Leaders</h2>
+            <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground">Trusted by Industry Leaders</h2>
           </div>
 
           <div className="max-w-5xl mx-auto">
-            <div className="bg-white rounded-3xl p-6 sm:p-8 md:p-12 shadow-xl shadow-slate-200/50 border border-slate-100 relative">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 md:p-12 shadow-xl shadow-slate-200/50 border border-border relative">
               <div className="absolute top-8 sm:top-12 right-8 sm:right-12 text-7xl sm:text-9xl text-slate-100 font-display leading-none font-black opacity-50">"</div>
-              
+
               <div className="flex gap-1 text-amber-400 mb-8">
                 {[1,2,3,4,5].map(i => <Star key={i} className="fill-current w-5 h-5 sm:w-6 sm:h-6" />)}
               </div>
-              
-              <p className="text-xl sm:text-2xl md:text-3xl text-slate-800 font-medium leading-relaxed mb-12 relative z-10">
+
+              <p className="text-xl sm:text-2xl md:text-3xl text-foreground font-medium leading-relaxed mb-12 relative z-10">
                 "GeniusPayHR completely transformed how we handle employee management. We're now processing payroll <span className="inline-block px-3 py-1 bg-green-100 text-[var(--color-payroll)] rounded-lg mx-1 -rotate-2 transform font-bold">75% faster</span> and the team loves the self-service portal. We've seen a <span className="inline-block px-3 py-1 bg-purple-100 text-[var(--color-compliance)] rounded-lg mx-1 rotate-2 transform font-bold">3.4x ROI</span> in just the first six months."
               </p>
-              
+
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-indigo-100 flex items-center justify-center text-[var(--color-core-hr)] font-bold text-xl shrink-0">
                   AS
                 </div>
                 <div>
-                  <div className="font-bold text-lg text-slate-800">Anjali Sharma</div>
-                  <div className="text-slate-500">VP of HR, TechFlow India</div>
+                  <div className="font-bold text-lg text-foreground">Anjali Sharma</div>
+                  <div className="text-muted-foreground">VP of HR, TechFlow India</div>
                 </div>
               </div>
             </div>
-            
+
             <div className="flex justify-center gap-2 mt-8">
               {[0,1,2].map(i => (
-                <button 
-                  key={i} 
+                <button
+                  key={i}
                   onClick={() => setActiveTestimonialIdx(i)}
                   className={`w-3 h-3 rounded-full transition-all ${activeTestimonialIdx === i ? 'bg-primary w-8' : 'bg-slate-300'}`}
                 />
               ))}
             </div>
-            
+
             <div className="flex flex-wrap justify-center items-center gap-8 mt-12 opacity-50 grayscale">
               {LOGOS.slice(0, 4).map((logo, i) => (
-                <span key={i} className="font-display font-bold text-xl text-slate-800">{logo}</span>
+                <span key={i} className="font-display font-bold text-xl text-foreground">{logo}</span>
               ))}
             </div>
           </div>
@@ -659,7 +619,7 @@ export default function Home() {
           <div className="flex justify-between items-end mb-12">
             <div>
               <div className="text-sm font-bold tracking-wider text-[var(--color-performance)] uppercase mb-4">Resources & Insights</div>
-              <h2 className="font-display text-4xl font-bold text-slate-800">Stay Ahead in HR</h2>
+              <h2 className="font-display text-4xl font-bold text-foreground">Stay Ahead in HR</h2>
             </div>
             <Link href="/resources" className="hidden md:flex items-center text-primary font-medium hover:text-primary/80">
               View All <ArrowRight className="w-4 h-4 ml-1" />
@@ -686,8 +646,8 @@ export default function Home() {
                      <article.icon className="w-16 h-16 text-white" strokeWidth={1} />
                   </div>
                 </div>
-                <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">{article.tag}</div>
-                <h3 className="font-bold text-slate-800 text-lg group-hover:text-[var(--color-core-hr)] transition-colors">{article.title}</h3>
+                <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">{article.tag}</div>
+                <h3 className="font-bold text-foreground text-lg group-hover:text-[var(--color-core-hr)] transition-colors">{article.title}</h3>
               </div>
             ))}
           </div>
@@ -700,12 +660,12 @@ export default function Home() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-8 bg-slate-800/50 rounded-3xl p-6 sm:p-8 border border-slate-700">
             <div>
               <h3 className="font-display text-2xl font-bold text-white mb-2">Get HR insights delivered weekly</h3>
-              <p className="text-slate-400">Join 10,000+ HR professionals reading our newsletter.</p>
+              <p className="text-muted-foreground">Join 10,000+ HR professionals reading our newsletter.</p>
             </div>
             <form className="flex w-full md:w-auto gap-2" onSubmit={(e) => e.preventDefault()}>
-              <Input 
-                type="email" 
-                placeholder="Enter your work email" 
+              <Input
+                type="email"
+                placeholder="Enter your work email"
                 className="bg-slate-900 border-slate-700 text-white w-full md:w-72 h-12 rounded-full px-6 focus-visible:ring-[var(--color-core-hr)]"
               />
               <Button type="submit" className="h-12 rounded-full px-6 sm:px-8 bg-gradient-to-r from-[var(--color-core-hr)] to-[var(--color-compliance)] hover:opacity-90 text-white border-0 shrink-0">
@@ -719,7 +679,7 @@ export default function Home() {
       {/* 18. FINAL CTA + CONTACT */}
       <section className="py-24 bg-[#0F172A] relative overflow-hidden">
         <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-[var(--color-core-hr)]/20 to-transparent pointer-events-none" />
-        
+
         <div className="container mx-auto px-4 md:px-6 relative z-10">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div>
@@ -729,14 +689,14 @@ export default function Home() {
               <p className="text-slate-300 text-lg mb-12 max-w-lg">
                 Talk to our experts today to see how GeniusPayHR can be configured for your specific needs.
               </p>
-              
+
               <div className="space-y-6">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-[var(--color-core-hr)] shrink-0">
                     <Phone className="w-6 h-6 text-blue-400" />
                   </div>
                   <div>
-                    <div className="text-sm text-slate-400">Call Us (24/7)</div>
+                    <div className="text-sm text-muted-foreground">Call Us (24/7)</div>
                     <div className="text-lg text-white font-medium">+91 1800-123-4567</div>
                   </div>
                 </div>
@@ -745,7 +705,7 @@ export default function Home() {
                     <Mail className="w-6 h-6 text-green-400" />
                   </div>
                   <div>
-                    <div className="text-sm text-slate-400">Email Sales</div>
+                    <div className="text-sm text-muted-foreground">Email Sales</div>
                     <div className="text-lg text-white font-medium">hello@geniuspayhr.com</div>
                   </div>
                 </div>
@@ -754,31 +714,31 @@ export default function Home() {
                     <MessageCircle className="w-6 h-6 text-purple-400" />
                   </div>
                   <div>
-                    <div className="text-sm text-slate-400">Live Chat</div>
+                    <div className="text-sm text-muted-foreground">Live Chat</div>
                     <div className="text-lg text-white font-medium">Available right now</div>
                   </div>
                 </div>
               </div>
             </div>
-            
+
             <div className="bg-white rounded-3xl p-6 sm:p-8 md:p-10 shadow-2xl">
-              <h3 className="font-display text-2xl font-bold text-slate-800 mb-6">Send Us a Message</h3>
+              <h3 className="font-display text-2xl font-bold text-foreground mb-6">Send Us a Message</h3>
               <form onSubmit={handleContactSubmit} className="space-y-4">
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-slate-700">Full Name <span className="text-red-500">*</span></label>
-                  <Input name="name" required placeholder="John Doe" className="h-12 bg-slate-50" />
+                  <Input name="name" required placeholder="John Doe" className="h-12 bg-muted" />
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-slate-700">Work Email <span className="text-red-500">*</span></label>
-                  <Input type="email" name="email" required placeholder="john@company.com" className="h-12 bg-slate-50" />
+                  <Input type="email" name="email" required placeholder="john@company.com" className="h-12 bg-muted" />
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-slate-700">Company Name</label>
-                  <Input name="company" placeholder="Acme Corp" className="h-12 bg-slate-50" />
+                  <Input name="company" placeholder="Acme Corp" className="h-12 bg-muted" />
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-slate-700">Message <span className="text-red-500">*</span></label>
-                  <Textarea name="message" required placeholder="How can we help you?" className="min-h-[120px] bg-slate-50 resize-none" />
+                  <Textarea name="message" required placeholder="How can we help you?" className="min-h-[120px] bg-muted resize-none" />
                 </div>
                 <Button type="submit" disabled={createLead.isPending} className="w-full h-14 rounded-full text-lg mt-4 bg-primary hover:bg-primary/90 text-white border-0">
                   {createLead.isPending ? 'Sending...' : 'Send Message'} <ArrowRight className="w-5 h-5 ml-2" />
