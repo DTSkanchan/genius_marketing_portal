@@ -3,8 +3,14 @@ import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import { Route, Switch, Router as WouterRouter } from 'wouter';
+import { useEffect, type ComponentType } from 'react';
+import { ThemeProvider, useTheme } from '@/components/ThemeProvider';
+import { ThemeSwitcher } from '@/components/ThemeSwitcher';
+import ThemeChooser from '@/pages/ThemeChooser';
 
 import Home from '@/pages/Home';
+import HomeKaleido from '@/pages/HomeKaleido';
+import HomeHuman from '@/pages/HomeHuman';
 import Modules from '@/pages/Modules';
 import Pricing from '@/pages/Pricing';
 import Compare from '@/pages/Compare';
@@ -17,10 +23,33 @@ import { Privacy, Terms } from '@/pages/Legal';
 
 const queryClient = new QueryClient();
 
-function Router() {
+function RootPage() {
+  const { theme } = useTheme();
+
+  if (!theme) return <ThemeChooser />;
+  if (theme === 'kaleido') return <HomeKaleido />;
+  if (theme === 'human') return <HomeHuman />;
+  return <Home />;
+}
+
+function ThemeHome({ theme, component: Component }: { theme: 'prism' | 'kaleido' | 'human'; component: ComponentType }) {
+  const { setTheme } = useTheme();
+
+  useEffect(() => {
+    setTheme(theme);
+  }, [setTheme, theme]);
+
+  return <Component />;
+}
+
+function RootRouter() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      <Route path="/prism">{() => <ThemeHome theme="prism" component={Home} />}</Route>
+      <Route path="/kaleido">{() => <ThemeHome theme="kaleido" component={HomeKaleido} />}</Route>
+      <Route path="/human-stories">{() => <ThemeHome theme="human" component={HomeHuman} />}</Route>
+      <Route path="/" component={RootPage} />
+      <Route path="/chooser" component={ThemeChooser} />
       <Route path="/modules" component={Modules} />
       <Route path="/modules/:persona" component={Modules} />
       <Route path="/pricing" component={Pricing} />
@@ -39,14 +68,17 @@ function Router() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-          <Router />
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+            <RootRouter />
+            <ThemeSwitcher />
+          </WouterRouter>
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
 
