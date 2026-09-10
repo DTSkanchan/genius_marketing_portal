@@ -89,9 +89,13 @@ export default function Resources() {
   return (
     <AppLayout>
       {/* Hero */}
-      <div className={cn("relative overflow-hidden pt-32 pb-32 border-border", isPrism ? "bg-background text-foreground border-b-4 border-b-primary/10" : isHuman ? "bg-[#F9F7F4] dark:bg-slate-900 text-slate-900 dark:text-white border-none" : "bg-slate-950 text-white border-b")}>
+      <div className={cn("relative overflow-hidden pt-32 pb-32 border-border", isPrism ? "bg-background text-foreground border-b-4 border-b-primary/10" : isHuman ? "bg-background text-foreground border-none" : "bg-slate-950 text-white border-b")}>
         <div className="absolute inset-0 bg-dot-pattern opacity-20 pointer-events-none" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-gradient-to-r from-[var(--color-compliance)]/30 to-[var(--color-core-hr)]/30 rounded-full blur-[120px] pointer-events-none" />
+
+        {isHuman && (
+          <div className="absolute top-0 right-0 w-1/3 h-full opacity-10 pointer-events-none mix-blend-multiply hidden lg:block" style={{ backgroundImage: "url('/assets/human-hero.jpg')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "linear-gradient(to left, black, transparent)", WebkitMaskImage: "linear-gradient(to left, black, transparent)" }} />
+        )}
 
         <div className={cn("container mx-auto px-4 relative z-10", isPrism ? "text-left max-w-7xl" : "text-center max-w-4xl")}>
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 mb-8 backdrop-blur-md">
@@ -102,7 +106,7 @@ export default function Resources() {
             Expert resources to <br/>
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-compliance)] via-[var(--color-core-hr)] to-pink-400">elevate your HR strategy</span>
           </h1>
-          <p className={cn("text-lg md:text-2xl leading-relaxed", isPrism ? "text-muted-foreground max-w-2xl mx-0" : isHuman ? "text-slate-600 dark:text-slate-400 max-w-3xl mx-auto" : "text-slate-300 max-w-3xl mx-auto")}>
+          <p className={cn("text-lg md:text-2xl leading-relaxed", isPrism ? "text-muted-foreground max-w-2xl mx-0" : isHuman ? "text-muted-foreground max-w-3xl mx-auto" : "text-slate-300 max-w-3xl mx-auto")}>
             Data-backed reports, practical templates, and deep-dive guides for modern Indian enterprises.
           </p>
         </div>

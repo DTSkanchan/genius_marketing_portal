@@ -35,6 +35,10 @@ export default function Pricing() {
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
         <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-br from-[var(--color-core-hr)]/20 via-[var(--color-payroll)]/10 to-transparent rounded-full blur-[100px] opacity-60 -translate-y-1/2 translate-x-1/3 pointer-events-none" />
 
+        {isHuman && (
+          <div className="absolute top-0 right-0 w-1/2 h-full opacity-15 pointer-events-none mix-blend-multiply hidden lg:block" style={{ backgroundImage: "url('/assets/human-meeting.jpg')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "linear-gradient(to left, black, transparent)", WebkitMaskImage: "linear-gradient(to left, black, transparent)" }} />
+        )}
+
         <div className={cn("container mx-auto px-4 md:px-6 relative z-10 flex flex-col", isPrism ? "items-start text-left max-w-[1200px] border-l-4 border-primary pl-8" : isHuman ? "items-center text-center max-w-[800px] gap-6" : "items-center text-center max-w-5xl")}>
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-muted/50 border border-border mb-8">
             <Sparkles className="w-4 h-4 text-[var(--color-core-hr)]" />
@@ -128,17 +132,17 @@ export default function Pricing() {
                       </div>
 
                       {isCustom ? (
-                        <Link href="/contact">
-                          <Button className="w-full rounded-2xl h-14 font-bold text-base bg-slate-900 dark:bg-white text-white dark:text-foreground hover:bg-slate-800 dark:hover:bg-slate-100 shadow-md">Contact Sales</Button>
-                        </Link>
+                        <Button asChild className="w-full rounded-2xl h-14 font-bold text-base bg-slate-900 dark:bg-white text-white dark:text-foreground hover:bg-slate-800 dark:hover:bg-slate-100 shadow-md">
+  <Link href="/contact">Contact Sales</Link>
+</Button>
                       ) : (
-                        <Link href={`/checkout?packageId=${pkg.id}&cycle=${cycle}`}>
-                          <Button className={cn("w-full rounded-2xl h-14 font-bold text-base border-0 text-white shadow-md transition-all hover:-translate-y-0.5",
+                        <Button asChild className={cn("w-full rounded-2xl h-14 font-bold text-base border-0 text-white shadow-md transition-all hover:-translate-y-0.5",
                             isFeatured ? "" : "hover:opacity-90"
                           )} style={{ backgroundColor: theme.accent, backgroundImage: isFeatured ? 'linear-gradient(to right, var(--color-core-hr), var(--color-payroll))' : 'none' }}>
+  <Link href={`/checkout?packageId=${pkg.id}&cycle=${cycle}`}>
                             Start 14-Day Trial
-                          </Button>
-                        </Link>
+                          </Link>
+</Button>
                       )}
                     </div>
 
@@ -228,8 +232,8 @@ export default function Pricing() {
       </div>
 
       {/* Final CTA */}
-      <div className="py-24 relative overflow-hidden">
-        <div className="absolute inset-0 bg-slate-950" />
+      <div className={cn("py-24 relative overflow-hidden", isHuman ? "bg-[var(--color-navy)]" : "")}>
+        {!isHuman && <div className="absolute inset-0 bg-slate-950" />}
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSJub25lIi8+CjxjaXJjbGUgY3g9IjEiIGN5PSIxIiByPSIxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4=')] opacity-20" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-r from-[var(--color-core-hr)] to-[var(--color-payroll)] rounded-full blur-[150px] opacity-40 pointer-events-none" />
 
@@ -239,16 +243,16 @@ export default function Pricing() {
             Let our product experts analyze your current HR setup and recommend the most cost-effective tier.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-6">
-            <Link href="/demo">
-              <Button size="lg" className="w-full sm:w-auto h-16 px-10 rounded-full text-lg font-bold bg-white text-foreground hover:bg-slate-100 shadow-xl">
+            <Button asChild size="lg" className="w-full sm:w-auto h-16 px-10 rounded-full text-lg font-bold bg-white text-foreground hover:bg-slate-100 shadow-xl">
+  <Link href="/demo">
                 Book a Consultation
-              </Button>
-            </Link>
-            <Link href="/compare">
-              <Button variant="outline" size="lg" className="w-full sm:w-auto h-16 px-10 rounded-full text-lg font-bold border-white/30 text-white hover:bg-white/10 backdrop-blur-sm">
+              </Link>
+</Button>
+            <Button asChild variant="outline" size="lg" className="w-full sm:w-auto h-16 px-10 rounded-full text-lg font-bold border-white/30 text-white hover:bg-white/10 backdrop-blur-sm">
+  <Link href="/compare">
                 View Feature Matrix
-              </Button>
-            </Link>
+              </Link>
+</Button>
           </div>
         </div>
       </div>

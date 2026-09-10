@@ -82,16 +82,16 @@ export default function Compare() {
                         <h3 className="font-display text-2xl font-bold mb-2 text-foreground">{pkg.name}</h3>
                         <p className="text-sm text-muted-foreground font-medium mb-8 bg-muted py-1.5 px-3 rounded-full inline-block">{pkg.employeeLimits}</p>
 
-                        <Link href={pkg.tier === 'custom' || !pkg.prices?.annual ? '/contact' : `/checkout?packageId=${pkg.id}&cycle=annual`}>
-                          <Button className={cn(
+                        <Button asChild className={cn(
                             "w-full rounded-2xl h-12 font-bold transition-all shadow-sm",
                             isHighlighted
                               ? "bg-[var(--color-payroll)] hover:bg-[var(--color-payroll)]/90 text-white border-0"
                               : "bg-muted hover:bg-slate-200 dark:hover:bg-slate-700 text-foreground"
                           )}>
+  <Link href={pkg.tier === 'custom' || !pkg.prices?.annual ? '/contact' : `/checkout?packageId=${pkg.id}&cycle=annual`}>
                             {pkg.tier === 'custom' || !pkg.prices?.annual ? 'Contact Sales' : 'Get Started'}
-                          </Button>
-                        </Link>
+                          </Link>
+</Button>
                       </th>
                     );
                   })}
@@ -150,7 +150,7 @@ export default function Compare() {
       </div>
 
       {/* Bottom CTA */}
-      <div className="py-24 bg-slate-900 text-white relative overflow-hidden">
+      <div className={cn("py-24 relative overflow-hidden", isHuman ? "bg-[var(--color-navy)] text-white" : "bg-slate-900 text-white")}>
         <div className="absolute inset-0 bg-dot-pattern opacity-10 pointer-events-none" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-[var(--color-compliance)]/30 rounded-full blur-[120px] pointer-events-none" />
 
@@ -159,11 +159,11 @@ export default function Compare() {
           <p className="text-xl text-slate-300 mb-10">
             For businesses with complex organizational structures, multiple entities, or bespoke integrations, our Enterprise plan covers it all.
           </p>
-          <Link href="/contact">
-            <Button size="lg" className="h-16 px-10 rounded-full text-lg font-bold bg-white text-foreground hover:bg-slate-100 shadow-xl">
+          <Button asChild size="lg" className="h-16 px-10 rounded-full text-lg font-bold bg-white text-foreground hover:bg-slate-100 shadow-xl">
+  <Link href="/contact">
               Contact Enterprise Sales
-            </Button>
-          </Link>
+            </Link>
+</Button>
         </div>
       </div>
     </AppLayout>

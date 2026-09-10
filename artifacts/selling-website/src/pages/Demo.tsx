@@ -100,17 +100,21 @@ export default function Demo() {
       <div className="flex min-h-[calc(100vh-80px)] bg-muted dark:bg-background">
 
         {/* Left Side: Rich Dashboard Vibe & Trust */}
-        <div className={cn("hidden lg:flex w-1/2 flex-col justify-between p-12 xl:p-20 relative overflow-hidden", isPrism ? "bg-slate-950 text-white border-r border-slate-800" : isHuman ? "bg-[#F9F7F4] dark:bg-slate-900 text-slate-900 dark:text-white" : "bg-slate-950 text-white")}>
+        <div className={cn("hidden lg:flex w-1/2 flex-col justify-between p-12 xl:p-20 relative overflow-hidden", isPrism ? "bg-slate-950 text-white border-r border-slate-800" : isHuman ? "bg-background text-foreground" : "bg-slate-950 text-white")}>
           <div className="absolute inset-0 bg-dot-pattern opacity-20 pointer-events-none" />
           <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[var(--color-core-hr)]/30 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3 pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-[var(--color-recruitment)]/20 rounded-full blur-[80px] translate-y-1/3 -translate-x-1/4 pointer-events-none" />
 
+          {isHuman && (
+            <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none mix-blend-multiply" style={{ backgroundImage: "url('/assets/human-meeting.jpg')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "radial-gradient(ellipse at top left, black, transparent)", WebkitMaskImage: "radial-gradient(ellipse at top left, black, transparent)" }} />
+          )}
+
           <div className="relative z-10">
             <h2 className="font-display text-4xl xl:text-6xl font-extrabold mb-8 leading-[1.1]">
               See how top HR teams <br/>
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] to-pink-400">work faster.</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] to-[var(--color-recruitment)]">work faster.</span>
             </h2>
-            <p className={cn("text-lg mb-16 max-w-md leading-relaxed", isHuman ? "text-slate-600 dark:text-slate-400" : "text-slate-300")}>
+            <p className={cn("text-lg mb-16 max-w-md leading-relaxed", isHuman ? "text-muted-foreground" : "text-slate-300")}>
               In this 30-minute tailored walkthrough, our experts will show you exactly how GeniusPayHR solves your specific challenges.
             </p>
 
@@ -154,7 +158,7 @@ export default function Demo() {
                    </div>
                  ))}
                </div>
-               <p className={cn("text-sm font-medium", isHuman ? "text-slate-600 dark:text-slate-400" : "text-slate-300")}>Join 500+ HR leaders who upgraded this year.</p>
+               <p className={cn("text-sm font-medium", isHuman ? "text-muted-foreground" : "text-slate-300")}>Join 500+ HR leaders who upgraded this year.</p>
              </div>
           </div>
         </div>

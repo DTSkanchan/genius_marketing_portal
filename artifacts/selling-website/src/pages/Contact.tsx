@@ -63,10 +63,14 @@ export default function Contact() {
 
   return (
     <AppLayout>
-      <div className={cn("relative overflow-hidden pt-32 pb-24", isPrism ? "bg-slate-950 text-white border-b-4 border-b-primary/20" : isHuman ? "bg-[#F9F7F4] dark:bg-slate-900 text-slate-900 dark:text-white border-none" : "bg-slate-950 text-white border-b border-white/10")}>
+      <div className={cn("relative overflow-hidden pt-32 pb-24", isPrism ? "bg-slate-950 text-white border-b-4 border-b-primary/20" : isHuman ? "bg-background text-foreground border-none" : "bg-slate-950 text-white border-b border-white/10")}>
         <div className="absolute inset-0 bg-dot-pattern opacity-20 pointer-events-none" />
-        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gradient-to-bl from-[var(--color-core-hr)]/30 via-purple-500/10 to-transparent rounded-full blur-[120px] opacity-80 -translate-y-1/3 translate-x-1/3 pointer-events-none" />
+        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gradient-to-bl from-[var(--color-core-hr)]/30 via-[var(--color-highlight)]/10 to-transparent rounded-full blur-[120px] opacity-80 -translate-y-1/3 translate-x-1/3 pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-gradient-to-tr from-[var(--color-payroll)]/20 to-transparent rounded-full blur-[100px] translate-y-1/3 -translate-x-1/4 pointer-events-none" />
+
+        {isHuman && (
+          <div className="absolute top-0 left-0 w-1/3 h-full opacity-10 pointer-events-none mix-blend-multiply hidden lg:block" style={{ backgroundImage: "url('/assets/human-meeting.jpg')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "linear-gradient(to right, black, transparent)", WebkitMaskImage: "linear-gradient(to right, black, transparent)" }} />
+        )}
 
         <div className="container mx-auto px-4 max-w-7xl relative z-10">
           <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
@@ -81,7 +85,7 @@ export default function Contact() {
                 Let's talk about <br/>
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] via-purple-400 to-pink-400">your future HR.</span>
               </h1>
-              <p className={cn("text-lg md:text-xl mb-16 leading-relaxed max-w-lg", isHuman ? "text-slate-600 dark:text-slate-400" : "text-slate-300")}>
+              <p className={cn("text-lg md:text-xl mb-16 leading-relaxed max-w-lg", isHuman ? "text-muted-foreground" : "text-slate-300")}>
                 Complex payroll? Multi-state compliance? Custom integrations? Our enterprise specialists are ready to architect the perfect solution for your organization.
               </p>
 

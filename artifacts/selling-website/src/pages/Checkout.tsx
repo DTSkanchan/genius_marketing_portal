@@ -126,7 +126,7 @@ export default function Checkout() {
 
   return (
     <AppLayout>
-      <div className={cn("min-h-screen pb-24", isPrism ? "bg-background" : isHuman ? "bg-[#F9F7F4] dark:bg-slate-900" : "bg-muted")}>
+      <div className={cn("min-h-screen pb-24", isPrism ? "bg-background" : isHuman ? "bg-background text-foreground" : "bg-muted")}>
 
         {/* Top Progress Header */}
         <div className="bg-card border-b border-border pt-32 pb-8 sticky top-0 z-30">

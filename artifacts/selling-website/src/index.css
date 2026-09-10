@@ -170,39 +170,57 @@
 }
 
 .theme-human {
-  --background: 40 33% 98%;
-  --foreground: 22 20% 20%;
+  --background: 40 40% 96%; /* Warm ivory */
+  --foreground: 230 40% 15%; /* Deep navy text for contrast */
 
-  --card: 0 0% 100%;
-  --card-foreground: 22 20% 20%;
-  --card-border: 40 20% 90%;
+  --card: 40 20% 98%;
+  --card-foreground: 230 40% 15%;
+  --card-border: 40 30% 88%;
 
-  --primary: 15 60% 45%;
+  --primary: 15 75% 48%; /* Rich terracotta/rust */
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 180 30% 30%;
+  --secondary: 230 40% 20%; /* Deep indigo */
   --secondary-foreground: 0 0% 100%;
 
-  --muted: 40 20% 90%;
-  --muted-foreground: 22 10% 50%;
+  --muted: 40 30% 90%;
+  --muted-foreground: 230 20% 40%;
 
-  --border: 40 20% 90%;
-  --input: 40 20% 90%;
-  --ring: 15 60% 45%;
+  --border: 40 30% 88%;
+  --input: 40 30% 88%;
+  --ring: 15 75% 48%;
 
   --font-sans: 'Plus Jakarta Sans', sans-serif;
   --font-display: 'Fraunces', serif;
 
-  --radius: 1rem;
+  --radius: 0.75rem;
 
-  --c-core-hr: #9A3412; /* Warm rust */
-  --c-payroll: #065F46; /* Deep forest green */
-  --c-attendance: #9F1239; /* Deep rose */
-  --c-compliance: #4C1D95; /* Deep purple */
-  --c-performance: #1E3A8A; /* Indigo */
+  --c-core-hr: #C2410C; /* Burnt Orange */
+  --c-payroll: #15803D; /* Forest Green */
+  --c-attendance: #BE123C; /* Rose */
+  --c-compliance: #6D28D9; /* Purple */
+  --c-performance: #1D4ED8; /* Blue */
   --c-recruitment: #B45309; /* Bronze */
-  --c-highlight: #B45309;
-  --c-navy: #1C1917; /* Slate dark */
+  --c-highlight: #D97706; /* Marigold/Amber */
+  --c-navy: #1E1B4B; /* Deep Violet/Navy */
+}
+
+html.theme-human body {
+  background-image: radial-gradient(circle at top right, rgba(194, 65, 12, 0.04), transparent 40%),
+                    radial-gradient(circle at bottom left, rgba(21, 128, 61, 0.04), transparent 40%);
+  background-attachment: fixed;
+}
+
+html.theme-human button {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+}
+html.theme-human button:hover:not(:disabled):not(.variant-ghost) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(194, 65, 12, 0.2);
+}
+
+html.theme-human img {
+  border-radius: var(--radius-xl);
 }
 
 .dark {

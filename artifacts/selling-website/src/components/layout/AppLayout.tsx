@@ -69,19 +69,19 @@ function Navbar() {
         </nav>
 
         <div className="hidden lg:flex items-center gap-4">
-          <Link href="/demo">
-            <Button variant="outline" className={cn(
+          <Button asChild variant="outline" className={cn(
               "text-primary hover:bg-primary/5",
               isKaleido ? "rounded-full border-pink-200 hover:bg-pink-50" :
               isHuman ? "rounded-xl border-primary" : "border-primary rounded-full"
-            )}>Book Demo</Button>
-          </Link>
-          <Link href="/trial">
-            <Button className={cn(
+            )}>
+  <Link href="/demo">Book Demo</Link>
+</Button>
+          <Button asChild className={cn(
               isKaleido ? "rounded-full bg-gradient-to-r from-pink-500 to-purple-600 border-0 text-white hover:opacity-90 shadow-lg shadow-pink-500/20" :
               isHuman ? "rounded-xl" : "rounded-full"
-            )}>Sign Up</Button>
-          </Link>
+            )}>
+  <Link href="/trial">Sign Up</Link>
+</Button>
         </div>
 
         {/* Mobile Toggle */}
@@ -108,12 +108,12 @@ function Navbar() {
             </Link>
           ))}
           <hr className="my-2 border-border" />
-          <Link href="/demo" onClick={() => setIsOpen(false)}>
-            <Button variant="outline" className={cn("w-full justify-center text-primary", isKaleido ? "rounded-full" : isHuman ? "rounded-xl" : "border-primary rounded-full")}>Book Demo</Button>
-          </Link>
-          <Link href="/trial" onClick={() => setIsOpen(false)}>
-            <Button className={cn("w-full justify-center", isKaleido ? "rounded-full bg-gradient-to-r from-pink-500 to-purple-600" : isHuman ? "rounded-xl" : "rounded-full")}>Sign Up</Button>
-          </Link>
+          <Button asChild variant="outline" className={cn("w-full justify-center text-primary", isKaleido ? "rounded-full" : isHuman ? "rounded-xl" : "border-primary rounded-full")}>
+            <Link href="/demo" onClick={() => setIsOpen(false)}>Book Demo</Link>
+          </Button>
+          <Button asChild className={cn("w-full justify-center", isKaleido ? "rounded-full bg-gradient-to-r from-pink-500 to-purple-600" : isHuman ? "rounded-xl" : "rounded-full")}>
+            <Link href="/trial" onClick={() => setIsOpen(false)}>Sign Up</Link>
+          </Button>
         </div>
       )}
     </header>
@@ -121,8 +121,14 @@ function Navbar() {
 }
 
 function Footer() {
+  const { theme } = useTheme();
+  const isHuman = theme === 'human';
+
   return (
-    <footer className="bg-[#0F172A] text-slate-300 pt-20 pb-8">
+    <footer className={cn(
+      "pt-20 pb-8 text-slate-300",
+      isHuman ? "bg-[var(--color-navy)]" : "bg-[#0F172A]"
+    )}>
       <div className="container mx-auto px-4 md:px-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
           <div className="lg:col-span-2">

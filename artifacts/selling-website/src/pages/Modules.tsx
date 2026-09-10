@@ -35,6 +35,10 @@ export default function Modules() {
         <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-gradient-to-tr from-[var(--color-payroll)]/20 to-transparent rounded-full blur-[80px] opacity-60 translate-y-1/3 -translate-x-1/4 pointer-events-none" />
         <div className="absolute inset-0 bg-dot-pattern opacity-[0.15] pointer-events-none" />
 
+        {isHuman && (
+          <div className="absolute top-0 left-0 w-1/3 h-full opacity-10 pointer-events-none mix-blend-multiply hidden lg:block" style={{ backgroundImage: "url('/assets/human-culture.jpg')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "linear-gradient(to right, black, transparent)", WebkitMaskImage: "linear-gradient(to right, black, transparent)" }} />
+        )}
+
         <div className={cn("container mx-auto px-4 md:px-6 relative z-10 flex flex-col", isPrism ? "items-start text-left max-w-[1200px] border-l-4 border-primary pl-8" : "items-center text-center", isHuman ? "max-w-[800px] gap-6" : "max-w-5xl")}>
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-muted/50 border border-border mb-8">
             <span className="flex h-2 w-2 rounded-full bg-[var(--color-core-hr)] animate-pulse" />
@@ -51,16 +55,16 @@ export default function Modules() {
           </p>
 
           <div className={cn("flex flex-col sm:flex-row gap-4 w-full max-w-md", isPrism ? "justify-start" : "justify-center")}>
-            <Link href="/demo">
-              <Button size="lg" className="w-full h-14 rounded-full text-lg font-bold bg-[var(--color-core-hr)] hover:bg-[var(--color-core-hr)]/90 text-white shadow-lg shadow-[var(--color-core-hr)]/25">
+            <Button asChild size="lg" className="w-full h-14 rounded-full text-lg font-bold bg-[var(--color-core-hr)] hover:bg-[var(--color-core-hr)]/90 text-white shadow-lg shadow-[var(--color-core-hr)]/25">
+  <Link href="/demo">
                 Explore Platform <ChevronRight className="ml-2 w-5 h-5" />
-              </Button>
-            </Link>
-            <Link href="/pricing">
-              <Button variant="outline" size="lg" className="w-full h-14 rounded-full text-lg font-bold border-slate-300 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
+              </Link>
+</Button>
+            <Button asChild variant="outline" size="lg" className="w-full h-14 rounded-full text-lg font-bold border-slate-300 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
+  <Link href="/pricing">
                 View Pricing
-              </Button>
-            </Link>
+              </Link>
+</Button>
           </div>
 
           {/* Trust Signals */}
@@ -155,11 +159,11 @@ export default function Modules() {
                     </div>
 
                     <div className="p-8 pt-0 mt-auto relative z-10">
-                      <Link href="/demo">
-                        <Button className="w-full justify-between h-14 rounded-xl font-bold text-base bg-muted text-foreground hover:text-white border-0 transition-all duration-300 group-hover:shadow-md" style={{ '--tw-hover-bg': accentColor } as React.CSSProperties} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = accentColor} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = ''}>
+                      <Button asChild className="w-full justify-between h-14 rounded-xl font-bold text-base bg-muted text-foreground hover:text-white border-0 transition-all duration-300 group-hover:shadow-md" style={{ '--tw-hover-bg': accentColor } as React.CSSProperties} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = accentColor} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = ''}>
+                        <Link href="/demo">
                           See it in action <ArrowRight className="w-5 h-5" />
-                        </Button>
-                      </Link>
+                        </Link>
+                      </Button>
                     </div>
                   </div>
                 );
@@ -220,7 +224,7 @@ export default function Modules() {
       </div>
 
       {/* Bottom CTA */}
-      <div className="py-24 bg-slate-900 text-white relative overflow-hidden">
+      <div className={cn("py-24 relative overflow-hidden", isHuman ? "bg-[var(--color-navy)] text-white" : "bg-slate-900 text-white")}>
         <div className="absolute inset-0 bg-dot-pattern opacity-10 pointer-events-none" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-[var(--color-core-hr)]/30 rounded-full blur-[120px] pointer-events-none" />
 
@@ -230,16 +234,16 @@ export default function Modules() {
             Get a personalized walkthrough of the modules that matter most to your business.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <Link href="/demo">
-              <Button size="lg" className="w-full sm:w-auto h-14 px-8 rounded-full text-lg font-bold bg-[var(--color-highlight)] hover:bg-[var(--color-highlight)]/90 text-foreground border-0">
+            <Button asChild size="lg" className="w-full sm:w-auto h-14 px-8 rounded-full text-lg font-bold bg-[var(--color-highlight)] hover:bg-[var(--color-highlight)]/90 text-foreground border-0">
+  <Link href="/demo">
                 Book a Live Demo
-              </Button>
-            </Link>
-            <Link href="/trial">
-              <Button variant="outline" size="lg" className="w-full sm:w-auto h-14 px-8 rounded-full text-lg font-bold border-white/20 hover:bg-white/10 text-white">
+              </Link>
+</Button>
+            <Button asChild variant="outline" size="lg" className="w-full sm:w-auto h-14 px-8 rounded-full text-lg font-bold border-white/20 hover:bg-white/10 text-white">
+  <Link href="/trial">
                 Start Free Trial
-              </Button>
-            </Link>
+              </Link>
+</Button>
           </div>
         </div>
       </div>

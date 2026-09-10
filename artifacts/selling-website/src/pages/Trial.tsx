@@ -99,6 +99,10 @@ export default function Trial() {
           <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSJub25lIi8+CjxjaXJjbGUgY3g9IjEiIGN5PSIxIiByPSIxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4=')] opacity-20 pointer-events-none" />
           <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gradient-to-br from-[var(--color-highlight)]/30 via-orange-500/10 to-transparent rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
+          {isHuman && (
+            <div className="absolute bottom-0 right-0 w-[120%] h-full opacity-15 pointer-events-none mix-blend-overlay" style={{ backgroundImage: "url('/assets/human-hero.jpg')", backgroundSize: "cover", backgroundPosition: "right center", maskImage: "radial-gradient(ellipse at bottom right, black 20%, transparent 70%)", WebkitMaskImage: "radial-gradient(ellipse at bottom right, black 20%, transparent 70%)" }} />
+          )}
+
           <div className="relative z-10">
             <div className="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center mb-8 backdrop-blur-md border border-white/20 shadow-xl">
               <Rocket className="w-8 h-8 text-[var(--color-highlight)]" />
