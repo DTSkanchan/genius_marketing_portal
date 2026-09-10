@@ -53,7 +53,13 @@ function Navbar() {
         </div>
 
         {/* Mobile Toggle */}
-        <button className="lg:hidden p-2 text-foreground" onClick={() => setIsOpen(!isOpen)}>
+        <button
+          type="button"
+          aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={isOpen}
+          className="lg:hidden p-2 text-foreground"
+          onClick={() => setIsOpen(!isOpen)}
+        >
           {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
       </div>
