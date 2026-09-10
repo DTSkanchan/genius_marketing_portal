@@ -2,9 +2,10 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { useGetPackages } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Check, HelpCircle, Shield, Zap, Sparkles } from 'lucide-react';
 import { Link } from 'wouter';
 import { cn } from '@/lib/utils';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 export default function Pricing() {
   const { data: packages, isLoading } = useGetPackages();
@@ -14,146 +15,233 @@ export default function Pricing() {
     return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount);
   };
 
+  const faqs = [
+    { q: "What happens when we exceed our employee limit?", a: "You will be notified as you approach your limit. Upgrading to the next tier is seamless and pro-rated for the remainder of your billing cycle. No data is ever locked." },
+    { q: "Are there any setup or implementation fees?", a: "Our Growth and Enterprise plans include dedicated onboarding support at no extra cost. For lower tiers, we provide extensive self-serve documentation and a nominal fee if you need assisted implementation." },
+    { q: "Can we switch billing cycles later?", a: "Yes, you can switch from monthly to annual billing at any time to take advantage of the 20% discount." },
+    { q: "Do you offer custom integrations?", a: "Yes! The Enterprise plan includes API access and custom integrations with your existing ERP, Active Directory, or accounting software." },
+  ];
+
   return (
     <AppLayout>
-      <div className="relative overflow-hidden bg-background pt-24 pb-20 border-b border-border">
-        <div className="absolute inset-0 bg-dot-pattern opacity-40 pointer-events-none" />
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-br from-indigo-100 via-purple-50 to-transparent rounded-full blur-[80px] opacity-50 -translate-y-1/2 translate-x-1/3" />
-        <div className="container mx-auto px-4 md:px-6 text-center max-w-3xl relative z-10">
-          <div className="text-sm font-bold tracking-wider text-[var(--color-core-hr)] uppercase mb-4">Pricing Plans</div>
-          <h1 className="font-display text-5xl md:text-6xl font-bold mb-6 text-slate-800">
-            Simple, <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] via-[var(--color-compliance)] to-[var(--color-highlight)]">transparent pricing</span>
+      {/* Hero Section */}
+      <div className="relative overflow-hidden bg-background pt-32 pb-24 border-b border-border">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
+        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-br from-[var(--color-core-hr)]/20 via-[var(--color-payroll)]/10 to-transparent rounded-full blur-[100px] opacity-60 -translate-y-1/2 translate-x-1/3 pointer-events-none" />
+
+        <div className="container mx-auto px-4 md:px-6 text-center max-w-4xl relative z-10">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 mb-8">
+            <Sparkles className="w-4 h-4 text-[var(--color-core-hr)]" />
+            <span className="text-sm font-bold tracking-wide text-slate-800 dark:text-slate-200 uppercase">Transparent Pricing</span>
+          </div>
+
+          <h1 className="font-display text-5xl md:text-7xl font-extrabold mb-8 text-slate-900 dark:text-white leading-[1.1]">
+            Plans that scale with <br/>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] via-[var(--color-payroll)] to-[var(--color-compliance)]">your ambition.</span>
           </h1>
-          <p className="text-slate-600 text-lg mb-12">
-            No hidden fees. No surprise charges. Pick the plan that fits your business size and scale up when you need to.
+          <p className="text-slate-600 dark:text-slate-300 text-lg md:text-2xl mb-12 max-w-2xl mx-auto leading-relaxed">
+            No hidden fees. No surprise charges. Just powerful HR software priced perfectly for your company size.
           </p>
-          
-          <div className="inline-flex bg-slate-100 p-1 rounded-full border border-slate-200 shadow-sm">
-            <button 
-              onClick={() => setCycle('monthly')}
-              className={cn("px-6 py-2.5 rounded-full text-sm font-bold transition-all", cycle === 'monthly' ? "bg-white shadow text-slate-800" : "text-slate-500 hover:text-slate-700")}
-            >
-              Monthly
-            </button>
-            <button 
-              onClick={() => setCycle('quarterly')}
-              className={cn("px-6 py-2.5 rounded-full text-sm font-bold transition-all", cycle === 'quarterly' ? "bg-white shadow text-slate-800" : "text-slate-500 hover:text-slate-700")}
-            >
-              Quarterly
-            </button>
-            <button 
-              onClick={() => setCycle('annual')}
-              className={cn("px-6 py-2.5 rounded-full text-sm font-bold transition-all flex items-center gap-2", cycle === 'annual' ? "bg-white shadow text-slate-800" : "text-slate-500 hover:text-slate-700")}
-            >
-              Annual <span className="bg-[var(--color-highlight)] text-white px-2.5 py-0.5 rounded-full text-[10px] uppercase font-black tracking-wider shadow-sm">Save 20%</span>
-            </button>
+
+          {/* Billing Cycle Toggle */}
+          <div className="inline-flex bg-slate-100 dark:bg-slate-900 p-1.5 rounded-full border border-slate-200 dark:border-slate-800 shadow-inner">
+            {(['monthly', 'quarterly', 'annual'] as const).map((c) => (
+              <button
+                key={c}
+                onClick={() => setCycle(c)}
+                className={cn(
+                  "px-8 py-3 rounded-full text-sm font-bold transition-all relative flex items-center gap-2 capitalize",
+                  cycle === c
+                    ? "bg-white dark:bg-slate-800 shadow-md text-slate-900 dark:text-white"
+                    : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                )}
+              >
+                {c}
+                {c === 'annual' && (
+                  <span className="absolute -top-3 -right-2 bg-[var(--color-highlight)] text-white px-2 py-0.5 rounded-md text-[10px] uppercase font-black tracking-wider shadow-sm transform rotate-6">
+                    Save 20%
+                  </span>
+                )}
+              </button>
+            ))}
           </div>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 md:px-6 py-20 pb-24">
-        {isLoading ? (
-          <div className="grid md:grid-cols-4 gap-8">
-            {[1, 2, 3, 4].map(i => <div key={i} className="h-96 bg-slate-100 animate-pulse rounded-3xl" />)}
-          </div>
-        ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 items-start">
-            {packages?.filter(p => p.isPubliclyListed).map((pkg, index) => {
-              const price = pkg.prices?.[cycle] || 0;
-              const isCustom = pkg.tier.toLowerCase() === 'custom' || price === 0;
-              const isFeatured = pkg.tier.toLowerCase() === 'growth' || pkg.marketingBadges?.some(b => b.toLowerCase().includes('popular'));
-              
-              const colors = [
-                { bg: 'bg-indigo-50', text: 'text-indigo-700', border: 'border-indigo-200', hex: 'var(--color-core-hr)' },
-                { bg: 'bg-sky-50', text: 'text-sky-700', border: 'border-sky-200', hex: '#0ea5e9' },
-                { bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200', hex: 'var(--color-payroll)' },
-                { bg: 'bg-purple-50', text: 'text-purple-700', border: 'border-purple-200', hex: 'var(--color-compliance)' },
-              ];
-              const theme = colors[index % colors.length];
+      {/* Pricing Cards Section */}
+      <div className="bg-slate-50 dark:bg-slate-900/50 py-24 pb-32">
+        <div className="container mx-auto px-4 md:px-6">
+          {isLoading ? (
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+              {[1, 2, 3, 4].map(i => <div key={i} className="h-[600px] bg-slate-200 dark:bg-slate-800 animate-pulse rounded-[2.5rem]" />)}
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 items-end">
+              {packages?.filter(p => p.isPubliclyListed).map((pkg, index) => {
+                const price = pkg.prices?.[cycle] || 0;
+                const isCustom = pkg.tier.toLowerCase() === 'custom' || price === 0;
+                const isFeatured = pkg.tier.toLowerCase() === 'growth' || pkg.marketingBadges?.some(b => b.toLowerCase().includes('popular'));
 
-              return (
-                <div key={pkg.id} className={cn(
-                  "rounded-3xl flex flex-col overflow-hidden relative transition-transform hover:shadow-xl bg-white",
-                  isFeatured ? "border-[3px] border-[var(--color-core-hr)] shadow-2xl shadow-indigo-500/20 md:-translate-y-4" : "border border-slate-200 shadow-sm"
-                )}>
-                  {pkg.marketingBadges?.length > 0 && (
-                    <div className={cn(
-                      "text-center text-xs font-bold uppercase tracking-wider py-2.5",
-                      isFeatured ? "bg-[var(--color-highlight)] text-white" : cn("border-b", theme.bg, theme.text, theme.border)
-                    )}>
-                      {pkg.marketingBadges[0]}
-                    </div>
+                const colors = [
+                  { accent: 'var(--color-core-hr)', bg: 'bg-indigo-50/50 dark:bg-indigo-900/10' },
+                  { accent: '#0ea5e9', bg: 'bg-sky-50/50 dark:bg-sky-900/10' },
+                  { accent: 'var(--color-payroll)', bg: 'bg-emerald-50/50 dark:bg-emerald-900/10' },
+                  { accent: 'var(--color-compliance)', bg: 'bg-purple-50/50 dark:bg-purple-900/10' },
+                ];
+                const theme = colors[index % colors.length];
+
+                return (
+                  <div key={pkg.id} className={cn(
+                    "rounded-[2.5rem] flex flex-col relative transition-all duration-300",
+                    isFeatured
+                      ? "bg-white dark:bg-slate-950 border-2 shadow-2xl shadow-[var(--color-core-hr)]/10 z-10 scale-105"
+                      : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg hover:shadow-xl",
                   )}
-                  
-                  <div className={cn("p-6 xl:p-8 border-b border-slate-100", isFeatured ? "bg-gradient-to-b from-indigo-50/50 to-white" : "bg-white", (!pkg.marketingBadges || pkg.marketingBadges.length === 0) ? "pt-10" : "")}>
-                    <h3 className="font-display text-2xl font-bold mb-2 text-slate-800">{pkg.name}</h3>
-                    <p className="text-slate-500 text-sm mb-6 h-10 line-clamp-2">{pkg.publicDescription}</p>
-                    
-                    <div className="mb-6">
+                  style={{ borderColor: isFeatured ? theme.accent : undefined }}
+                  >
+                    {isFeatured && (
+                      <div className="absolute -top-5 inset-x-0 mx-auto w-max px-4 py-1.5 rounded-full bg-gradient-to-r from-[var(--color-core-hr)] to-[var(--color-payroll)] text-white text-xs font-black uppercase tracking-widest shadow-md">
+                        {pkg.marketingBadges?.[0] || 'Most Popular'}
+                      </div>
+                    )}
+
+                    <div className={cn("p-8 xl:p-10 rounded-t-[2.5rem]", theme.bg)}>
+                      <h3 className="font-display text-3xl font-bold mb-3 text-slate-900 dark:text-white">{pkg.name}</h3>
+                      <p className="text-slate-600 dark:text-slate-400 text-sm mb-8 h-10 leading-relaxed">{pkg.publicDescription}</p>
+
+                      <div className="mb-8">
+                        {isCustom ? (
+                          <div className="text-5xl font-display font-extrabold text-slate-900 dark:text-white h-[60px] flex items-end">Custom</div>
+                        ) : (
+                          <div className="flex items-end gap-1.5 h-[60px]">
+                            <span className="text-5xl font-display font-extrabold text-slate-900 dark:text-white">{formatPrice(price)}</span>
+                            <span className="text-slate-500 dark:text-slate-400 font-medium mb-1.5">/mo</span>
+                          </div>
+                        )}
+                        {!isCustom && <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-2">Billed {cycle}</p>}
+                      </div>
+
                       {isCustom ? (
-                        <div className="text-4xl font-display font-bold text-slate-800">Custom</div>
+                        <Link href="/contact">
+                          <Button className="w-full rounded-2xl h-14 font-bold text-base bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 shadow-md">Contact Sales</Button>
+                        </Link>
                       ) : (
-                        <div className="flex items-baseline gap-1">
-                          <span className="text-4xl font-display font-bold text-slate-800">{formatPrice(price)}</span>
-                          <span className="text-slate-500 font-medium">/mo</span>
-                        </div>
+                        <Link href={`/checkout?packageId=${pkg.id}&cycle=${cycle}`}>
+                          <Button className={cn("w-full rounded-2xl h-14 font-bold text-base border-0 text-white shadow-md transition-all hover:-translate-y-0.5",
+                            isFeatured ? "" : "hover:opacity-90"
+                          )} style={{ backgroundColor: theme.accent, backgroundImage: isFeatured ? 'linear-gradient(to right, var(--color-core-hr), var(--color-payroll))' : 'none' }}>
+                            Start 14-Day Trial
+                          </Button>
+                        </Link>
                       )}
-                      {!isCustom && <p className="text-xs text-slate-500 font-medium mt-1">Billed {cycle}</p>}
                     </div>
 
-                    {isCustom ? (
-                      <Link href="/contact">
-                        <Button className="w-full rounded-full h-12 font-bold bg-white text-slate-800 border-2 border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-sm" size="lg">Contact Sales</Button>
-                      </Link>
-                    ) : (
-                      <Link href={`/checkout?packageId=${pkg.id}&cycle=${cycle}`}>
-                        <Button className={cn("w-full rounded-full h-12 font-bold border-0 text-white shadow-sm", 
-                          isFeatured ? "bg-gradient-to-r from-[var(--color-core-hr)] to-[var(--color-compliance)] hover:opacity-90" : "bg-[var(--color-core-hr)] hover:bg-indigo-700"
-                        )} size="lg">
-                          Get Started
-                        </Button>
-                      </Link>
-                    )}
-                  </div>
-                  
-                  <div className="p-6 xl:p-8 flex-1 bg-white">
-                    <p className="font-bold text-xs text-slate-800 mb-4 uppercase tracking-wide">What's included:</p>
-                    <ul className="space-y-4 mb-8">
-                      {pkg.comparisonHighlights.map((highlight, i) => (
-                        <li key={i} className="flex gap-3 text-sm items-start">
-                          <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" style={{ color: isFeatured ? 'var(--color-core-hr)' : theme.hex }} />
-                          <span className="text-slate-600 font-medium leading-tight">{highlight}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    
-                    <div className="mt-auto pt-6 border-t border-slate-100 text-sm text-slate-500">
-                      <div className="flex justify-between py-2">
-                        <span>Max Employees</span>
-                        <span className="font-bold text-slate-800">{pkg.employeeLimits}</span>
-                      </div>
-                      <div className="flex justify-between py-2">
-                        <span>Support</span>
-                        <span className="font-bold text-slate-800 text-right">{pkg.supportLevel}</span>
+                    <div className="p-8 xl:p-10 flex-1">
+                      <p className="font-bold text-sm text-slate-900 dark:text-white mb-6 uppercase tracking-wider">Features Include:</p>
+                      <ul className="space-y-4 mb-8">
+                        {pkg.comparisonHighlights.map((highlight, i) => (
+                          <li key={i} className="flex gap-4 items-start">
+                            <CheckCircle2 className="w-5 h-5 shrink-0" style={{ color: theme.accent }} />
+                            <span className="text-slate-700 dark:text-slate-300 font-medium text-sm leading-relaxed">{highlight}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <div className="mt-auto pt-8 border-t border-slate-100 dark:border-slate-800/50 space-y-4">
+                        <div className="flex justify-between items-center bg-slate-50 dark:bg-slate-900/50 p-3 rounded-xl">
+                          <span className="text-sm text-slate-500 font-medium">Employee Limit</span>
+                          <span className="font-bold text-slate-900 dark:text-white">{pkg.employeeLimits}</span>
+                        </div>
+                        <div className="flex justify-between items-center bg-slate-50 dark:bg-slate-900/50 p-3 rounded-xl">
+                          <span className="text-sm text-slate-500 font-medium">Support</span>
+                          <span className="font-bold text-slate-900 dark:text-white">{pkg.supportLevel}</span>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Enterprise Grade / Trust Section */}
+      <div className="py-24 bg-white dark:bg-background">
+        <div className="container mx-auto px-4 max-w-5xl">
+          <div className="grid md:grid-cols-3 gap-12 text-center">
+            <div className="flex flex-col items-center">
+              <div className="w-16 h-16 rounded-2xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-6">
+                <Shield className="w-8 h-8" />
+              </div>
+              <h4 className="font-display text-2xl font-bold mb-3">Bank-Grade Security</h4>
+              <p className="text-slate-600 dark:text-slate-400">SOC2 Type II certified. 256-bit encryption for all employee data at rest and in transit.</p>
+            </div>
+            <div className="flex flex-col items-center">
+              <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-6">
+                <Zap className="w-8 h-8" />
+              </div>
+              <h4 className="font-display text-2xl font-bold mb-3">Guaranteed Uptime</h4>
+              <p className="text-slate-600 dark:text-slate-400">99.99% SLA guarantee on Enterprise plans. Your payroll runs flawlessly, every time.</p>
+            </div>
+            <div className="flex flex-col items-center">
+              <div className="w-16 h-16 rounded-2xl bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-6">
+                <CheckCircle2 className="w-8 h-8" />
+              </div>
+              <h4 className="font-display text-2xl font-bold mb-3">100% Compliant</h4>
+              <p className="text-slate-600 dark:text-slate-400">Always updated with the latest PF, ESI, and tax regulations across all Indian states.</p>
+            </div>
           </div>
-        )}
-        
-        <div className="mt-24 max-w-4xl mx-auto bg-gradient-to-br from-[var(--color-navy)] to-slate-800 rounded-3xl p-8 md:p-12 text-center text-white relative overflow-hidden shadow-2xl">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-          <h3 className="font-display text-3xl font-bold mb-4 relative z-10">Need help deciding?</h3>
-          <p className="text-slate-300 mb-8 max-w-2xl mx-auto relative z-10 text-lg">Our product experts can help you assess your exact requirements and recommend the most cost-effective tier.</p>
-          <div className="flex flex-col sm:flex-row justify-center gap-4 relative z-10">
+        </div>
+      </div>
+
+      {/* FAQ Section */}
+      <div className="py-24 bg-slate-50 dark:bg-slate-900">
+        <div className="container mx-auto px-4 max-w-3xl">
+          <div className="text-center mb-16">
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-200 dark:bg-slate-800 mb-6">
+              <HelpCircle className="w-6 h-6 text-slate-600 dark:text-slate-400" />
+            </div>
+            <h2 className="font-display text-4xl font-bold text-slate-900 dark:text-white mb-4">Frequently Asked Questions</h2>
+            <p className="text-lg text-slate-600 dark:text-slate-400">Everything you need to know about billing and plans.</p>
+          </div>
+
+          <Accordion type="single" collapsible className="w-full space-y-4">
+            {faqs.map((faq, i) => (
+              <AccordionItem key={i} value={`item-${i}`} className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl px-6 data-[state=open]:shadow-md transition-all">
+                <AccordionTrigger className="hover:no-underline py-6 font-bold text-lg text-slate-900 dark:text-white text-left">
+                  {faq.q}
+                </AccordionTrigger>
+                <AccordionContent className="text-slate-600 dark:text-slate-400 text-base leading-relaxed pb-6">
+                  {faq.a}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </div>
+
+      {/* Final CTA */}
+      <div className="py-24 relative overflow-hidden">
+        <div className="absolute inset-0 bg-slate-950" />
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSJub25lIi8+CjxjaXJjbGUgY3g9IjEiIGN5PSIxIiByPSIxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4=')] opacity-20" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-r from-[var(--color-core-hr)] to-[var(--color-payroll)] rounded-full blur-[150px] opacity-40 pointer-events-none" />
+
+        <div className="container mx-auto px-4 text-center relative z-10 max-w-4xl">
+          <h2 className="font-display text-5xl md:text-6xl font-extrabold text-white mb-8">Not sure which plan is right?</h2>
+          <p className="text-xl text-slate-300 mb-12 max-w-2xl mx-auto">
+            Let our product experts analyze your current HR setup and recommend the most cost-effective tier.
+          </p>
+          <div className="flex flex-col sm:flex-row justify-center gap-6">
             <Link href="/demo">
-              <Button size="lg" className="rounded-full bg-white text-[var(--color-navy)] hover:bg-slate-100 h-14 px-8 font-bold border-0 w-full sm:w-auto">Book a Demo</Button>
+              <Button size="lg" className="w-full sm:w-auto h-16 px-10 rounded-full text-lg font-bold bg-white text-slate-900 hover:bg-slate-100 shadow-xl">
+                Book a Consultation
+              </Button>
             </Link>
-            <Link href="/contact">
-              <Button variant="outline" size="lg" className="rounded-full bg-transparent border-white/30 text-white hover:bg-white/10 h-14 px-8 font-bold w-full sm:w-auto">Contact Sales</Button>
+            <Link href="/compare">
+              <Button variant="outline" size="lg" className="w-full sm:w-auto h-16 px-10 rounded-full text-lg font-bold border-white/30 text-white hover:bg-white/10 backdrop-blur-sm">
+                View Feature Matrix
+              </Button>
             </Link>
           </div>
         </div>

@@ -8,10 +8,11 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Calendar, Clock, Video, Building2, CheckCircle } from 'lucide-react';
+import { Calendar, Clock, CheckCircle, ShieldCheck, Zap, Users } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { useTheme } from '@/components/ThemeProvider';
 import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
+import { cn } from '@/lib/utils';
 
 const leadSchema = z.object({
   contactName: z.string().min(2, "Name required"),
@@ -26,7 +27,7 @@ export default function Demo() {
   const createLead = useCreateLead();
   const createDemo = useCreateDemoRequest();
   const { theme } = useTheme();
-  
+
   const [step, setStep] = useState(1);
   const [selectedSlots, setSelectedSlots] = useState<{start: string, end: string}[]>([]);
   const [leadId, setLeadId] = useState<string | null>(null);
@@ -36,7 +37,6 @@ export default function Demo() {
     defaultValues: { contactName: '', email: '', company: '', phone: '', mode: 'online' }
   });
 
-  // Flatten slots from all BDs for simplicity of calendar view in prototype
   const allSlots = availabilities?.flatMap(a => a.availableSlots) || [];
 
   const handleLeadSubmit = (data: z.infer<typeof leadSchema>) => {
@@ -63,7 +63,7 @@ export default function Demo() {
 
   const handleBookDemo = () => {
     if (!leadId || selectedSlots.length < 2) return;
-    
+
     createDemo.mutate({
       data: {
         leadId: leadId,
@@ -94,64 +94,124 @@ export default function Demo() {
 
   return (
     <AppLayout>
-      <div className="relative overflow-hidden bg-background pt-24 pb-20 border-b border-border">
-        <div className="absolute inset-0 bg-dot-pattern opacity-40 pointer-events-none" />
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-br from-indigo-100 via-pink-50 to-transparent rounded-full blur-[80px] opacity-50 -translate-y-1/2 translate-x-1/3" />
-        <div className="container mx-auto px-4 max-w-4xl text-center relative z-10">
-          <div className="text-sm font-bold tracking-wider text-[var(--color-core-hr)] uppercase mb-4">Book a Demo</div>
-          <h1 className="font-display text-5xl md:text-6xl font-bold mb-6 text-slate-800">
-            See GeniusPayHR <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] to-[var(--color-recruitment)]">in action</span>
-          </h1>
-          <p className="text-slate-600 text-lg md:text-xl mb-8">Book a personalized 30-minute walkthrough with our product experts.</p>
-          
-          <div className="flex justify-center gap-3 mb-12">
-            <div className={`h-2 w-16 rounded-full transition-colors duration-500 ${step >= 1 ? 'bg-[var(--color-core-hr)]' : 'bg-slate-200'}`} />
-            <div className={`h-2 w-16 rounded-full transition-colors duration-500 ${step >= 2 ? 'bg-[var(--color-core-hr)]' : 'bg-slate-200'}`} />
-            <div className={`h-2 w-16 rounded-full transition-colors duration-500 ${step >= 3 ? 'bg-[var(--color-core-hr)]' : 'bg-slate-200'}`} />
+      <div className="flex min-h-[calc(100vh-80px)] bg-slate-50 dark:bg-background">
+
+        {/* Left Side: Rich Dashboard Vibe & Trust */}
+        <div className="hidden lg:flex w-1/2 bg-slate-950 text-white flex-col justify-between p-12 xl:p-20 relative overflow-hidden">
+          <div className="absolute inset-0 bg-dot-pattern opacity-20 pointer-events-none" />
+          <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[var(--color-core-hr)]/30 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3 pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-[var(--color-recruitment)]/20 rounded-full blur-[80px] translate-y-1/3 -translate-x-1/4 pointer-events-none" />
+
+          <div className="relative z-10">
+            <h2 className="font-display text-4xl xl:text-6xl font-extrabold mb-8 leading-[1.1]">
+              See how top HR teams <br/>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] to-pink-400">work faster.</span>
+            </h2>
+            <p className="text-slate-300 text-lg mb-16 max-w-md leading-relaxed">
+              In this 30-minute tailored walkthrough, our experts will show you exactly how GeniusPayHR solves your specific challenges.
+            </p>
+
+            <div className="space-y-10">
+              <div className="flex gap-5">
+                <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 backdrop-blur-md border border-white/20">
+                  <ShieldCheck className="w-6 h-6 text-blue-400" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-xl mb-1">Tailored to your setup</h4>
+                  <p className="text-slate-400 text-sm leading-relaxed">We skip the fluff and show you the workflows relevant to your industry and scale.</p>
+                </div>
+              </div>
+              <div className="flex gap-5">
+                <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 backdrop-blur-md border border-white/20">
+                  <Zap className="w-6 h-6 text-amber-400" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-xl mb-1">Live Q&A</h4>
+                  <p className="text-slate-400 text-sm leading-relaxed">Bring your toughest compliance questions and data migration concerns.</p>
+                </div>
+              </div>
+              <div className="flex gap-5">
+                <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 backdrop-blur-md border border-white/20">
+                  <Users className="w-6 h-6 text-green-400" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-xl mb-1">Invite your team</h4>
+                  <p className="text-slate-400 text-sm leading-relaxed">Add colleagues to the invite so stakeholders can evaluate the platform together.</p>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="bg-white border border-slate-200 shadow-xl shadow-slate-200/50 rounded-3xl p-6 sm:p-8 md:p-12 text-left relative z-20">
+          <div className="relative z-10 pt-12 border-t border-white/10 mt-12">
+             <div className="flex items-center gap-4">
+               <div className="flex -space-x-3">
+                 {[1,2,3,4].map(i => (
+                   <div key={i} className="w-10 h-10 rounded-full border-2 border-slate-900 bg-slate-800 flex items-center justify-center">
+                     <span className="text-xs font-bold">{i}</span>
+                   </div>
+                 ))}
+               </div>
+               <p className="text-sm font-medium text-slate-300">Join 500+ HR leaders who upgraded this year.</p>
+             </div>
+          </div>
+        </div>
+
+        {/* Right Side: Multi-step form */}
+        <div className="w-full lg:w-1/2 flex flex-col justify-center p-6 sm:p-12 xl:p-24 relative z-20">
+          <div className="max-w-xl w-full mx-auto">
+
+            {/* Progress Bar */}
+            <div className="flex justify-between gap-3 mb-16">
+              {[1, 2, 3].map(i => (
+                <div key={i} className="flex-1 h-2 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800">
+                  <div className={cn("h-full transition-all duration-700 ease-in-out", step >= i ? "bg-[var(--color-core-hr)]" : "bg-transparent")} />
+                </div>
+              ))}
+            </div>
+
             {step === 1 && (
-              <div className="animate-in fade-in slide-in-from-bottom-4">
-                <h3 className="text-2xl font-display font-bold mb-8 text-slate-800">Step 1: Your Details</h3>
+              <div className="animate-in fade-in slide-in-from-bottom-8 duration-500">
+                <h3 className="font-display text-4xl font-extrabold mb-4 text-slate-900 dark:text-white">Let's get introduced</h3>
+                <p className="text-slate-500 dark:text-slate-400 mb-10 text-lg">Tell us a bit about yourself so we can prepare the right demo environment.</p>
+
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit(handleLeadSubmit)} className="space-y-6">
-                    <div className="grid md:grid-cols-2 gap-6">
+                    <div className="grid sm:grid-cols-2 gap-6">
                       <FormField control={form.control} name="contactName" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-slate-700">Full Name <span className="text-red-500">*</span></FormLabel>
-                          <FormControl><Input className="h-12 bg-slate-50 border-slate-200" placeholder="John Doe" {...field} /></FormControl>
+                          <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Full Name *</FormLabel>
+                          <FormControl><Input className="h-14 rounded-xl bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm" placeholder="John Doe" {...field} /></FormControl>
                           <FormMessage />
                         </FormItem>
                       )} />
                       <FormField control={form.control} name="company" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-slate-700">Company Name <span className="text-red-500">*</span></FormLabel>
-                          <FormControl><Input className="h-12 bg-slate-50 border-slate-200" placeholder="Acme Corp" {...field} /></FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )} />
-                      <FormField control={form.control} name="email" render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-slate-700">Work Email <span className="text-red-500">*</span></FormLabel>
-                          <FormControl><Input className="h-12 bg-slate-50 border-slate-200" type="email" placeholder="john@company.com" {...field} /></FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )} />
-                      <FormField control={form.control} name="phone" render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-slate-700">Phone Number <span className="text-red-500">*</span></FormLabel>
-                          <FormControl><Input className="h-12 bg-slate-50 border-slate-200" placeholder="+91..." {...field} /></FormControl>
+                          <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Company Name *</FormLabel>
+                          <FormControl><Input className="h-14 rounded-xl bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm" placeholder="Acme Corp" {...field} /></FormControl>
                           <FormMessage />
                         </FormItem>
                       )} />
                     </div>
+                    <FormField control={form.control} name="email" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Work Email *</FormLabel>
+                        <FormControl><Input className="h-14 rounded-xl bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm" type="email" placeholder="john@company.com" {...field} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
+                    <FormField control={form.control} name="phone" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Phone Number *</FormLabel>
+                        <FormControl><Input className="h-14 rounded-xl bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm" placeholder="+91..." {...field} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
                     <FormField control={form.control} name="mode" render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-slate-700">Preferred Demo Mode</FormLabel>
+                        <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Preferred Demo Mode</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
-                            <SelectTrigger className="h-12 bg-slate-50 border-slate-200">
+                            <SelectTrigger className="h-14 rounded-xl bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm">
                               <SelectValue placeholder="Select mode" />
                             </SelectTrigger>
                           </FormControl>
@@ -163,8 +223,8 @@ export default function Demo() {
                         <FormMessage />
                       </FormItem>
                     )} />
-                    <div className="flex justify-end pt-6">
-                      <Button type="submit" size="lg" className="rounded-full h-12 px-8 font-bold bg-[var(--color-core-hr)] hover:bg-[var(--color-core-hr)]/90 text-white border-0" disabled={createLead.isPending}>
+                    <div className="pt-6">
+                      <Button type="submit" className="w-full h-16 rounded-2xl text-lg font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xl hover:-translate-y-0.5 transition-transform" disabled={createLead.isPending}>
                         {createLead.isPending ? "Processing..." : "Continue to Calendar"}
                       </Button>
                     </div>
@@ -174,21 +234,25 @@ export default function Demo() {
             )}
 
             {step === 2 && (
-              <div className="animate-in fade-in slide-in-from-right-8">
-                <h3 className="text-2xl font-display font-bold mb-2 text-slate-800">Step 2: Choose 2-3 preferred slots</h3>
-                <p className="text-slate-500 mb-8">Select a few times that work for you. Our team will confirm the final slot.</p>
-                
+              <div className="animate-in fade-in slide-in-from-right-12 duration-500">
+                <h3 className="text-4xl font-display font-extrabold mb-4 text-slate-900 dark:text-white">Choose your time</h3>
+                <p className="text-slate-500 dark:text-slate-400 mb-10 text-lg">Select 2-3 preferred slots. Our team will review and send a confirmed invite shortly.</p>
+
                 {isLoading ? (
-                  <div className="h-64 flex items-center justify-center text-slate-400">
+                  <div className="h-64 flex items-center justify-center text-slate-400 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
                     <div className="animate-pulse flex flex-col items-center gap-4">
-                      <Calendar className="w-8 h-8" />
-                      <span>Loading calendar...</span>
+                      <Calendar className="w-10 h-10 text-[var(--color-core-hr)]" />
+                      <span className="font-semibold">Loading available slots...</span>
                     </div>
                   </div>
                 ) : allSlots.length === 0 ? (
-                  <div className="text-center py-12 text-slate-500 border border-dashed border-slate-300 bg-slate-50 rounded-2xl">No slots available right now. We will reach out to schedule manually.</div>
+                  <div className="text-center py-16 px-8 text-slate-500 border-2 border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-3xl">
+                    <Calendar className="w-12 h-12 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
+                    <h4 className="font-bold text-slate-700 dark:text-slate-300 mb-2">No slots available</h4>
+                    <p>We're currently fully booked online. We will reach out manually via phone to schedule your demo.</p>
+                  </div>
                 ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8">
+                  <div className="grid grid-cols-2 gap-4 mb-10">
                     {allSlots.map((slot, i) => {
                       const isSelected = selectedSlots.some(s => s.start === slot.start);
                       const d = parseISO(slot.start);
@@ -196,26 +260,33 @@ export default function Demo() {
                         <button
                           key={i}
                           onClick={() => toggleSlot(slot)}
-                          className={`p-4 rounded-2xl border text-left transition-all ${isSelected ? 'border-[var(--color-core-hr)] bg-indigo-50 shadow-sm' : 'border-slate-200 bg-white hover:border-[var(--color-core-hr)]/50 hover:bg-slate-50'}`}
+                          className={cn(
+                            "p-5 rounded-2xl border-2 text-left transition-all duration-200 relative overflow-hidden",
+                            isSelected
+                              ? "border-[var(--color-core-hr)] bg-[var(--color-core-hr)]/5 shadow-md scale-[1.02]"
+                              : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+                          )}
                         >
-                          <div className={`font-semibold mb-1 ${isSelected ? 'text-[var(--color-core-hr)]' : 'text-slate-700'}`}>{format(d, 'MMM d, yyyy')}</div>
-                          <div className={`text-sm flex items-center gap-1.5 ${isSelected ? 'text-indigo-600' : 'text-slate-500'}`}>
-                            <Clock className="w-3.5 h-3.5" /> {format(d, 'h:mm a')}
+                          {isSelected && <div className="absolute top-0 right-0 w-8 h-8 bg-[var(--color-core-hr)] rounded-bl-full flex items-start justify-end p-1.5"><CheckCircle className="w-3 h-3 text-white" /></div>}
+                          <div className={cn("font-bold text-lg mb-1.5", isSelected ? "text-[var(--color-core-hr)]" : "text-slate-800 dark:text-slate-200")}>{format(d, 'MMM d, yyyy')}</div>
+                          <div className={cn("text-sm font-medium flex items-center gap-2", isSelected ? "text-[var(--color-core-hr)]/80" : "text-slate-500 dark:text-slate-400")}>
+                            <Clock className="w-4 h-4" /> {format(d, 'h:mm a')}
                           </div>
                         </button>
                       );
                     })}
                   </div>
                 )}
-                
-                <div className="flex flex-col sm:flex-row justify-between items-center pt-8 border-t border-slate-100 gap-6">
-                  <div className="text-sm font-bold text-slate-600 bg-slate-100 px-4 py-2 rounded-full">
-                    <span className={selectedSlots.length > 0 ? "text-[var(--color-core-hr)]" : ""}>{selectedSlots.length}</span>/3 slots selected
+
+                <div className="flex flex-col sm:flex-row justify-between items-center gap-6 p-6 bg-slate-100 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+                  <div className="text-sm font-bold text-slate-600 dark:text-slate-400">
+                    <span className={cn("text-lg font-black mr-1", selectedSlots.length >= 2 ? "text-green-600 dark:text-green-400" : selectedSlots.length > 0 ? "text-amber-500" : "")}>{selectedSlots.length}</span>
+                    <span className="opacity-50">/ 3 slots selected</span>
                   </div>
-                  <div className="flex w-full sm:w-auto gap-4">
-                    <Button variant="outline" className="rounded-full flex-1 sm:flex-none font-bold" onClick={() => setStep(1)}>Back</Button>
-                    <Button className="rounded-full flex-1 sm:flex-none font-bold bg-[var(--color-core-hr)] hover:bg-[var(--color-core-hr)]/90 text-white border-0" onClick={handleBookDemo} disabled={selectedSlots.length < 2 || createDemo.isPending}>
-                      {createDemo.isPending ? "Booking..." : "Confirm Booking"}
+                  <div className="flex w-full sm:w-auto gap-3">
+                    <Button variant="outline" className="rounded-xl h-12 px-6 font-bold" onClick={() => setStep(1)}>Back</Button>
+                    <Button className="rounded-xl h-12 px-8 font-bold bg-[var(--color-core-hr)] hover:bg-[var(--color-core-hr)]/90 text-white border-0 shadow-lg shadow-[var(--color-core-hr)]/25" onClick={handleBookDemo} disabled={selectedSlots.length < 2 || createDemo.isPending}>
+                      {createDemo.isPending ? "Booking..." : "Confirm"}
                     </Button>
                   </div>
                 </div>
@@ -223,21 +294,31 @@ export default function Demo() {
             )}
 
             {step === 3 && (
-              <div className="text-center py-12 animate-in zoom-in-95">
-                <div className="w-24 h-24 bg-green-100 text-[var(--color-payroll)] rounded-full flex items-center justify-center mx-auto mb-8 relative">
-                  <div className="absolute inset-0 border-4 border-green-200 rounded-full animate-ping opacity-20"></div>
-                  <CheckCircle className="w-12 h-12" />
+              <div className="text-center py-12 animate-in zoom-in-95 duration-500">
+                <div className="w-28 h-28 bg-green-50 dark:bg-green-900/20 text-green-500 rounded-full flex items-center justify-center mx-auto mb-8 border border-green-100 dark:border-green-800 relative">
+                  <div className="absolute inset-0 border-4 border-green-100 dark:border-green-800 rounded-full animate-ping opacity-50 duration-1000"></div>
+                  <CheckCircle className="w-14 h-14 relative z-10" />
                 </div>
-                <h3 className="text-3xl font-display font-bold mb-4 text-slate-800">Pending Confirmation</h3>
-                <p className="text-slate-600 text-lg mb-10 max-w-md mx-auto">
-                  We've received your request! Our team is reviewing the slots and will send a calendar invite shortly.
+                <h3 className="text-4xl font-display font-extrabold mb-6 text-slate-900 dark:text-white">Request Received</h3>
+                <p className="text-slate-600 dark:text-slate-400 text-lg mb-12 max-w-md mx-auto leading-relaxed">
+                  Our team is reviewing your preferred slots. You'll receive a calendar invite within 2 hours during business days.
                 </p>
-                <div className="bg-slate-50 border border-slate-100 p-8 rounded-3xl inline-block text-left mb-8 max-w-md w-full">
-                  <div className="font-bold text-slate-800 mb-4 text-lg">What happens next?</div>
-                  <ul className="text-sm text-slate-600 space-y-4">
-                    <li className="flex items-center gap-3"><CheckCircle className="w-5 h-5 text-[var(--color-core-hr)]" /> You'll receive an email confirmation</li>
-                    <li className="flex items-center gap-3"><CheckCircle className="w-5 h-5 text-[var(--color-core-hr)]" /> Calendar invite with meeting link</li>
-                    <li className="flex items-center gap-3"><CheckCircle className="w-5 h-5 text-[var(--color-core-hr)]" /> Brief discovery call (optional)</li>
+
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 rounded-[2rem] text-left shadow-sm">
+                  <div className="font-bold text-slate-900 dark:text-white mb-6 text-xl">What to expect next:</div>
+                  <ul className="space-y-6">
+                     <li className="flex items-start gap-4">
+                       <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 mt-0.5"><span className="text-sm font-bold">1</span></div>
+                       <div><p className="font-bold text-slate-800 dark:text-slate-200">Confirmation Email</p><p className="text-sm text-slate-500 mt-1">Check your inbox for the calendar invite link.</p></div>
+                     </li>
+                     <li className="flex items-start gap-4">
+                       <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 mt-0.5"><span className="text-sm font-bold">2</span></div>
+                       <div><p className="font-bold text-slate-800 dark:text-slate-200">Discovery Call (Optional)</p><p className="text-sm text-slate-500 mt-1">A quick 5-min prep call to customize your demo.</p></div>
+                     </li>
+                     <li className="flex items-start gap-4">
+                       <div className="w-8 h-8 rounded-full bg-[var(--color-core-hr)] text-white flex items-center justify-center shrink-0 mt-0.5"><span className="text-sm font-bold">3</span></div>
+                       <div><p className="font-bold text-[var(--color-core-hr)]">Live Walkthrough</p><p className="text-sm text-slate-500 mt-1">Your dedicated product expert session.</p></div>
+                     </li>
                   </ul>
                 </div>
               </div>

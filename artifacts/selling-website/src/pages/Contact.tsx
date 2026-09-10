@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useCreateLead } from '@workspace/api-client-react';
 import { useToast } from '@/hooks/use-toast';
-import { Mail, MapPin, Phone, MessageSquare } from 'lucide-react';
+import { Mail, MapPin, Phone, MessageSquare, Send } from 'lucide-react';
 import { useTheme } from '@/components/ThemeProvider';
 import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
 
@@ -59,98 +59,103 @@ export default function Contact() {
 
   return (
     <AppLayout>
-      <div className="relative overflow-hidden bg-background pt-24 pb-20 border-b border-border">
-        <div className="absolute inset-0 bg-dot-pattern opacity-40 pointer-events-none" />
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-br from-indigo-100 via-purple-50 to-transparent rounded-full blur-[80px] opacity-50 -translate-y-1/2 translate-x-1/3" />
-        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-gradient-to-tr from-[var(--color-core-hr)]/10 to-transparent rounded-full blur-[80px] translate-y-1/3 -translate-x-1/4" />
-        
-        <div className="container mx-auto px-4 py-12 max-w-6xl relative z-10">
-          <div className="grid lg:grid-cols-2 gap-16 items-start">
+      <div className="relative overflow-hidden bg-slate-950 text-white pt-32 pb-24 border-b border-white/10">
+        <div className="absolute inset-0 bg-dot-pattern opacity-20 pointer-events-none" />
+        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gradient-to-bl from-[var(--color-core-hr)]/30 via-purple-500/10 to-transparent rounded-full blur-[120px] opacity-80 -translate-y-1/3 translate-x-1/3 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-gradient-to-tr from-[var(--color-payroll)]/20 to-transparent rounded-full blur-[100px] translate-y-1/3 -translate-x-1/4 pointer-events-none" />
+
+        <div className="container mx-auto px-4 max-w-7xl relative z-10">
+          <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+
+            {/* Left Side: Vibe & Info */}
             <div>
-              <div className="text-sm font-bold tracking-wider text-[var(--color-core-hr)] uppercase mb-4 flex items-center gap-2">
-                <MessageSquare className="w-4 h-4" /> Get in touch
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 mb-8 backdrop-blur-md">
+                <MessageSquare className="w-4 h-4 text-pink-400" />
+                <span className="text-sm font-bold tracking-wide uppercase text-white">Get in Touch</span>
               </div>
-              <h1 className="font-display text-5xl md:text-6xl font-bold mb-6 text-slate-800 leading-tight">
-                Let's talk about your <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] to-[var(--color-recruitment)]">HR transformation</span>
+              <h1 className="font-display text-5xl md:text-7xl font-extrabold mb-8 leading-[1.1]">
+                Let's talk about <br/>
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] via-purple-400 to-pink-400">your future HR.</span>
               </h1>
-              <p className="text-slate-600 text-lg mb-12">
-                Whether you have a question about features, trials, pricing, or need a custom implementation, our team is ready to answer all your questions.
+              <p className="text-slate-300 text-lg md:text-xl mb-16 leading-relaxed max-w-lg">
+                Complex payroll? Multi-state compliance? Custom integrations? Our enterprise specialists are ready to architect the perfect solution for your organization.
               </p>
 
-              <div className="space-y-8">
+              <div className="grid gap-10">
                 <div className="flex gap-6 group">
-                  <div className="w-14 h-14 bg-indigo-50 border border-indigo-100 text-[var(--color-core-hr)] rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-sm">
-                    <MapPin className="w-6 h-6" />
+                  <div className="w-16 h-16 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center shrink-0 backdrop-blur-sm group-hover:bg-[var(--color-core-hr)]/20 group-hover:border-[var(--color-core-hr)]/50 transition-all duration-300">
+                    <MapPin className="w-7 h-7 text-blue-400" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-xl mb-2 text-slate-800">Corporate HQ</h3>
-                    <p className="text-slate-600 leading-relaxed">Genius HRTech Limited<br/>Sector 5, Salt Lake<br/>Kolkata, West Bengal 700091</p>
+                    <h3 className="font-bold text-2xl mb-2">Corporate HQ</h3>
+                    <p className="text-slate-400 text-lg leading-relaxed">Genius HRTech Limited<br/>Sector 5, Salt Lake<br/>Kolkata, West Bengal 700091</p>
                   </div>
                 </div>
                 <div className="flex gap-6 group">
-                  <div className="w-14 h-14 bg-pink-50 border border-pink-100 text-pink-600 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-sm">
-                    <Mail className="w-6 h-6" />
+                  <div className="w-16 h-16 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center shrink-0 backdrop-blur-sm group-hover:bg-pink-500/20 group-hover:border-pink-500/50 transition-all duration-300">
+                    <Mail className="w-7 h-7 text-pink-400" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-xl mb-2 text-slate-800">Email Us</h3>
-                    <p className="text-slate-600 leading-relaxed"><a href="mailto:hello@geniuspayhr.com" className="hover:text-pink-600 transition-colors">hello@geniuspayhr.com</a><br/><a href="mailto:support@geniuspayhr.com" className="hover:text-pink-600 transition-colors">support@geniuspayhr.com</a></p>
+                    <h3 className="font-bold text-2xl mb-2">Email Us</h3>
+                    <p className="text-slate-400 text-lg leading-relaxed"><a href="mailto:hello@geniuspayhr.com" className="hover:text-pink-400 transition-colors">hello@geniuspayhr.com</a><br/><a href="mailto:support@geniuspayhr.com" className="hover:text-pink-400 transition-colors">support@geniuspayhr.com</a></p>
                   </div>
                 </div>
                 <div className="flex gap-6 group">
-                  <div className="w-14 h-14 bg-amber-50 border border-amber-100 text-amber-600 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-sm">
-                    <Phone className="w-6 h-6" />
+                  <div className="w-16 h-16 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center shrink-0 backdrop-blur-sm group-hover:bg-amber-500/20 group-hover:border-amber-500/50 transition-all duration-300">
+                    <Phone className="w-7 h-7 text-amber-400" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-xl mb-2 text-slate-800">Call Us</h3>
-                    <p className="text-slate-600 leading-relaxed">+91 1800 123 4567<br/>Mon-Fri, 9am - 6pm IST</p>
+                    <h3 className="font-bold text-2xl mb-2">Call Us</h3>
+                    <p className="text-slate-400 text-lg leading-relaxed">+91 1800 123 4567<br/>Mon-Fri, 9am - 6pm IST</p>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 p-8 md:p-12 rounded-3xl shadow-xl shadow-slate-200/50">
-              <h3 className="font-display text-3xl font-bold mb-8 text-slate-800">Send a message</h3>
+            {/* Right Side: Form */}
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 md:p-12 lg:p-16 rounded-[2.5rem] shadow-2xl shadow-black/50 text-slate-900 dark:text-white relative">
+              <h3 className="font-display text-4xl font-extrabold mb-10">Send a message</h3>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                   <FormField control={form.control} name="contactName" render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-slate-700">Full Name <span className="text-red-500">*</span></FormLabel>
-                      <FormControl><Input className="h-12 bg-slate-50 border-slate-200" placeholder="John Doe" {...field} /></FormControl>
+                      <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Full Name *</FormLabel>
+                      <FormControl><Input className="h-14 rounded-xl bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800" placeholder="John Doe" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <FormField control={form.control} name="email" render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-slate-700">Work Email <span className="text-red-500">*</span></FormLabel>
-                        <FormControl><Input className="h-12 bg-slate-50 border-slate-200" type="email" placeholder="john@company.com" {...field} /></FormControl>
+                        <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Work Email *</FormLabel>
+                        <FormControl><Input className="h-14 rounded-xl bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800" type="email" placeholder="john@company.com" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )} />
                     <FormField control={form.control} name="phone" render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-slate-700">Phone Number <span className="text-red-500">*</span></FormLabel>
-                        <FormControl><Input className="h-12 bg-slate-50 border-slate-200" placeholder="+91..." {...field} /></FormControl>
+                        <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Phone Number *</FormLabel>
+                        <FormControl><Input className="h-14 rounded-xl bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800" placeholder="+91..." {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )} />
                   </div>
                   <FormField control={form.control} name="company" render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-slate-700">Company Name <span className="text-red-500">*</span></FormLabel>
-                      <FormControl><Input className="h-12 bg-slate-50 border-slate-200" placeholder="Acme Corp" {...field} /></FormControl>
+                      <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Company Name *</FormLabel>
+                      <FormControl><Input className="h-14 rounded-xl bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800" placeholder="Acme Corp" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
                   <FormField control={form.control} name="notes" render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-slate-700">How can we help? <span className="text-red-500">*</span></FormLabel>
-                      <FormControl><Textarea className="min-h-[140px] bg-slate-50 border-slate-200 resize-y" placeholder="Tell us about your requirements..." {...field} /></FormControl>
+                      <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">How can we help? *</FormLabel>
+                      <FormControl><Textarea className="min-h-[160px] rounded-2xl bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 resize-y p-4 text-base" placeholder="Tell us about your requirements, team size, current stack..." {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
-                  <Button type="submit" className="w-full h-14 rounded-full text-base font-bold bg-[var(--color-core-hr)] hover:bg-[var(--color-core-hr)]/90 text-white border-0 shadow-lg shadow-[var(--color-core-hr)]/20 mt-4" disabled={createLead.isPending}>
-                    {createLead.isPending ? "Sending..." : "Send Message"}
+                  <Button type="submit" className="w-full h-16 rounded-2xl text-lg font-bold bg-[var(--color-core-hr)] hover:bg-[var(--color-core-hr)]/90 text-white border-0 shadow-xl shadow-[var(--color-core-hr)]/25 hover:-translate-y-0.5 transition-transform mt-8" disabled={createLead.isPending}>
+                    {createLead.isPending ? "Sending..." : <span className="flex items-center gap-2">Send Message <Send className="w-5 h-5"/></span>}
                   </Button>
                 </form>
               </Form>
