@@ -100,7 +100,7 @@ export default function Trial() {
           <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gradient-to-br from-[var(--color-highlight)]/30 via-orange-500/10 to-transparent rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
           {isHuman && (
-            <div className="absolute bottom-0 right-0 w-[120%] h-full opacity-15 pointer-events-none mix-blend-overlay" style={{ backgroundImage: "url('/assets/human-hero.jpg')", backgroundSize: "cover", backgroundPosition: "right center", maskImage: "radial-gradient(ellipse at bottom right, black 20%, transparent 70%)", WebkitMaskImage: "radial-gradient(ellipse at bottom right, black 20%, transparent 70%)" }} />
+            <div className="absolute bottom-0 right-0 w-[120%] h-full opacity-15 pointer-events-none mix-blend-overlay" style={{ backgroundImage: "url('/assets/human-india-hero.webp')", backgroundSize: "cover", backgroundPosition: "right center", maskImage: "radial-gradient(ellipse at bottom right, black 20%, transparent 70%)", WebkitMaskImage: "radial-gradient(ellipse at bottom right, black 20%, transparent 70%)" }} />
           )}
 
           <div className="relative z-10">

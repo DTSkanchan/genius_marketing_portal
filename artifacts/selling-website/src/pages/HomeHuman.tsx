@@ -69,7 +69,15 @@ export default function HomeHuman() {
 
           <div className="flex-1 w-full max-w-2xl lg:max-w-none relative animate-in fade-in slide-in-from-right-12 duration-1000 delay-500">
              <div className="aspect-[4/3] rounded-3xl overflow-hidden relative shadow-2xl group border-8 border-white/50">
-                <img src="/assets/human-hero.jpg" alt="Team collaborating" className="object-cover w-full h-full transform transition-transform duration-1000 group-hover:scale-105" />
+                 <img
+                   src="/assets/human-india-hero.webp"
+                   alt="Indian HR leader collaborating with colleagues around a laptop"
+                   width="1024"
+                   height="1024"
+                   fetchPriority="high"
+                   decoding="async"
+                   className="object-cover object-center w-full h-full transform transition-transform duration-1000 group-hover:scale-105"
+                 />
                 <div className="absolute inset-0 bg-gradient-to-tr from-primary/30 to-transparent mix-blend-multiply transition-opacity duration-700 group-hover:opacity-75"></div>
                 <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[var(--color-navy)]/80 to-transparent"></div>
 
@@ -129,7 +137,15 @@ export default function HomeHuman() {
               <p className="text-lg text-muted-foreground mb-10 font-sans font-light leading-relaxed">{HOME_CONTENT.everythingYouNeed.subtitle}</p>
 
               <div className="aspect-[4/3] rounded-3xl overflow-hidden mb-8 shadow-lg border-4 border-white">
-                 <img src="/assets/human-meeting.jpg" alt="Team Meeting" className="object-cover w-full h-full transform hover:scale-105 transition-transform duration-700" />
+                  <img
+                    src="/assets/human-india-meeting.webp"
+                    alt="Indian colleagues reviewing an HR dashboard during a team meeting"
+                    width="1024"
+                    height="1024"
+                    loading="lazy"
+                    decoding="async"
+                    className="object-cover object-center w-full h-full transform hover:scale-105 transition-transform duration-700"
+                  />
               </div>
 
               <Button asChild className="rounded-xl bg-[var(--color-navy)] text-white hover:bg-[var(--color-navy)]/90 h-14 px-8 font-sans text-base shadow-lg transition-transform hover:-translate-y-1">
@@ -168,7 +184,15 @@ export default function HomeHuman() {
               </Button>
             </div>
             <div className="relative aspect-square md:aspect-auto overflow-hidden">
-               <img src="/assets/human-culture.jpg" alt="Company Culture" className="absolute inset-0 w-full h-full object-cover transform transition-transform duration-1000 group-hover:scale-105" />
+                <img
+                  src="/assets/human-india-culture.webp"
+                  alt="Indian coworkers sharing a relaxed moment in a bright office"
+                  width="1024"
+                  height="1024"
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 w-full h-full object-cover object-center transform transition-transform duration-1000 group-hover:scale-105"
+                />
                <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-navy)]/40 to-transparent"></div>
             </div>
           </div>

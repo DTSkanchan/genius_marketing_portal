@@ -36,7 +36,7 @@ export default function Pricing() {
         <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-br from-[var(--color-core-hr)]/20 via-[var(--color-payroll)]/10 to-transparent rounded-full blur-[100px] opacity-60 -translate-y-1/2 translate-x-1/3 pointer-events-none" />
 
         {isHuman && (
-          <div className="absolute top-0 right-0 w-1/2 h-full opacity-15 pointer-events-none mix-blend-multiply hidden lg:block" style={{ backgroundImage: "url('/assets/human-meeting.jpg')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "linear-gradient(to left, black, transparent)", WebkitMaskImage: "linear-gradient(to left, black, transparent)" }} />
+          <div className="absolute top-0 right-0 w-1/2 h-full opacity-15 pointer-events-none mix-blend-multiply hidden lg:block" style={{ backgroundImage: "url('/assets/human-india-advisory.webp')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "linear-gradient(to left, black, transparent)", WebkitMaskImage: "linear-gradient(to left, black, transparent)" }} />
         )}
 
         <div className={cn("container mx-auto px-4 md:px-6 relative z-10 flex flex-col", isPrism ? "items-start text-left max-w-[1200px] border-l-4 border-primary pl-8" : isHuman ? "items-center text-center max-w-[800px] gap-6" : "items-center text-center max-w-5xl")}>

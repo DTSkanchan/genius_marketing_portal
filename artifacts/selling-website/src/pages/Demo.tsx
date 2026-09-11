@@ -106,7 +106,7 @@ export default function Demo() {
           <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-[var(--color-recruitment)]/20 rounded-full blur-[80px] translate-y-1/3 -translate-x-1/4 pointer-events-none" />
 
           {isHuman && (
-            <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none mix-blend-multiply" style={{ backgroundImage: "url('/assets/human-meeting.jpg')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "radial-gradient(ellipse at top left, black, transparent)", WebkitMaskImage: "radial-gradient(ellipse at top left, black, transparent)" }} />
+            <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none mix-blend-multiply" style={{ backgroundImage: "url('/assets/human-india-advisory.webp')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "radial-gradient(ellipse at top left, black, transparent)", WebkitMaskImage: "radial-gradient(ellipse at top left, black, transparent)" }} />
           )}
 
           <div className="relative z-10">

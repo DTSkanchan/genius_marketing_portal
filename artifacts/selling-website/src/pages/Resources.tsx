@@ -94,7 +94,7 @@ export default function Resources() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-gradient-to-r from-[var(--color-compliance)]/30 to-[var(--color-core-hr)]/30 rounded-full blur-[120px] pointer-events-none" />
 
         {isHuman && (
-          <div className="absolute top-0 right-0 w-1/3 h-full opacity-10 pointer-events-none mix-blend-multiply hidden lg:block" style={{ backgroundImage: "url('/assets/human-hero.jpg')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "linear-gradient(to left, black, transparent)", WebkitMaskImage: "linear-gradient(to left, black, transparent)" }} />
+          <div className="absolute top-0 right-0 w-1/3 h-full opacity-10 pointer-events-none mix-blend-multiply hidden lg:block" style={{ backgroundImage: "url('/assets/human-india-hero.webp')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "linear-gradient(to left, black, transparent)", WebkitMaskImage: "linear-gradient(to left, black, transparent)" }} />
         )}
 
         <div className={cn("container mx-auto px-4 relative z-10", isPrism ? "text-left max-w-7xl" : "text-center max-w-4xl")}>
