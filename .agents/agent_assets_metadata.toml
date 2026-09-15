@@ -6,3 +6,18 @@ id = "IjqjtklgMxNSd-8_PNijH"
 uri = "file://docs/PRD_Selling_Website_Integration_Scope.md"
 type = "text"
 title = "PRD — Selling Website Integration Scope"
+logical_id = "08e8131c-71c6-4b3e-83ed-2d0f724a9da4"
+
+[[outputs]]
+id = "HGBjrz3mTjXrJpA_BsicS"
+uri = "file://docs/geniuspayhr-selling-website-prd.md"
+type = "text"
+title = "GeniusPayHR Selling Website — Master Functional PRD"
+description = "Authoritative consolidated PRD preserving the expanded 19-block client specification, full integration contract, three-theme parity rules, measurable NFRs, and requirements traceability matrix."
+logical_id = "403a8d7a-87ce-48e7-bb7a-71fbb84148c2"
+content_hash = "sha256:cda4ce42f24ea4efb8599fd0901b4a25907a6944143fa6e4fd1640e1a26235d7"
+size = 50128
+mtime_ms = 1789495868691
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:cf0a81da-0539-46fa-a731-50b0260301a1/403a8d7a-87ce-48e7-bb7a-71fbb84148c2/57239685-906f-4ec5-89da-f883f11d5912"
+storage_version_token = "1789495900997082"
+content_type = "text/markdown"
