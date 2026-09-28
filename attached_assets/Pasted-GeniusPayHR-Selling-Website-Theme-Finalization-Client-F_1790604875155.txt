@@ -1,0 +1,96 @@
+GeniusPayHR Selling Website — Theme Finalization & Client Feedback Implementation (22 Sept 2026)
+
+CONTEXT
+Genius HRTech has finalized their theme choice and sent detailed feedback. Two things must happen:
+1. A CRITICAL BUG FIX: earlier feedback was already sent asking you to remove the theme chooser and theme switcher. As of now, the live site STILL shows all 3 themes with the "Choose Your Experience" landing screen and the bottom-left theme switcher. This must be fixed — do not treat it as done until verified per the checklist below.
+2. New content/design changes from the client's 22 Sept review.
+
+You must also update "GeniusPayHR Selling Website — Master Functional PRD" (the doc in this repo) to reflect the final decisions — see the PRD UPDATE section at the bottom.
+
+═══════════════════════════════════════════
+PART 1 — CRITICAL: REMOVE THE THEME CHOOSER AND SWITCHER (this is a fix, not new scope)
+═══════════════════════════════════════════
+
+The site must ship as ONE theme only. There is no visitor-facing choice.
+
+1. Delete the /chooser route and its component entirely (not hidden, not feature-flagged — removed from the router and the codebase).
+2. Delete /prism and /kaleido as standalone-theme-activating routes. Only the finalized theme exists now.
+3. Delete the floating bottom-left theme switcher component and every place it's mounted (layout/shell).
+4. Delete the genius-theme localStorage read/write logic used to switch between themes — there is nothing to switch between anymore.
+5. The root route "/" must render the finalized theme's homepage directly — no redirect to a chooser, no fallback logic checking "if no theme selected."
+6. Grep the codebase for "chooser", "theme-switch", "ThemeSelector", "prism", "kaleido", "human-stories" (as route/theme-switching identifiers, not as content copy) and confirm nothing user-facing references them anymore.
+
+VERIFY BEFORE REPORTING DONE:
+- Visiting "/" shows the finalized homepage directly, with no theme picker screen.
+- No floating theme switcher is visible anywhere on any page, mobile or desktop.
+- /chooser, /prism, /kaleido return 404 or redirect to "/" (your call, but they must not show a working chooser/theme picker).
+- View source / inspect element confirms the switcher component and its DOM node no longer exist (not just visually hidden via CSS).
+
+═══════════════════════════════════════════
+PART 2 — FINAL THEME: HUMAN STORIES BASE + BLOOM-PALETTE OVERRIDE
+═══════════════════════════════════════════
+
+This is a hybrid, not a pure theme. Implement exactly this:
+
+- BASE: Human Stories — its layout, its photography-led composition, its editorial tone, its imagery treatment stay as-is across the site.
+- COLOUR PALETTE OVERRIDE: replace Human Stories' native (warm) colour tokens with the Kaleido Bloom colour palette, site-wide. Every component that currently pulls from the Human Stories colour tokens should pull from Bloom's colour tokens instead. Do not blend the two palettes — Bloom colours only.
+- HERO BANNER SPECIAL CASE: the hero section uses Bloom as its PRIMARY visual treatment (i.e., closer to how the hero looks in the Kaleido Bloom theme — energy, colour, composition), sitting on top of the Human Stories base. Additionally:
+  - Reduce the hero heading font size (client found the current size too large — reduce it by roughly 15–20%, use judgment against the layout).
+  - Add a Prism Core graphic/visual element into the hero banner as a decorative or structural accent (pull the relevant visual motif from the Prism Core theme's hero and adapt it in Bloom colours; do not just paste Prism Core's hero wholesale).
+  - Update the hero tagline text to exactly:
+    "Transform Your HR Operations with AI-Powered ERP."
+    (Two-line rendering as given: "Transform Your" / "HR Operations with AI-Powered ERP." — follow existing hero text-wrapping conventions.)
+
+═══════════════════════════════════════════
+PART 3 — CONTENT & COPY CHANGES
+═══════════════════════════════════════════
+
+3.1 KPI STRIP
+- KPI strip colours must use the Bloom palette only. Remove any custom/one-off colours currently applied there.
+- Do NOT add a second KPI strip below the existing one — one KPI strip only.
+
+3.2 METRICS / COUNTERS
+Update the metrics band to show exactly these four, in this order (replace whatever is currently shown if it differs):
+  1. Companies
+  2. Resources Managed
+  3. Payslips Served
+  4. Uptime
+(Use existing placeholder/approved values for now; do not fabricate new numbers — flag to Kanchan if you need actual figures.)
+
+3.3 "COMPLETE HR SUITE" SECTION
+- Rename the "Recruitment and ATS" card to just "Recruitment".
+- Replace the "Compliance and Security" card entirely with a "Tour and Travel" card (new icon/summary consistent with the Travel and Tour Management module referenced elsewhere in the PRD; keep it high-level/marketing-appropriate since the underlying module isn't built yet).
+
+3.4 TESTIMONIALS
+- Replace the current HR-persona testimonials with testimonials attributed to Business Development (BD) and Operations team members instead.
+- IMPORTANT: sourcing the actual quotes and names is an internal Genius HRTech task — do NOT invent or fabricate testimonial content or names. Build the testimonial section so its content is easily swappable/data-driven (e.g., from a config/content file), and use clearly-marked placeholder text ("[BD testimonial pending from Genius HRTech]") until real content is supplied.
+
+3.5 MODULE EXPLORER ("Explore our HRMS Modules") COPY
+- Time & Attendance: remove the phrase "Real-time Tracking" from its copy.
+- Recruitment & ATS:
+  - Remove every mention of "ATS" / "Applicant Tracking System".
+  - Remove every reference to "AI Resume Screening".
+  - Rename this module's display label to "Recruitment" (consistent with 3.3 above).
+- APPLY SITEWIDE: search the whole codebase (homepage suite cards, module explorer, /modules directory, /modules/:persona detail pages, any other copy) for "ATS", "Applicant Tracking System", "AI Resume Screening", and "Real-time Tracking" and update/remove consistently everywhere, not just in the one homepage section the feedback was about.
+
+═══════════════════════════════════════════
+PART 4 — UPDATE "GeniusPayHR Selling Website — Master Functional PRD"
+═══════════════════════════════════════════
+
+Update the Master Functional PRD document in this repo to reflect the current, final state — do not leave it describing the old three-theme-choice model as current:
+
+1. In Part III (the three-theme extension section), add a note at the top stating: "SUPERSEDED as of 22 September 2026 — see the new 'Final Theme Decision' addendum below. The three-theme chooser described in this Part was a review-phase mechanism only and has been removed from the production build."
+2. Add a new section/addendum ("Final Theme Decision — 22 September 2026") documenting exactly what's in Part 2 of this prompt (Human Stories base + Bloom palette override + hero hybrid rules), so it's traceable.
+3. Update the literal homepage content blocks in the PRD (hero tagline, KPI strip rule, metrics list, Complete HR Suite card names, testimonial source, module explorer copy rules) to match Part 3 of this prompt, so the PRD's homepage checklist stays accurate against the live build.
+4. Keep the existing "Source hierarchy and conflict rules" section intact, but add this feedback log as the highest-precedence source for anything it directly addresses (it supersedes Part I/III where they conflict on theme and the specific content items above).
+
+═══════════════════════════════════════════
+REQUIRED: REPLY BACK WITH A SUMMARY
+═══════════════════════════════════════════
+
+When done, reply with:
+1. Confirmation that /chooser, /prism, /kaleido, and the theme switcher component are physically removed (not hidden) — include what you checked to verify this (grep results, route test results).
+2. A list of files changed for the theme/palette override and the hero banner.
+3. A list of files changed for each of the 5 content items in Part 3.
+4. Confirmation the Master Functional PRD was updated, and which sections/lines changed.
+5. Any open questions or blockers — especially: real metrics values, the Prism Core graphic asset choice for the hero, and confirmation that BD/Ops testimonial placeholders are clearly marked as pending real content.
