@@ -41,12 +41,12 @@ export default function HomeHuman() {
   return (
     <AppLayout>
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden pt-24 pb-32">
+      <section className="relative overflow-hidden pt-24 pb-32 bg-[radial-gradient(circle_at_85%_10%,hsl(var(--primary)/0.17),transparent_42%),radial-gradient(circle_at_10%_90%,hsl(var(--secondary)/0.14),transparent_44%)]">
         <div className="container relative mx-auto px-4 md:px-6 z-10 flex flex-col lg:flex-row items-center gap-12 lg:gap-8">
           <div className="flex-1 text-left">
-             <h1 className="font-display text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground mb-8 leading-tight animate-in fade-in slide-in-from-bottom-8 duration-1000">
-               {HOME_CONTENT.hero.titlePrefix}<br/>
-               <span className="italic font-light text-primary">{HOME_CONTENT.hero.titleHighlight}</span><br/>{HOME_CONTENT.hero.titleSuffix}
+              <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground mb-8 leading-tight animate-in fade-in slide-in-from-bottom-8 duration-1000">
+                {HOME_CONTENT.hero.titlePrefix}{' '}<br/>
+                <span className="italic font-light text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] via-[var(--color-payroll)] to-[var(--color-attendance)]">{HOME_CONTENT.hero.titleHighlight}</span> {HOME_CONTENT.hero.titleSuffix}
             </h1>
 
             <p className="text-xl md:text-2xl text-muted-foreground mb-12 leading-relaxed max-w-2xl font-sans font-light animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200">
@@ -61,7 +61,7 @@ export default function HomeHuman() {
               </Button>
               <Button asChild size="lg" variant="outline" className="h-16 px-10 text-lg rounded-2xl border-primary text-primary hover:bg-primary/5 w-full sm:w-auto transition-colors duration-300">
                 <Link href="/demo">
-                  <PlayCircle className="mr-3 w-5 h-5" /> See it in action
+                  <PlayCircle className="mr-3 w-5 h-5" /> Watch Demo
                 </Link>
               </Button>
             </div>
@@ -82,18 +82,20 @@ export default function HomeHuman() {
                 <div className="absolute inset-0 bg-gradient-to-tr from-primary/30 to-transparent mix-blend-multiply transition-opacity duration-700 group-hover:opacity-75"></div>
                 <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[var(--color-navy)]/80 to-transparent"></div>
 
-                <div className="absolute bottom-6 left-6 right-6 flex flex-col sm:flex-row justify-between items-end gap-4">
-                  <div className="bg-white/95 backdrop-blur-md p-5 rounded-2xl shadow-xl max-w-[280px] transform translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 delay-100">
-                    <p className="text-xs font-bold text-primary uppercase tracking-widest mb-1">Impact</p>
-                    <p className="font-display text-lg text-foreground leading-snug">"80% less time on manual data entry."</p>
-                  </div>
-                  <div className="bg-white/95 backdrop-blur-md px-5 py-4 rounded-2xl shadow-xl flex gap-4 transform translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 delay-200">
-                    <div>
-                      <div className="text-muted-foreground text-xs font-sans uppercase tracking-wider">Payroll Accuracy</div>
-                      <div className="font-display text-3xl font-bold text-[var(--color-payroll)]">99.9%</div>
-                    </div>
-                  </div>
-                </div>
+                 {/* Structured dashboard/chart motif adapted from the former Prism hero, without fabricated figures. */}
+                 <div aria-hidden="true" className="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 w-40 sm:w-52 rounded-2xl border border-white/80 bg-white/95 p-3 sm:p-4 shadow-2xl backdrop-blur-md">
+                   <div className="flex items-center gap-1.5 border-b border-border pb-2 mb-3">
+                     <span className="size-1.5 rounded-full bg-[var(--color-core-hr)]" />
+                     <span className="size-1.5 rounded-full bg-[var(--color-payroll)]" />
+                     <span className="size-1.5 rounded-full bg-[var(--color-attendance)]" />
+                     <span className="ml-auto h-1.5 w-12 rounded-full bg-muted" />
+                   </div>
+                   <div className="flex h-14 sm:h-16 items-end gap-1.5">
+                     {[38, 62, 48, 81, 57, 72, 91].map((height, index) => (
+                       <span key={index} className="flex-1 rounded-t-sm bg-gradient-to-t from-[var(--color-core-hr)] via-[var(--color-payroll)] to-[var(--color-attendance)]" style={{ height: `${height}%` }} />
+                     ))}
+                   </div>
+                 </div>
              </div>
 
              {/* Decorative blob behind image */}

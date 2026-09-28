@@ -3,14 +3,9 @@ import { useGetModules } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
 import { Link, useRoute } from 'wouter';
 import { CheckCircle2, Building, ShieldCheck, Users, LineChart, Banknote, ChevronRight, Zap, Star, ArrowRight, Activity, Clock } from 'lucide-react';
-import { useTheme } from '@/components/ThemeProvider';
 import { cn } from '@/lib/utils';
 
 export default function Modules() {
-  const { theme } = useTheme();
-  const isKaleido = theme === 'kaleido';
-  const isHuman = theme === 'human';
-  const isPrism = theme === 'prism';
 
   const { data: modules, isLoading } = useGetModules();
   const [match, params] = useRoute('/modules/:persona');
@@ -29,23 +24,21 @@ export default function Modules() {
   return (
     <AppLayout>
       {/* Hero Section */}
-      <div className={cn("relative overflow-hidden bg-background border-border", isPrism ? "pt-40 pb-20 border-b-4 border-b-primary/10" : isHuman ? "pt-32 pb-32 border-none" : "pt-32 pb-24 border-b border-border bg-gradient-to-b from-purple-500/5 to-transparent")}>
+      <div className="relative overflow-hidden bg-background border-border pt-32 pb-32 border-none">
         {/* Rich Gradient Atmospheres */}
         <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gradient-to-br from-[var(--color-core-hr)]/20 via-[var(--color-compliance)]/10 to-transparent rounded-full blur-[100px] opacity-70 -translate-y-1/3 translate-x-1/3 pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-gradient-to-tr from-[var(--color-payroll)]/20 to-transparent rounded-full blur-[80px] opacity-60 translate-y-1/3 -translate-x-1/4 pointer-events-none" />
         <div className="absolute inset-0 bg-dot-pattern opacity-[0.15] pointer-events-none" />
 
-        {isHuman && (
-          <div className="absolute top-0 left-0 w-1/3 h-full opacity-10 pointer-events-none mix-blend-multiply hidden lg:block" style={{ backgroundImage: "url('/assets/human-india-culture.webp')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "linear-gradient(to right, black, transparent)", WebkitMaskImage: "linear-gradient(to right, black, transparent)" }} />
-        )}
+        <div className="absolute top-0 left-0 w-1/3 h-full opacity-10 pointer-events-none mix-blend-multiply hidden lg:block" style={{ backgroundImage: "url('/assets/human-india-culture.webp')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "linear-gradient(to right, black, transparent)", WebkitMaskImage: "linear-gradient(to right, black, transparent)" }} />
 
-        <div className={cn("container mx-auto px-4 md:px-6 relative z-10 flex flex-col", isPrism ? "items-start text-left max-w-[1200px] border-l-4 border-primary pl-8" : "items-center text-center", isHuman ? "max-w-[800px] gap-6" : "max-w-5xl")}>
+        <div className="container mx-auto px-4 md:px-6 relative z-10 flex flex-col items-center text-center max-w-[800px] gap-6">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-muted/50 border border-border mb-8">
             <span className="flex h-2 w-2 rounded-full bg-[var(--color-core-hr)] animate-pulse" />
             <span className="text-sm font-bold tracking-wide text-foreground uppercase">Modular HR Platform</span>
           </div>
 
-          <h1 className={cn("font-display font-extrabold mb-8 text-foreground leading-[1.1]", isPrism ? "text-5xl md:text-6xl tracking-tight max-w-4xl" : isHuman ? "text-5xl md:text-7xl tracking-normal max-w-3xl mx-auto" : "text-5xl md:text-7xl tracking-tight max-w-5xl")}>
+          <h1 className="font-display font-extrabold mb-8 text-foreground leading-[1.1] text-5xl md:text-7xl tracking-normal max-w-3xl mx-auto">
             Build your HR tech stack, <br/>
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] via-[var(--color-compliance)] to-[var(--color-payroll)]">exactly how you need it.</span>
           </h1>
@@ -54,7 +47,7 @@ export default function Modules() {
             Start with the core, and seamlessly plug in payroll, compliance, and performance as you scale. GeniusPayHR adapts to your growth.
           </p>
 
-          <div className={cn("flex flex-col sm:flex-row gap-4 w-full max-w-md", isPrism ? "justify-start" : "justify-center")}>
+          <div className="flex flex-col sm:flex-row gap-4 w-full max-w-md justify-center">
             <Button asChild size="lg" className="w-full h-14 rounded-full text-lg font-bold bg-[var(--color-core-hr)] hover:bg-[var(--color-core-hr)]/90 text-white shadow-lg shadow-[var(--color-core-hr)]/25">
   <Link href="/demo">
                 Explore Platform <ChevronRight className="ml-2 w-5 h-5" />
@@ -135,7 +128,7 @@ export default function Modules() {
                           {mod.isUsp ? <ShieldCheck className="w-8 h-8" /> : <Zap className="w-8 h-8" />}
                         </div>
                         {mod.isUsp && (
-                          <span className="px-3 py-1.5 bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 text-[10px] font-black uppercase tracking-widest rounded-full flex items-center gap-1.5 border border-amber-200 dark:border-amber-800/50 shadow-sm">
+                          <span className="px-3 py-1.5 bg-[var(--color-compliance)]/10 text-[var(--color-compliance)] text-[10px] font-black uppercase tracking-widest rounded-full flex items-center gap-1.5 border border-[var(--color-compliance)]/20 shadow-sm">
                             <Star className="w-3 h-3 fill-current" /> Key USP
                           </span>
                         )}
@@ -224,7 +217,7 @@ export default function Modules() {
       </div>
 
       {/* Bottom CTA */}
-      <div className={cn("py-24 relative overflow-hidden", isHuman ? "bg-[var(--color-navy)] text-white" : "bg-slate-900 text-white")}>
+      <div className="py-24 relative overflow-hidden bg-[var(--color-navy)] text-white">
         <div className="absolute inset-0 bg-dot-pattern opacity-10 pointer-events-none" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-[var(--color-core-hr)]/30 rounded-full blur-[120px] pointer-events-none" />
 

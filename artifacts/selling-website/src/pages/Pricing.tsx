@@ -4,15 +4,10 @@ import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { CheckCircle2, Check, HelpCircle, Shield, Zap, Sparkles } from 'lucide-react';
 import { Link } from 'wouter';
-import { useTheme } from '@/components/ThemeProvider';
 import { cn } from '@/lib/utils';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 export default function Pricing() {
-  const { theme } = useTheme();
-  const isKaleido = theme === 'kaleido';
-  const isHuman = theme === 'human';
-  const isPrism = theme === 'prism';
 
   const { data: packages, isLoading } = useGetPackages();
   const [cycle, setCycle] = useState<'monthly' | 'quarterly' | 'annual'>('annual');
@@ -31,21 +26,19 @@ export default function Pricing() {
   return (
     <AppLayout>
       {/* Hero Section */}
-      <div className={cn("relative overflow-hidden bg-background border-border", isPrism ? "pt-40 pb-20 border-b-4 border-b-primary/10" : isHuman ? "pt-32 pb-32 border-none" : "pt-32 pb-24 border-b border-border bg-gradient-to-b from-purple-500/5 to-transparent")}>
+      <div className="relative overflow-hidden bg-background border-border pt-32 pb-32 border-none">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
         <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-br from-[var(--color-core-hr)]/20 via-[var(--color-payroll)]/10 to-transparent rounded-full blur-[100px] opacity-60 -translate-y-1/2 translate-x-1/3 pointer-events-none" />
 
-        {isHuman && (
-          <div className="absolute top-0 right-0 w-1/2 h-full opacity-15 pointer-events-none mix-blend-multiply hidden lg:block" style={{ backgroundImage: "url('/assets/human-india-advisory.webp')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "linear-gradient(to left, black, transparent)", WebkitMaskImage: "linear-gradient(to left, black, transparent)" }} />
-        )}
+        <div className="absolute top-0 right-0 w-1/2 h-full opacity-15 pointer-events-none mix-blend-multiply hidden lg:block" style={{ backgroundImage: "url('/assets/human-india-advisory.webp')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "linear-gradient(to left, black, transparent)", WebkitMaskImage: "linear-gradient(to left, black, transparent)" }} />
 
-        <div className={cn("container mx-auto px-4 md:px-6 relative z-10 flex flex-col", isPrism ? "items-start text-left max-w-[1200px] border-l-4 border-primary pl-8" : isHuman ? "items-center text-center max-w-[800px] gap-6" : "items-center text-center max-w-5xl")}>
+        <div className="container mx-auto px-4 md:px-6 relative z-10 flex flex-col items-center text-center max-w-[800px] gap-6">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-muted/50 border border-border mb-8">
             <Sparkles className="w-4 h-4 text-[var(--color-core-hr)]" />
             <span className="text-sm font-bold tracking-wide text-foreground uppercase">Transparent Pricing</span>
           </div>
 
-          <h1 className={cn("font-display font-extrabold mb-8 text-foreground leading-[1.1]", isPrism ? "text-5xl md:text-6xl tracking-tight" : isHuman ? "text-5xl md:text-7xl tracking-normal" : "text-5xl md:text-7xl tracking-tight")}>
+          <h1 className="font-display font-extrabold mb-8 text-foreground leading-[1.1] text-5xl md:text-7xl tracking-normal">
             Plans that scale with <br/>
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] via-[var(--color-payroll)] to-[var(--color-compliance)]">your ambition.</span>
           </h1>
@@ -79,7 +72,7 @@ export default function Pricing() {
       </div>
 
       {/* Pricing Cards Section */}
-      <div className={cn("py-24 pb-32", isPrism ? "bg-background border-t border-border" : isHuman ? "bg-[#F9F7F4] dark:bg-slate-900" : "bg-muted")}>
+      <div className="py-24 pb-32 bg-muted">
         <div className="container mx-auto px-4 md:px-6">
           {isLoading ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -93,10 +86,10 @@ export default function Pricing() {
                 const isFeatured = pkg.tier.toLowerCase() === 'growth' || pkg.marketingBadges?.some(b => b.toLowerCase().includes('popular'));
 
                 const colors = [
-                  { accent: 'var(--color-core-hr)', bg: 'bg-indigo-50/50 dark:bg-indigo-900/10' },
+                  { accent: 'var(--color-core-hr)', bg: 'bg-[var(--color-core-hr)]/10' },
                   { accent: '#0ea5e9', bg: 'bg-sky-50/50 dark:bg-sky-900/10' },
                   { accent: 'var(--color-payroll)', bg: 'bg-emerald-50/50 dark:bg-emerald-900/10' },
-                  { accent: 'var(--color-compliance)', bg: 'bg-purple-50/50 dark:bg-purple-900/10' },
+                  { accent: 'var(--color-compliance)', bg: 'bg-[var(--color-compliance)]/10' },
                 ];
                 const theme = colors[index % colors.length];
 
@@ -181,7 +174,7 @@ export default function Pricing() {
         <div className="container mx-auto px-4 max-w-5xl">
           <div className="grid md:grid-cols-3 gap-12 text-center">
             <div className="flex flex-col items-center">
-              <div className="w-16 h-16 rounded-2xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-6">
+              <div className="w-16 h-16 rounded-2xl bg-[var(--color-recruitment)]/10 text-[var(--color-recruitment)] flex items-center justify-center mb-6">
                 <Shield className="w-8 h-8" />
               </div>
               <h4 className="font-display text-2xl font-bold mb-3">Bank-Grade Security</h4>
@@ -195,7 +188,7 @@ export default function Pricing() {
               <p className="text-muted-foreground">99.99% SLA guarantee on Enterprise plans. Your payroll runs flawlessly, every time.</p>
             </div>
             <div className="flex flex-col items-center">
-              <div className="w-16 h-16 rounded-2xl bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-6">
+              <div className="w-16 h-16 rounded-2xl bg-[var(--color-compliance)]/10 text-[var(--color-compliance)] flex items-center justify-center mb-6">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <h4 className="font-display text-2xl font-bold mb-3">100% Compliant</h4>
@@ -206,9 +199,9 @@ export default function Pricing() {
       </div>
 
       {/* FAQ Section */}
-      <div className={cn("py-24", isPrism ? "bg-background border-t border-border" : isHuman ? "bg-[#F9F7F4] dark:bg-slate-900" : "bg-muted")}>
+      <div className="py-24 bg-muted">
         <div className="container mx-auto px-4 max-w-3xl">
-          <div className={cn("mb-16", isPrism ? "text-left" : "text-center")}>
+          <div className="mb-16 text-center">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-200 dark:bg-slate-800 mb-6">
               <HelpCircle className="w-6 h-6 text-muted-foreground" />
             </div>
@@ -232,8 +225,7 @@ export default function Pricing() {
       </div>
 
       {/* Final CTA */}
-      <div className={cn("py-24 relative overflow-hidden", isHuman ? "bg-[var(--color-navy)]" : "")}>
-        {!isHuman && <div className="absolute inset-0 bg-slate-950" />}
+      <div className="py-24 relative overflow-hidden bg-[var(--color-navy)]">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSJub25lIi8+CjxjaXJjbGUgY3g9IjEiIGN5PSIxIiByPSIxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4=')] opacity-20" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-r from-[var(--color-core-hr)] to-[var(--color-payroll)] rounded-full blur-[150px] opacity-40 pointer-events-none" />
 

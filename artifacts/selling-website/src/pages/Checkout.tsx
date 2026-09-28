@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { CheckCircle, ShieldCheck, Download, Lock, Building, User, Mail, Phone, CreditCard } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useTheme } from '@/components/ThemeProvider';
 import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
 
 const checkoutSchema = z.object({
@@ -34,10 +33,6 @@ export default function Checkout() {
   const validateCoupon = useValidateCoupon();
   const createOrder = useCreateOrder();
   const payOrder = usePayOrder();
-  const { theme } = useTheme();
-  const isKaleido = theme === 'kaleido';
-  const isHuman = theme === 'human';
-  const isPrism = theme === 'prism';
 
   const [coupon, setCoupon] = useState('');
   const [discountPct, setDiscountPct] = useState(0);
@@ -96,7 +91,7 @@ export default function Checkout() {
     }, {
       onSuccess: (res) => {
         trackAnalyticsEvent('order_created', {
-          theme: analyticsTheme(theme),
+          theme: analyticsTheme(null),
           location: 'checkout_details',
           package_id: selectedPackage.id,
           billing_cycle: initialCycle,
@@ -113,7 +108,7 @@ export default function Checkout() {
     payOrder.mutate({ orderId }, {
       onSuccess: () => {
         trackAnalyticsEvent('payment_completed', {
-          theme: analyticsTheme(theme),
+          theme: analyticsTheme(null),
           location: 'checkout_payment',
           package_id: selectedPackage.id,
           billing_cycle: initialCycle,
@@ -126,7 +121,7 @@ export default function Checkout() {
 
   return (
     <AppLayout>
-      <div className={cn("min-h-screen pb-24", isPrism ? "bg-background" : isHuman ? "bg-background text-foreground" : "bg-muted")}>
+      <div className="min-h-screen pb-24 bg-background text-foreground">
 
         {/* Top Progress Header */}
         <div className="bg-card border-b border-border pt-32 pb-8 sticky top-0 z-30">
@@ -142,7 +137,7 @@ export default function Checkout() {
                 <div className="w-6 h-px bg-slate-300 dark:bg-slate-700" />
                 <span className={cn("px-4 py-2 rounded-full", step === 'payment' ? "bg-slate-900 text-white dark:bg-white dark:text-foreground" : "text-muted-foreground bg-muted")}>2. Payment</span>
                 <div className="w-6 h-px bg-slate-300 dark:bg-slate-700" />
-                <span className={cn("px-4 py-2 rounded-full", step === 'success' ? "bg-green-500 text-white" : "text-muted-foreground bg-muted")}>3. Success</span>
+                <span className={cn("px-4 py-2 rounded-full", step === 'success' ? "bg-[var(--color-attendance)] text-white" : "text-muted-foreground bg-muted")}>3. Success</span>
               </div>
             </div>
           </div>
@@ -151,9 +146,9 @@ export default function Checkout() {
         <div className="container mx-auto px-4 max-w-6xl mt-12">
           {step === 'success' ? (
             <div className="bg-card border border-border rounded-3xl p-12 md:p-20 text-center max-w-3xl mx-auto shadow-2xl">
-              <div className="w-32 h-32 bg-green-50 dark:bg-green-900/20 rounded-full flex items-center justify-center mx-auto mb-10 border border-green-100 dark:border-green-800 relative">
+              <div className="w-32 h-32 bg-[var(--color-attendance)]/10 rounded-full flex items-center justify-center mx-auto mb-10 border border-[var(--color-attendance)]/20 relative">
                 <div className="absolute inset-0 border-4 border-green-100 dark:border-green-800 rounded-full animate-ping opacity-50 duration-1000"></div>
-                <CheckCircle className="w-16 h-16 text-green-500 relative z-10" />
+                <CheckCircle className="w-16 h-16 text-[var(--color-attendance)] relative z-10" />
               </div>
               <h2 className="font-display text-5xl font-extrabold mb-6 text-foreground">Welcome aboard!</h2>
               <p className="text-muted-foreground mb-12 text-xl leading-relaxed">Your subscription to <strong className="text-foreground">{selectedPackage.name}</strong> is active. We've sent your receipt and admin credentials to your email.</p>
@@ -258,7 +253,7 @@ export default function Checkout() {
                                       <span className="text-xs text-muted-foreground font-medium mt-1">For Indian Cards/UPI/Netbanking</span>
                                     </div>
                                   </FormItem>
-                                  <FormItem className="flex items-center space-x-3 space-y-0 border-2 border-border p-5 rounded-2xl flex-1 cursor-pointer hover:bg-muted dark:hover:bg-slate-800/50 has-[[data-state=checked]]:border-indigo-500 has-[[data-state=checked]]:bg-indigo-500/5 transition-all">
+                                  <FormItem className="flex items-center space-x-3 space-y-0 border-2 border-border p-5 rounded-2xl flex-1 cursor-pointer hover:bg-muted has-[[data-state=checked]]:border-[var(--color-payroll)] has-[[data-state=checked]]:bg-[var(--color-payroll)]/5 transition-all">
                                     <FormControl><RadioGroupItem value="stripe" /></FormControl>
                                     <div className="flex flex-col">
                                       <FormLabel className="font-bold text-foreground cursor-pointer text-lg">Stripe</FormLabel>
@@ -277,8 +272,8 @@ export default function Checkout() {
 
                 {step === 'payment' && (
                   <div className="bg-card border border-border p-12 md:p-16 rounded-3xl shadow-xl text-center animate-in slide-in-from-right-8 duration-500">
-                    <div className="w-24 h-24 bg-blue-50 dark:bg-blue-900/20 rounded-3xl flex items-center justify-center mx-auto mb-10 border border-blue-100 dark:border-blue-800 shadow-inner">
-                      <CreditCard className="w-10 h-10 text-blue-600 dark:text-blue-400" />
+                    <div className="w-24 h-24 bg-[var(--color-recruitment)]/10 rounded-3xl flex items-center justify-center mx-auto mb-10 border border-[var(--color-recruitment)]/20 shadow-inner">
+                      <CreditCard className="w-10 h-10 text-[var(--color-recruitment)]" />
                     </div>
                     <h3 className="font-display text-4xl font-extrabold mb-6 text-foreground">Secure Payment Gateway</h3>
                     <p className="text-muted-foreground mb-12 max-w-md mx-auto text-lg leading-relaxed">
@@ -322,7 +317,7 @@ export default function Checkout() {
                       <span className="text-foreground font-bold">{formatPrice(basePrice)}</span>
                     </div>
                     {discountPct > 0 && (
-                      <div className="flex justify-between font-bold text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 p-3 rounded-xl">
+                      <div className="flex justify-between font-bold text-[var(--color-attendance)] bg-[var(--color-attendance)]/10 p-3 rounded-xl">
                         <span>Discount ({discountPct}%)</span>
                         <span>-{formatPrice(discountAmt)}</span>
                       </div>
@@ -345,7 +340,7 @@ export default function Checkout() {
                   )}
 
                   <div className="mt-8 flex items-center justify-center gap-2 text-xs font-bold text-muted-foreground bg-muted/50 py-4 rounded-xl border border-border">
-                    <ShieldCheck className="w-5 h-5 text-green-500" /> AES-256 Encrypted Checkout
+                    <ShieldCheck className="w-5 h-5 text-[var(--color-attendance)]" /> AES-256 Encrypted Checkout
                   </div>
                 </div>
               </div>

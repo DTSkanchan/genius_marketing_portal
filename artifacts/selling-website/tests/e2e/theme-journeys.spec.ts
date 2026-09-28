@@ -1,26 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const themes = [
-  {
-    key: 'prism',
-    chooserName: 'Explore Prism Core theme',
-    path: '/prism',
-    heading: /Transform Your HR Operations/,
-  },
-  {
-    key: 'kaleido',
-    chooserName: 'Explore Kaleido Bloom theme',
-    path: '/kaleido',
-    heading: /Workforce magic/,
-  },
-  {
-    key: 'human',
-    chooserName: 'Explore Human Stories theme',
-    path: '/human-stories',
-    heading: /Empower your people/,
-  },
-] as const;
-
 const packages = [
   {
     id: 'starter',
@@ -54,13 +33,6 @@ async function mockPackages(page: Page) {
   );
 }
 
-async function expectTheme(page: Page, theme: string) {
-  await expect(page.locator('html')).toHaveClass(new RegExp(`theme-${theme}`));
-  await expect
-    .poll(() => page.evaluate(() => localStorage.getItem('genius-theme')))
-    .toBe(theme);
-}
-
 async function useMobileNavigation(page: Page, destination: string) {
   await page.getByRole('button', { name: 'Open navigation menu' }).click();
   await page
@@ -73,46 +45,32 @@ test.beforeEach(async ({ page }) => {
   await mockPackages(page);
 });
 
-for (const theme of themes) {
-  test(`chooser selects ${theme.key} and keeps it on shared pages`, async ({
-    page,
-  }, testInfo) => {
-    await page.goto('/chooser');
-    await page.getByRole('button', { name: theme.chooserName }).click();
+test('homepage and shared pages use the sole presentation without a chooser', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Transform Your HR Operations with AI-Powered ERP.',
+  );
+  await expect(page.getByRole('button', { name: /theme|switch/i })).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('genius-theme'))).toBeNull();
 
-    await expect(page).toHaveURL(new RegExp(`${theme.path}$`));
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      theme.heading,
-    );
-    await expectTheme(page, theme.key);
+  if (testInfo.project.name === 'mobile') {
+    await useMobileNavigation(page, 'Pricing');
+  } else {
+    await page.locator('header nav').getByRole('link', { name: 'Pricing', exact: true }).click();
+  }
 
-    if (testInfo.project.name === 'mobile') {
-      await useMobileNavigation(page, 'Pricing');
-    } else {
-      await page
-        .locator('header nav')
-        .getByRole('link', { name: 'Pricing', exact: true })
-        .click();
-    }
+  await expect(page).toHaveURL(/\/pricing$/);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: /transparent pricing/i })).toBeVisible();
+});
 
-    await expect(page).toHaveURL(/\/pricing$/);
-    await expectTheme(page, theme.key);
-    await page.reload();
-    await expect(page.getByRole('heading', { name: /transparent pricing/i })).toBeVisible();
-    await expectTheme(page, theme.key);
-  });
-
-  test(`direct ${theme.key} link activates and persists the theme`, async ({
-    page,
-  }) => {
-    await page.goto(theme.path);
-
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      theme.heading,
-    );
-    await expectTheme(page, theme.key);
-    await page.reload();
-    await expectTheme(page, theme.key);
+for (const oldPath of ['/chooser', '/prism', '/kaleido', '/human-stories']) {
+  test(`${oldPath} redirects to the single homepage`, async ({ page }) => {
+    await page.goto(oldPath);
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Transform Your');
   });
 }
 
@@ -120,7 +78,7 @@ test('desktop pricing routes custom and purchasable plans correctly', async ({
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'Covered by the desktop navigation journey.');
-  await page.goto('/prism');
+  await page.goto('/');
   await page
     .locator('header nav')
     .getByRole('link', { name: 'Pricing', exact: true })
@@ -152,7 +110,7 @@ test('mobile pricing navigation preserves checkout parameters', async ({
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile', 'Covered by the mobile navigation journey.');
-  await page.goto('/human-stories');
+  await page.goto('/');
   await useMobileNavigation(page, 'Pricing');
   await page.getByRole('button', { name: 'Quarterly', exact: true }).click();
 
@@ -161,5 +119,5 @@ test('mobile pricing navigation preserves checkout parameters', async ({
     'href',
     '/checkout?packageId=starter&cycle=quarterly',
   );
-  await expectTheme(page, 'human');
+  await expect(page).toHaveURL(/\/pricing$/);
 });

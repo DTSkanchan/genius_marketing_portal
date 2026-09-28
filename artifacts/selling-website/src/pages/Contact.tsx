@@ -10,7 +10,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useCreateLead } from '@workspace/api-client-react';
 import { useToast } from '@/hooks/use-toast';
 import { Mail, MapPin, Phone, MessageSquare, Send } from 'lucide-react';
-import { useTheme } from '@/components/ThemeProvider';
 import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
 
 const contactSchema = z.object({
@@ -24,10 +23,6 @@ const contactSchema = z.object({
 export default function Contact() {
   const createLead = useCreateLead();
   const { toast } = useToast();
-  const { theme } = useTheme();
-  const isKaleido = theme === 'kaleido';
-  const isHuman = theme === 'human';
-  const isPrism = theme === 'prism';
 
   const form = useForm<z.infer<typeof contactSchema>>({
     resolver: zodResolver(contactSchema),
@@ -49,7 +44,7 @@ export default function Contact() {
     }, {
       onSuccess: () => {
         trackAnalyticsEvent('contact_submitted', {
-          theme: analyticsTheme(theme),
+          theme: analyticsTheme(null),
           location: 'contact_form',
         });
         toast({ title: "Message Sent", description: "Our team will reach out to you shortly." });
@@ -63,14 +58,12 @@ export default function Contact() {
 
   return (
     <AppLayout>
-      <div className={cn("relative overflow-hidden pt-32 pb-24", isPrism ? "bg-slate-950 text-white border-b-4 border-b-primary/20" : isHuman ? "bg-background text-foreground border-none" : "bg-slate-950 text-white border-b border-white/10")}>
+      <div className="relative overflow-hidden pt-32 pb-24 bg-background text-foreground border-none">
         <div className="absolute inset-0 bg-dot-pattern opacity-20 pointer-events-none" />
         <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gradient-to-bl from-[var(--color-core-hr)]/30 via-[var(--color-highlight)]/10 to-transparent rounded-full blur-[120px] opacity-80 -translate-y-1/3 translate-x-1/3 pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-gradient-to-tr from-[var(--color-payroll)]/20 to-transparent rounded-full blur-[100px] translate-y-1/3 -translate-x-1/4 pointer-events-none" />
 
-        {isHuman && (
-          <div className="absolute top-0 left-0 w-1/3 h-full opacity-10 pointer-events-none mix-blend-multiply hidden lg:block" style={{ backgroundImage: "url('/assets/human-india-meeting.webp')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "linear-gradient(to right, black, transparent)", WebkitMaskImage: "linear-gradient(to right, black, transparent)" }} />
-        )}
+        <div className="absolute top-0 left-0 w-1/3 h-full opacity-10 pointer-events-none mix-blend-multiply hidden lg:block" style={{ backgroundImage: "url('/assets/human-india-meeting.webp')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "linear-gradient(to right, black, transparent)", WebkitMaskImage: "linear-gradient(to right, black, transparent)" }} />
 
         <div className="container mx-auto px-4 max-w-7xl relative z-10">
           <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
@@ -78,21 +71,21 @@ export default function Contact() {
             {/* Left Side: Vibe & Info */}
             <div>
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 mb-8 backdrop-blur-md">
-                <MessageSquare className="w-4 h-4 text-pink-400" />
+                <MessageSquare className="w-4 h-4 text-[var(--color-core-hr)]" />
                 <span className="text-sm font-bold tracking-wide uppercase text-white">Get in Touch</span>
               </div>
               <h1 className="font-display text-5xl md:text-7xl font-extrabold mb-8 leading-[1.1]">
                 Let's talk about <br/>
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] via-purple-400 to-pink-400">your future HR.</span>
               </h1>
-              <p className={cn("text-lg md:text-xl mb-16 leading-relaxed max-w-lg", isHuman ? "text-muted-foreground" : "text-slate-300")}>
+              <p className="text-lg md:text-xl mb-16 leading-relaxed max-w-lg text-muted-foreground">
                 Complex payroll? Multi-state compliance? Custom integrations? Our enterprise specialists are ready to architect the perfect solution for your organization.
               </p>
 
               <div className="grid gap-10">
                 <div className="flex gap-6 group">
-                  <div className={cn("w-16 h-16 flex items-center justify-center shrink-0 backdrop-blur-sm", isHuman ? "bg-black/5 border border-black/10 rounded-[1.5rem]" : "bg-white/5 border border-white/10 rounded-2xl", "group-hover:bg-[var(--color-core-hr)]/20 group-hover:border-[var(--color-core-hr)]/50 transition-all duration-300")} >
-                    <MapPin className="w-7 h-7 text-blue-400" />
+                  <div className="w-16 h-16 flex items-center justify-center shrink-0 backdrop-blur-sm bg-black/5 border border-black/10 rounded-[1.5rem] group-hover:bg-[var(--color-core-hr)]/20 group-hover:border-[var(--color-core-hr)]/50 transition-all duration-300" >
+                    <MapPin className="w-7 h-7 text-[var(--color-recruitment)]" />
                   </div>
                   <div>
                     <h3 className="font-bold text-2xl mb-2">Corporate HQ</h3>
@@ -100,17 +93,17 @@ export default function Contact() {
                   </div>
                 </div>
                 <div className="flex gap-6 group">
-                  <div className={cn("w-16 h-16 flex items-center justify-center shrink-0 backdrop-blur-sm", isHuman ? "bg-black/5 border border-black/10 rounded-[1.5rem]" : "bg-white/5 border border-white/10 rounded-2xl", "group-hover:bg-pink-500/20 group-hover:border-pink-500/50 transition-all duration-300")} >
-                    <Mail className="w-7 h-7 text-pink-400" />
+                  <div className="w-16 h-16 flex items-center justify-center shrink-0 backdrop-blur-sm bg-black/5 border border-black/10 rounded-[1.5rem] group-hover:bg-[var(--color-core-hr)]/20 group-hover:border-[var(--color-core-hr)]/50 transition-all duration-300" >
+                    <Mail className="w-7 h-7 text-[var(--color-core-hr)]" />
                   </div>
                   <div>
                     <h3 className="font-bold text-2xl mb-2">Email Us</h3>
-                    <p className="text-muted-foreground text-lg leading-relaxed"><a href="mailto:hello@geniuspayhr.com" className="hover:text-pink-400 transition-colors">hello@geniuspayhr.com</a><br/><a href="mailto:support@geniuspayhr.com" className="hover:text-pink-400 transition-colors">support@geniuspayhr.com</a></p>
+                    <p className="text-muted-foreground text-lg leading-relaxed"><a href="mailto:hello@geniuspayhr.com" className="hover:text-[var(--color-core-hr)] transition-colors">hello@geniuspayhr.com</a><br/><a href="mailto:support@geniuspayhr.com" className="hover:text-[var(--color-core-hr)] transition-colors">support@geniuspayhr.com</a></p>
                   </div>
                 </div>
                 <div className="flex gap-6 group">
-                  <div className={cn("w-16 h-16 flex items-center justify-center shrink-0 backdrop-blur-sm", isHuman ? "bg-black/5 border border-black/10 rounded-[1.5rem]" : "bg-white/5 border border-white/10 rounded-2xl", "group-hover:bg-amber-500/20 group-hover:border-amber-500/50 transition-all duration-300")} >
-                    <Phone className="w-7 h-7 text-amber-400" />
+                  <div className="w-16 h-16 flex items-center justify-center shrink-0 backdrop-blur-sm bg-black/5 border border-black/10 rounded-[1.5rem] group-hover:bg-[var(--color-compliance)]/20 group-hover:border-[var(--color-compliance)]/50 transition-all duration-300" >
+                    <Phone className="w-7 h-7 text-[var(--color-compliance)]" />
                   </div>
                   <div>
                     <h3 className="font-bold text-2xl mb-2">Call Us</h3>
@@ -121,7 +114,7 @@ export default function Contact() {
             </div>
 
             {/* Right Side: Form */}
-            <div className={cn("bg-card p-8 md:p-12 lg:p-16 text-foreground relative", isPrism ? "rounded-none border-t-8 border-t-primary border-x border-b border-border shadow-xl" : isHuman ? "rounded-[3rem] border-0 shadow-2xl" : "rounded-3xl border border-border shadow-2xl shadow-purple-500/10")}>
+            <div className="bg-card p-8 md:p-12 lg:p-16 text-foreground relative rounded-[3rem] border-0 shadow-2xl">
               <h3 className="font-display text-4xl font-extrabold mb-10">Send a message</h3>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">

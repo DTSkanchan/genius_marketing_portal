@@ -2,11 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { analyticsTheme, dispatchAnalyticsEvent } from './analytics.ts';
 
-test('maps every theme variant to a stable analytics dimension', () => {
-  assert.deepEqual(
-    ['prism', 'kaleido', 'human', null].map(analyticsTheme),
-    ['prism', 'kaleido', 'human', 'chooser'],
-  );
+test('uses the final presentation for analytics with no visitor selection', () => {
+  assert.equal(analyticsTheme(null), 'human');
+  assert.equal(analyticsTheme('human'), 'human');
+  assert.equal(analyticsTheme('prism'), 'human');
 });
 
 test('sends every successful conversion funnel to both analytics sinks', async () => {
@@ -34,7 +33,7 @@ test('sends every successful conversion funnel to both analytics sinks', async (
     'order_created',
     'payment_completed',
   ];
-  const themes = ['prism', 'kaleido', 'human'];
+  const themes = ['human'];
 
   for (const theme of themes) {
     for (const name of funnels) {
@@ -63,8 +62,8 @@ test('analytics provider failures never escape to the user flow', () => {
 
   assert.doesNotThrow(() => {
     dispatchAnalyticsEvent(
-      'theme_selected',
-      { variant: 'prism', location: 'theme_chooser' },
+      'payment_completed',
+      { theme: 'human', location: 'checkout' },
       { page: '/', sessionId: 'test-session' },
     );
   });

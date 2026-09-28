@@ -60,6 +60,6 @@ export function dispatchAnalyticsEvent(
   }
 }
 
-export function analyticsTheme(theme: string | null): string {
-  return theme ?? 'chooser';
+export function analyticsTheme(_theme: string | null): 'human' {
+  return 'human';
 }

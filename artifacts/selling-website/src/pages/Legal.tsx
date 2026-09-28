@@ -1,31 +1,11 @@
 import { AppLayout } from '@/components/layout/AppLayout';
-import { useTheme } from '@/components/ThemeProvider';
-import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
 
 function LegalPage({ children }: { children: ReactNode }) {
-  const { theme } = useTheme();
-  const isPrism = theme === 'prism';
-  const isKaleido = theme === 'kaleido';
-
   return (
     <AppLayout>
-      <main
-        className={cn(
-          'min-h-[70vh] px-4 py-20 md:py-28',
-          isPrism && 'bg-muted/40',
-          isKaleido && 'bg-[radial-gradient(circle_at_top_left,hsl(var(--primary)/0.14),transparent_34%),radial-gradient(circle_at_bottom_right,hsl(var(--secondary)/0.14),transparent_36%)]',
-          theme === 'human' && 'bg-[#f6f0e8]',
-        )}
-      >
-        <article
-          className={cn(
-            'prose prose-slate mx-auto max-w-3xl text-foreground prose-headings:text-foreground prose-p:text-muted-foreground prose-li:text-muted-foreground',
-            isPrism && 'border-l-4 border-primary bg-card px-6 py-10 shadow-sm md:px-12',
-            isKaleido && 'max-w-4xl rounded-[3rem] border border-white/70 bg-white/70 px-7 py-12 shadow-2xl shadow-primary/10 backdrop-blur-xl md:px-16',
-            theme === 'human' && 'max-w-2xl rounded-[2.5rem] border-0 bg-[#fffaf4] px-7 py-12 shadow-[0_24px_70px_rgba(91,64,47,0.09)] md:px-14 prose-headings:font-display prose-headings:font-normal',
-          )}
-        >
+      <main className="min-h-[70vh] px-4 py-20 md:py-28 bg-muted">
+        <article className="prose prose-slate mx-auto max-w-2xl text-foreground prose-p:text-muted-foreground prose-li:text-muted-foreground rounded-[2.5rem] border-0 bg-card px-7 py-12 shadow-xl shadow-primary/10 md:px-14 prose-headings:font-display prose-headings:font-normal">
           {children}
         </article>
       </main>

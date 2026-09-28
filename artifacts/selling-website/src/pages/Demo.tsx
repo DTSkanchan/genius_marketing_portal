@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar, Clock, CheckCircle, ShieldCheck, Zap, Users } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
-import { useTheme } from '@/components/ThemeProvider';
 import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
 import { cn } from '@/lib/utils';
 
@@ -26,10 +25,6 @@ export default function Demo() {
   const { data: availabilities, isLoading } = useGetDemoAvailability();
   const createLead = useCreateLead();
   const createDemo = useCreateDemoRequest();
-  const { theme } = useTheme();
-  const isKaleido = theme === 'kaleido';
-  const isHuman = theme === 'human';
-  const isPrism = theme === 'prism';
 
   const [step, setStep] = useState(1);
   const [selectedSlots, setSelectedSlots] = useState<{start: string, end: string}[]>([]);
@@ -54,7 +49,7 @@ export default function Demo() {
     }, {
       onSuccess: (lead) => {
         trackAnalyticsEvent('demo_lead_submitted', {
-          theme: analyticsTheme(theme),
+          theme: analyticsTheme(null),
           location: 'demo_form',
           mode: data.mode,
         });
@@ -77,7 +72,7 @@ export default function Demo() {
     }, {
       onSuccess: () => {
         trackAnalyticsEvent('demo_booked', {
-          theme: analyticsTheme(theme),
+          theme: analyticsTheme(null),
           location: 'demo_booking',
           mode: form.getValues().mode,
         });
@@ -100,28 +95,26 @@ export default function Demo() {
       <div className="flex min-h-[calc(100vh-80px)] bg-muted dark:bg-background">
 
         {/* Left Side: Rich Dashboard Vibe & Trust */}
-        <div className={cn("hidden lg:flex w-1/2 flex-col justify-between p-12 xl:p-20 relative overflow-hidden", isPrism ? "bg-slate-950 text-white border-r border-slate-800" : isHuman ? "bg-background text-foreground" : "bg-slate-950 text-white")}>
+        <div className="hidden lg:flex w-1/2 flex-col justify-between p-12 xl:p-20 relative overflow-hidden bg-background text-foreground">
           <div className="absolute inset-0 bg-dot-pattern opacity-20 pointer-events-none" />
           <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[var(--color-core-hr)]/30 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3 pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-[var(--color-recruitment)]/20 rounded-full blur-[80px] translate-y-1/3 -translate-x-1/4 pointer-events-none" />
 
-          {isHuman && (
-            <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none mix-blend-multiply" style={{ backgroundImage: "url('/assets/human-india-advisory.webp')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "radial-gradient(ellipse at top left, black, transparent)", WebkitMaskImage: "radial-gradient(ellipse at top left, black, transparent)" }} />
-          )}
+          <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none mix-blend-multiply" style={{ backgroundImage: "url('/assets/human-india-advisory.webp')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "radial-gradient(ellipse at top left, black, transparent)", WebkitMaskImage: "radial-gradient(ellipse at top left, black, transparent)" }} />
 
           <div className="relative z-10">
             <h2 className="font-display text-4xl xl:text-6xl font-extrabold mb-8 leading-[1.1]">
               See how top HR teams <br/>
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] to-[var(--color-recruitment)]">work faster.</span>
             </h2>
-            <p className={cn("text-lg mb-16 max-w-md leading-relaxed", isHuman ? "text-muted-foreground" : "text-slate-300")}>
+            <p className="text-lg mb-16 max-w-md leading-relaxed text-muted-foreground">
               In this 30-minute tailored walkthrough, our experts will show you exactly how GeniusPayHR solves your specific challenges.
             </p>
 
             <div className="space-y-10">
               <div className="flex gap-5">
-                <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 backdrop-blur-md border", isHuman ? "bg-black/5 border-black/10" : "bg-white/10 border-white/20")}>
-                  <ShieldCheck className="w-6 h-6 text-blue-400" />
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 backdrop-blur-md border bg-black/5 border-black/10">
+                  <ShieldCheck className="w-6 h-6 text-[var(--color-recruitment)]" />
                 </div>
                 <div>
                   <h4 className="font-bold text-xl mb-1">Tailored to your setup</h4>
@@ -129,8 +122,8 @@ export default function Demo() {
                 </div>
               </div>
               <div className="flex gap-5">
-                <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 backdrop-blur-md border", isHuman ? "bg-black/5 border-black/10" : "bg-white/10 border-white/20")}>
-                  <Zap className="w-6 h-6 text-amber-400" />
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 backdrop-blur-md border bg-black/5 border-black/10">
+                  <Zap className="w-6 h-6 text-[var(--color-compliance)]" />
                 </div>
                 <div>
                   <h4 className="font-bold text-xl mb-1">Live Q&A</h4>
@@ -138,8 +131,8 @@ export default function Demo() {
                 </div>
               </div>
               <div className="flex gap-5">
-                <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 backdrop-blur-md border", isHuman ? "bg-black/5 border-black/10" : "bg-white/10 border-white/20")}>
-                  <Users className="w-6 h-6 text-green-400" />
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 backdrop-blur-md border bg-black/5 border-black/10">
+                  <Users className="w-6 h-6 text-[var(--color-attendance)]" />
                 </div>
                 <div>
                   <h4 className="font-bold text-xl mb-1">Invite your team</h4>
@@ -158,7 +151,7 @@ export default function Demo() {
                    </div>
                  ))}
                </div>
-               <p className={cn("text-sm font-medium", isHuman ? "text-muted-foreground" : "text-slate-300")}>Join 500+ HR leaders who upgraded this year.</p>
+               <p className="text-sm font-medium text-muted-foreground">Join 500+ HR leaders who upgraded this year.</p>
              </div>
           </div>
         </div>
@@ -287,7 +280,7 @@ export default function Demo() {
 
                 <div className="flex flex-col sm:flex-row justify-between items-center gap-6 p-6 bg-muted rounded-2xl border border-border">
                   <div className="text-sm font-bold text-muted-foreground">
-                    <span className={cn("text-lg font-black mr-1", selectedSlots.length >= 2 ? "text-green-600 dark:text-green-400" : selectedSlots.length > 0 ? "text-amber-500" : "")}>{selectedSlots.length}</span>
+                    <span className={cn("text-lg font-black mr-1", selectedSlots.length >= 2 ? "text-[var(--color-attendance)]" : selectedSlots.length > 0 ? "text-[var(--color-compliance)]" : "")}>{selectedSlots.length}</span>
                     <span className="opacity-50">/ 3 slots selected</span>
                   </div>
                   <div className="flex w-full sm:w-auto gap-3">
@@ -302,7 +295,7 @@ export default function Demo() {
 
             {step === 3 && (
               <div className="text-center py-12 animate-in zoom-in-95 duration-500">
-                <div className="w-28 h-28 bg-green-50 dark:bg-green-900/20 text-green-500 rounded-full flex items-center justify-center mx-auto mb-8 border border-green-100 dark:border-green-800 relative">
+                <div className="w-28 h-28 bg-[var(--color-attendance)]/10 text-[var(--color-attendance)] rounded-full flex items-center justify-center mx-auto mb-8 border border-[var(--color-attendance)]/20 relative">
                   <div className="absolute inset-0 border-4 border-green-100 dark:border-green-800 rounded-full animate-ping opacity-50 duration-1000"></div>
                   <CheckCircle className="w-14 h-14 relative z-10" />
                 </div>

@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'wouter';
 import { useTrackEvent } from '@workspace/api-client-react';
-import type { ThemeVariant } from '@/components/ThemeProvider';
 import {
   analyticsTheme,
   dispatchAnalyticsEvent,
@@ -38,7 +37,7 @@ export function getSessionId() {
   return sessionId;
 }
 
-export function useTracking(theme?: ThemeVariant) {
+export function useTracking() {
   const [location] = useLocation();
   const trackEvent = useTrackEvent();
   const locationRef = useRef<string | null>(null);
@@ -61,7 +60,7 @@ export function useTracking(theme?: ThemeVariant) {
     if (outcome) {
       trackAnalyticsEvent('conversion_page_viewed', {
         outcome,
-        theme: analyticsTheme(theme ?? null),
+        theme: analyticsTheme(null),
         location,
       });
     }
@@ -83,7 +82,7 @@ export function useTracking(theme?: ThemeVariant) {
     } catch {
       // Tracking is non-critical.
     }
-  }, [location, theme, trackEvent.mutate]);
+  }, [location, trackEvent.mutate]);
 
   return {
     track: (eventType: string, extra?: Record<string, any>) => {

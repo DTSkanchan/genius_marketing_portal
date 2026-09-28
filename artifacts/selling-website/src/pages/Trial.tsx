@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Rocket, ShieldCheck, ArrowRight, CheckCircle, ExternalLink, Shield, Lock, Layers } from 'lucide-react';
 import { Link } from 'wouter';
-import { useTheme } from '@/components/ThemeProvider';
 import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
 
 const signupSchema = z.object({
@@ -32,10 +31,6 @@ export default function Trial() {
 
   const createTrial = useCreateTrialRequest();
   const verifyOtp = useVerifyTrialOtp();
-  const { theme } = useTheme();
-  const isKaleido = theme === 'kaleido';
-  const isHuman = theme === 'human';
-  const isPrism = theme === 'prism';
 
   const signupForm = useForm<z.infer<typeof signupSchema>>({
     resolver: zodResolver(signupSchema),
@@ -56,7 +51,7 @@ export default function Trial() {
     }, {
       onSuccess: (res) => {
         trackAnalyticsEvent('trial_requested', {
-          theme: analyticsTheme(theme),
+          theme: analyticsTheme(null),
           location: 'trial_form',
           company_size: data.companySize,
           industry: data.industry,
@@ -78,7 +73,7 @@ export default function Trial() {
       onSuccess: (res) => {
         if (res.verified) {
           trackAnalyticsEvent('trial_activated', {
-            theme: analyticsTheme(theme),
+            theme: analyticsTheme(null),
             location: 'trial_verification',
           });
           setSandboxUrl(res.sandboxUrl || 'https://sandbox.geniuspayhr.com/t/' + trialReqId);
@@ -99,9 +94,7 @@ export default function Trial() {
           <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSJub25lIi8+CjxjaXJjbGUgY3g9IjEiIGN5PSIxIiByPSIxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4=')] opacity-20 pointer-events-none" />
           <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gradient-to-br from-[var(--color-highlight)]/30 via-orange-500/10 to-transparent rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
-          {isHuman && (
-            <div className="absolute bottom-0 right-0 w-[120%] h-full opacity-15 pointer-events-none mix-blend-overlay" style={{ backgroundImage: "url('/assets/human-india-hero.webp')", backgroundSize: "cover", backgroundPosition: "right center", maskImage: "radial-gradient(ellipse at bottom right, black 20%, transparent 70%)", WebkitMaskImage: "radial-gradient(ellipse at bottom right, black 20%, transparent 70%)" }} />
-          )}
+          <div className="absolute bottom-0 right-0 w-[120%] h-full opacity-15 pointer-events-none mix-blend-overlay" style={{ backgroundImage: "url('/assets/human-india-hero.webp')", backgroundSize: "cover", backgroundPosition: "right center", maskImage: "radial-gradient(ellipse at bottom right, black 20%, transparent 70%)", WebkitMaskImage: "radial-gradient(ellipse at bottom right, black 20%, transparent 70%)" }} />
 
           <div className="relative z-10">
             <div className="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center mb-8 backdrop-blur-md border border-white/20 shadow-xl">
@@ -120,7 +113,7 @@ export default function Trial() {
             <div className="grid gap-8">
               <div className="flex gap-5">
                 <div className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center shrink-0 border border-white/10">
-                  <Layers className="w-6 h-6 text-blue-400" />
+                  <Layers className="w-6 h-6 text-[var(--color-recruitment)]" />
                 </div>
                 <div>
                   <h4 className="font-bold text-xl mb-1">Full premium access</h4>
@@ -129,7 +122,7 @@ export default function Trial() {
               </div>
               <div className="flex gap-5">
                 <div className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center shrink-0 border border-white/10">
-                  <Lock className="w-6 h-6 text-green-400" />
+                  <Lock className="w-6 h-6 text-[var(--color-attendance)]" />
                 </div>
                 <div>
                   <h4 className="font-bold text-xl mb-1">No credit card required</h4>
@@ -140,7 +133,7 @@ export default function Trial() {
           </div>
 
           <div className="relative z-10 pt-12 border-t border-white/10 mt-12 bg-white/5 p-6 rounded-3xl backdrop-blur-sm border border-white/10">
-            <div className="flex gap-1 text-amber-400 mb-4">
+            <div className="flex gap-1 text-[var(--color-compliance)] mb-4">
               {[1,2,3,4,5].map(i => <ShieldCheck key={i} className="fill-current w-5 h-5" />)}
             </div>
             <p className="text-base text-slate-200 italic mb-6 font-medium">"The sandbox gave our finance team the confidence to switch. We ran a parallel payroll in the trial and it matched to the rupee."</p>
@@ -233,13 +226,13 @@ export default function Trial() {
 
             {step === 2 && (
               <div className="animate-in fade-in slide-in-from-right-12 duration-500">
-                <div className="w-20 h-20 bg-blue-50 dark:bg-blue-900/20 rounded-3xl flex items-center justify-center mb-10 border border-blue-100 dark:border-blue-800">
-                  <ShieldCheck className="w-10 h-10 text-blue-600 dark:text-blue-400" />
+                <div className="w-20 h-20 bg-[var(--color-recruitment)]/10 rounded-3xl flex items-center justify-center mb-10 border border-[var(--color-recruitment)]/20">
+                  <ShieldCheck className="w-10 h-10 text-[var(--color-recruitment)]" />
                 </div>
                 <h3 className="font-display text-4xl font-extrabold mb-4 text-foreground">Security Check</h3>
                 <p className="text-muted-foreground mb-10 text-lg leading-relaxed">
                   We've sent a secure 6-digit OTP to your mobile number. <br/>
-                  <span className="inline-block mt-4 text-sm font-bold text-amber-700 dark:text-amber-500 bg-amber-50 dark:bg-amber-900/30 px-4 py-2 rounded-lg border border-amber-200 dark:border-amber-800">For demo purposes, use OTP: 123456</span>
+                  <span className="inline-block mt-4 text-sm font-bold text-[var(--color-compliance)] bg-[var(--color-compliance)]/10 px-4 py-2 rounded-lg border border-[var(--color-compliance)]/20">For demo purposes, use OTP: 123456</span>
                 </p>
 
                 <Form {...otpForm}>
@@ -267,9 +260,9 @@ export default function Trial() {
 
             {step === 3 && (
               <div className="animate-in zoom-in-95 duration-500 text-center">
-                <div className="w-32 h-32 bg-green-50 dark:bg-green-900/20 rounded-full flex items-center justify-center mx-auto mb-10 border border-green-100 dark:border-green-800 relative">
+                <div className="w-32 h-32 bg-[var(--color-attendance)]/10 rounded-full flex items-center justify-center mx-auto mb-10 border border-[var(--color-attendance)]/20 relative">
                   <div className="absolute inset-0 border-4 border-green-100 dark:border-green-800 rounded-full animate-ping opacity-50 duration-1000"></div>
-                  <CheckCircle className="w-16 h-16 text-green-500 relative z-10" />
+                  <CheckCircle className="w-16 h-16 text-[var(--color-attendance)] relative z-10" />
                 </div>
                 <h3 className="font-display text-5xl font-extrabold mb-6 text-foreground">Sandbox Live!</h3>
                 <p className="text-muted-foreground mb-12 text-xl max-w-md mx-auto">

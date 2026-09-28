@@ -55,14 +55,14 @@ export const HOME_CONTENT = {
     title: "Everything You Need to Manage Your Workforce",
     subtitle: "A unified platform built for speed, accuracy, and employee satisfaction.",
     modules: [
-      { title: 'Employee Management', icon: Users, color: 'var(--color-core-hr)', bg: 'bg-indigo-50' },
-      { title: 'Smart Payroll', icon: Zap, color: 'var(--color-payroll)', bg: 'bg-green-50' },
-      { title: 'Time & Attendance', icon: Clock, color: 'var(--color-attendance)', bg: 'bg-red-50' },
-      { title: 'Leave Management', icon: FileText, color: 'var(--color-highlight)', bg: 'bg-amber-50' },
-      { title: 'Performance & Goals', icon: Star, color: 'var(--color-performance)', bg: 'bg-teal-50' },
-      { title: 'Recruitment', icon: Briefcase, color: 'var(--color-recruitment)', bg: 'bg-blue-50' },
-      { title: 'Analytics & Reports', icon: BarChart3, color: 'var(--color-core-hr)', bg: 'bg-blue-50' },
-      { title: 'Tour and Travel', icon: Plane, color: 'var(--color-compliance)', bg: 'bg-amber-50' }
+      { title: 'Employee Management', icon: Users, color: 'var(--color-core-hr)', bg: 'bg-[var(--color-core-hr)]/10' },
+      { title: 'Smart Payroll', icon: Zap, color: 'var(--color-payroll)', bg: 'bg-[var(--color-payroll)]/10' },
+      { title: 'Time & Attendance', icon: Clock, color: 'var(--color-attendance)', bg: 'bg-[var(--color-attendance)]/10' },
+      { title: 'Leave Management', icon: FileText, color: 'var(--color-highlight)', bg: 'bg-[var(--color-highlight)]/10' },
+      { title: 'Performance & Goals', icon: Star, color: 'var(--color-performance)', bg: 'bg-[var(--color-performance)]/10' },
+      { title: 'Recruitment', icon: Briefcase, color: 'var(--color-recruitment)', bg: 'bg-[var(--color-recruitment)]/10' },
+      { title: 'Analytics & Reports', icon: BarChart3, color: 'var(--color-core-hr)', bg: 'bg-[var(--color-core-hr)]/10' },
+      { title: 'Tour and Travel', icon: Plane, color: 'var(--color-compliance)', bg: 'bg-[var(--color-compliance)]/10' }
     ]
   },
   explore: {

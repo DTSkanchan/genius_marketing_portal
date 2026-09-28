@@ -3,14 +3,9 @@ import { useGetPackages } from '@workspace/api-client-react';
 import { Check, Minus, LayoutGrid } from 'lucide-react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { useTheme } from '@/components/ThemeProvider';
 import { cn } from '@/lib/utils';
 
 export default function Compare() {
-  const { theme } = useTheme();
-  const isKaleido = theme === 'kaleido';
-  const isHuman = theme === 'human';
-  const isPrism = theme === 'prism';
 
   const { data: packages, isLoading } = useGetPackages();
 
@@ -32,7 +27,7 @@ export default function Compare() {
   return (
     <AppLayout>
       {/* Hero Section */}
-      <div className={cn("relative overflow-hidden bg-background border-border", isPrism ? "pt-40 pb-20 border-b-4 border-b-primary/10" : isHuman ? "pt-32 pb-32 border-none" : "pt-32 pb-24 border-b border-border bg-gradient-to-b from-purple-500/5 to-transparent")}>
+      <div className="relative overflow-hidden bg-background border-border pt-32 pb-32 border-none">
         <div className="absolute inset-0 bg-dot-pattern opacity-40 pointer-events-none" />
         <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-bl from-[var(--color-compliance)]/20 via-[var(--color-highlight)]/10 to-transparent rounded-full blur-[100px] opacity-60 -translate-y-1/3 translate-x-1/4 pointer-events-none" />
 
@@ -42,7 +37,7 @@ export default function Compare() {
             <span className="text-sm font-bold tracking-wide text-foreground uppercase">Feature Matrix</span>
           </div>
 
-          <h1 className={cn("font-display font-extrabold mb-8 text-foreground leading-[1.1]", isPrism ? "text-5xl md:text-6xl tracking-tight" : isHuman ? "text-5xl md:text-7xl tracking-normal" : "text-5xl md:text-7xl tracking-tight")}>
+          <h1 className="font-display font-extrabold mb-8 text-foreground leading-[1.1] text-5xl md:text-7xl tracking-normal">
             Compare plans <br/>
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-compliance)] to-[var(--color-highlight)]">feature by feature.</span>
           </h1>
@@ -53,9 +48,9 @@ export default function Compare() {
       </div>
 
       {/* Comparison Table Section */}
-      <div className={cn("py-24 pb-32 overflow-x-auto relative", isPrism ? "bg-background border-t border-border" : isHuman ? "bg-[#F9F7F4] dark:bg-slate-900" : "bg-muted")}>
+      <div className="py-24 pb-32 overflow-x-auto relative bg-muted">
         <div className="container mx-auto px-4 min-w-[1000px] max-w-7xl">
-          <div className={cn("bg-card overflow-hidden relative z-10", isPrism ? "rounded-none border-y border-border" : isHuman ? "rounded-[3rem] border-0 shadow-2xl" : "rounded-3xl border border-border shadow-2xl shadow-cyan-500/10")}>
+          <div className="bg-card overflow-hidden relative z-10 rounded-[3rem] border-0 shadow-2xl">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr>
@@ -69,7 +64,7 @@ export default function Compare() {
                     return (
                       <th key={pkg.id} className={cn(
                         "p-8 md:p-10 border-b border-border text-center relative align-top",
-                        isHighlighted ? "bg-green-50/40 dark:bg-green-900/10" : "bg-card"
+                        isHighlighted ? "bg-[var(--color-attendance)]/10" : "bg-card"
                       )}>
                         {isHighlighted && (
                           <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[var(--color-payroll)] to-[var(--color-performance)]" />
@@ -110,11 +105,11 @@ export default function Compare() {
                       return (
                         <td key={pkg.id} className={cn(
                           "p-6 border-b border-border/50 text-center transition-colors",
-                          isHighlighted ? "bg-green-50/20 dark:bg-green-900/5 group-hover:bg-green-50/40 dark:group-hover:bg-green-900/20" : ""
+                          isHighlighted ? "bg-[var(--color-attendance)]/5 group-hover:bg-[var(--color-attendance)]/10" : ""
                         )}>
                           {hasFeat ? (
-                            <div className="w-8 h-8 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto">
-                              <Check className="w-4 h-4 text-green-600 dark:text-green-400" />
+                            <div className="w-8 h-8 rounded-full bg-[var(--color-attendance)]/15 flex items-center justify-center mx-auto">
+                              <Check className="w-4 h-4 text-[var(--color-attendance)]" />
                             </div>
                           ) : (
                             <Minus className="w-5 h-5 text-slate-300 dark:text-slate-700 mx-auto" />
@@ -135,7 +130,7 @@ export default function Compare() {
                     return (
                       <td key={pkg.id} className={cn(
                         "p-8 md:p-10 text-center text-sm font-bold text-foreground",
-                        isHighlighted ? "bg-green-50/40 dark:bg-green-900/10" : "bg-muted",
+                        isHighlighted ? "bg-[var(--color-attendance)]/10" : "bg-muted",
                         idx === publicPackages.length - 1 ? "rounded-br-[2.5rem]" : ""
                       )}>
                         {pkg.supportLevel}
@@ -150,7 +145,7 @@ export default function Compare() {
       </div>
 
       {/* Bottom CTA */}
-      <div className={cn("py-24 relative overflow-hidden", isHuman ? "bg-[var(--color-navy)] text-white" : "bg-slate-900 text-white")}>
+      <div className="py-24 relative overflow-hidden bg-[var(--color-navy)] text-white">
         <div className="absolute inset-0 bg-dot-pattern opacity-10 pointer-events-none" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-[var(--color-compliance)]/30 rounded-full blur-[120px] pointer-events-none" />
 

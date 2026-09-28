@@ -1,7 +1,18 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { AlertCircle } from 'lucide-react';
+import { useEffect } from 'react';
+import { useLocation } from 'wouter';
 
 export default function NotFound() {
+  const [location, navigate] = useLocation();
+
+  // Old review-phase URLs are no longer routes. Direct visits land on the final homepage.
+  useEffect(() => {
+    if (/^\/(chooser|prism|kaleido|human-stories)\/?$/.test(location)) {
+      navigate('/', { replace: true });
+    }
+  }, [location, navigate]);
+
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
       <Card className="w-full max-w-md mx-4">
