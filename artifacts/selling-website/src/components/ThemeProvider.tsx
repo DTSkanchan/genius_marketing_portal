@@ -12,7 +12,7 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeVariant>(() => {
     const stored = localStorage.getItem('genius-theme');
-    return stored === 'prism' || stored === 'kaleido' || stored === 'human' ? stored : null;
+    return stored === 'prism' || stored === 'kaleido' || stored === 'human' ? stored : 'kaleido';
   });
 
   const setTheme = React.useCallback((newTheme: ThemeVariant) => {

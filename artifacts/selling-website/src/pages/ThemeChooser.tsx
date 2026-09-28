@@ -57,11 +57,12 @@ export default function ThemeChooser() {
           </div>
 
           {/* Kaleido Bloom */}
-          <div role="button" tabIndex={0} aria-label="Explore Kaleido Bloom theme" className="group relative bg-slate-900/50 backdrop-blur-xl border border-slate-800 p-8 rounded-3xl hover:bg-slate-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 transition-all duration-500 flex flex-col items-start cursor-pointer hover:-translate-y-2 hover:shadow-2xl hover:shadow-pink-900/20" onClick={() => handleSelect('kaleido', '/kaleido')} onKeyDown={(event) => cardKeyHandler(event, 'kaleido', '/kaleido')}>
+          <div role="button" tabIndex={0} aria-label="Explore Kaleido Bloom theme" className="group relative bg-slate-900/50 backdrop-blur-xl border-2 border-pink-500/70 p-8 rounded-3xl hover:bg-slate-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 transition-all duration-500 flex flex-col items-start cursor-pointer hover:-translate-y-2 hover:shadow-2xl hover:shadow-pink-900/20" onClick={() => handleSelect('kaleido', '/kaleido')} onKeyDown={(event) => cardKeyHandler(event, 'kaleido', '/kaleido')}>
             <div className="absolute inset-0 bg-gradient-to-br from-pink-500/5 to-purple-500/5 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             <div className="w-14 h-14 rounded-2xl bg-pink-500/20 text-pink-400 flex items-center justify-center mb-8 border border-pink-500/30 relative z-10">
               <Sparkles className="w-7 h-7" />
             </div>
+            <span className="relative z-10 rounded-full bg-pink-500 px-3 py-1 text-xs font-bold text-white mb-3">Primary experience</span>
             <h2 className="text-2xl font-display font-bold text-white mb-3 group-hover:text-pink-400 transition-colors relative z-10">Kaleido Bloom</h2>
             <p className="text-slate-400 mb-8 flex-1 leading-relaxed relative z-10">
               Vibrant, colorful, and engaging. Bold gradients, expressive typography, and high-energy motion that feels modern and alive.

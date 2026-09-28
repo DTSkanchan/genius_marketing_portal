@@ -170,44 +170,39 @@
 }
 
 .theme-human {
-  --background: 40 40% 96%; /* Warm ivory */
-  --foreground: 230 40% 15%; /* Deep navy text for contrast */
-
-  --card: 40 20% 98%;
-  --card-foreground: 230 40% 15%;
-  --card-border: 40 30% 88%;
-
-  --primary: 15 75% 48%; /* Rich terracotta/rust */
+  --background: 0 0% 100%;
+  --foreground: 240 10% 3.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 10% 3.9%;
+  --card-border: 240 5% 96%;
+  --primary: 326 100% 54%;
   --primary-foreground: 0 0% 100%;
-
-  --secondary: 230 40% 20%; /* Deep indigo */
+  --secondary: 255 92% 60%;
   --secondary-foreground: 0 0% 100%;
-
-  --muted: 40 30% 90%;
-  --muted-foreground: 230 20% 40%;
-
-  --border: 40 30% 88%;
-  --input: 40 30% 88%;
-  --ring: 15 75% 48%;
+  --muted: 240 5% 96%;
+  --muted-foreground: 240 4% 46%;
+  --border: 240 5% 96%;
+  --input: 240 5% 96%;
+  --ring: 326 100% 54%;
 
   --font-sans: 'Plus Jakarta Sans', sans-serif;
   --font-display: 'Fraunces', serif;
 
   --radius: 0.75rem;
 
-  --c-core-hr: #C2410C; /* Burnt Orange */
-  --c-payroll: #15803D; /* Forest Green */
-  --c-attendance: #BE123C; /* Rose */
-  --c-compliance: #6D28D9; /* Purple */
-  --c-performance: #1D4ED8; /* Blue */
-  --c-recruitment: #B45309; /* Bronze */
-  --c-highlight: #D97706; /* Marigold/Amber */
-  --c-navy: #1E1B4B; /* Deep Violet/Navy */
+  --c-core-hr: #EC4899;
+  --c-payroll: #8B5CF6;
+  --c-attendance: #14B8A6;
+  --c-compliance: #F59E0B;
+  --c-performance: #EF4444;
+  --c-recruitment: #3B82F6;
+  --c-highlight: #F43F5E;
+  --c-navy: #18181B;
 }
 
 html.theme-human body {
-  background-image: radial-gradient(circle at top right, rgba(194, 65, 12, 0.04), transparent 40%),
-                    radial-gradient(circle at bottom left, rgba(21, 128, 61, 0.04), transparent 40%);
+  background-image: radial-gradient(circle at top right, rgba(236, 72, 153, 0.05), transparent 40%),
+                    radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.05), transparent 40%);
   background-attachment: fixed;
 }
 
@@ -216,7 +211,7 @@ html.theme-human button {
 }
 html.theme-human button:hover:not(:disabled):not(.variant-ghost) {
   transform: translateY(-2px);
-  box-shadow: 0 10px 25px -5px rgba(194, 65, 12, 0.2);
+  box-shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.2);
 }
 
 html.theme-human img {

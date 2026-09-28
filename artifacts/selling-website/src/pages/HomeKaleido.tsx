@@ -10,6 +10,8 @@ import { ArrowRight, PlayCircle, ShieldCheck, Clock, Users, Building, Globe, Zap
 import { useGetPackages, useCreateLead } from '@workspace/api-client-react';
 import { toast } from 'sonner';
 import { HOME_CONTENT, EXPLORE_MODULES, LOGOS } from '@/data/homeContent';
+import { HomeMetrics } from '@/components/home/HomeMetrics';
+import { HomeTestimonials } from '@/components/home/HomeTestimonials';
 
 
 
@@ -21,7 +23,6 @@ export default function HomeKaleido() {
   const [isAnnual, setIsAnnual] = useState(false);
 
   const createLead = useCreateLead();
-  const [activeTestimonialIdx, setActiveTestimonialIdx] = useState(0);
 
   const handleContactSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -58,9 +59,10 @@ export default function HomeKaleido() {
             <span className="text-sm font-bold tracking-wide text-foreground uppercase">AI-Powered ERP</span>
           </div>
 
-          <h1 className="font-display text-6xl md:text-7xl lg:text-8xl font-black tracking-tight text-foreground mb-8 max-w-5xl leading-[1.05] animate-in slide-in-from-bottom-8 duration-700 delay-100">
-            {HOME_CONTENT.hero.titlePrefix} <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500">{HOME_CONTENT.hero.titleHighlight}</span>{HOME_CONTENT.hero.titleSuffix}
+          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-foreground mb-8 max-w-5xl leading-[1.12] animate-in slide-in-from-bottom-8 duration-700 delay-100">
+            {HOME_CONTENT.hero.titlePrefix}<br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-teal-500">{HOME_CONTENT.hero.titleHighlight}</span><br />
+            {HOME_CONTENT.hero.titleSuffix}
           </h1>
 
           <p className="text-xl md:text-2xl text-muted-foreground mb-10 max-w-3xl leading-relaxed animate-in slide-in-from-bottom-8 duration-700 delay-200">
@@ -80,7 +82,7 @@ export default function HomeKaleido() {
             </Link>
           </div>
 
-          {/* Floating UI Elements */}
+          {/* Bloom-colored Prism Core graphic: structured dashboard frame and chart bars */}
           <div className="relative w-full max-w-5xl mx-auto h-[400px] mt-10 perspective-[1000px] animate-in zoom-in-95 duration-1000 delay-500 hidden md:block">
             {/* Main Center Card */}
             <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl bg-white/60 backdrop-blur-xl border border-white/40 shadow-2xl rounded-3xl p-8 transform rotate-x-12 hover:rotate-0 transition-transform duration-700">
@@ -100,6 +102,11 @@ export default function HomeKaleido() {
                   <div className="text-sm font-bold text-muted-foreground mb-2 uppercase tracking-wider">Active</div>
                   <div className="text-4xl font-black text-foreground">1,248</div>
                 </div>
+              </div>
+              <div aria-hidden="true" className="mt-5 flex h-16 items-end gap-2 rounded-2xl bg-white/80 p-3">
+                {[35, 64, 48, 82, 58, 73, 96, 68, 87].map((height, i) => (
+                  <div key={i} className="flex-1 rounded-t-md bg-gradient-to-t from-pink-500 via-purple-500 to-teal-400" style={{ height: `${height}%` }} />
+                ))}
               </div>
             </div>
 
@@ -140,19 +147,7 @@ export default function HomeKaleido() {
         </div>
       </section>
 
-      {/* QUICK STATS ROW */}
-      <section className="py-24 bg-white">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            {HOME_CONTENT.stats.map((stat, i) => (
-              <div key={i} className="p-8 rounded-3xl bg-muted border border-border hover:shadow-lg transition-shadow">
-                <div className="font-display text-5xl font-black text-foreground mb-3">{stat.value}</div>
-                <div className="text-muted-foreground font-bold uppercase tracking-wider text-sm">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <HomeMetrics />
 
       {/* MID-PAGE PHOTO/GRADIENT BANNER */}
       <section className="py-24 bg-white">
@@ -171,19 +166,6 @@ export default function HomeKaleido() {
       </section>
 
 
-      {/* 6. GRADIENT KPI BAND */}
-      <section className="py-20 bg-gradient-to-r from-blue-600 via-purple-600 via-pink-500 to-orange-500 text-white">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 text-center">
-            {HOME_CONTENT.kpi.map((kpi, i) => (
-              <div key={i} className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 transform md:-translate-y-6">
-                <div className="text-5xl md:text-6xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-white/70 mb-4">{kpi.value}</div>
-                <div className="text-lg font-medium text-white/90">{kpi.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* EVERYTHING YOU NEED */}
       <section className="py-24 bg-muted">
@@ -201,7 +183,7 @@ export default function HomeKaleido() {
                   <mod.icon className="w-8 h-8" style={{ color: mod.color }} />
                 </div>
                 <h3 className="font-display font-bold text-xl text-foreground mb-3">{mod.title}</h3>
-                <p className="text-muted-foreground leading-relaxed">Automate and streamline your daily operations with AI.</p>
+                <p className="text-muted-foreground leading-relaxed">{mod.title === 'Tour and Travel' ? 'Explore travel-related workflows for your team.' : 'Tools to support your daily operations.'}</p>
               </div>
             ))}
           </div>
@@ -493,55 +475,7 @@ export default function HomeKaleido() {
         </div>
       </section>
 
-      {/* 15. TRUSTED BY INDUSTRY LEADERS */}
-      <section className="py-24 bg-muted overflow-hidden">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="text-center mb-16">
-            <div className="text-sm font-bold tracking-wider text-[var(--color-core-hr)] uppercase mb-4">Customer Success</div>
-            <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground">Trusted by Industry Leaders</h2>
-          </div>
-
-          <div className="max-w-5xl mx-auto">
-            <div className="bg-white rounded-3xl p-6 sm:p-8 md:p-12 shadow-xl shadow-slate-200/50 border border-border relative">
-              <div className="absolute top-8 sm:top-12 right-8 sm:right-12 text-7xl sm:text-9xl text-slate-100 font-display leading-none font-black opacity-50">"</div>
-
-              <div className="flex gap-1 text-amber-400 mb-8">
-                {[1,2,3,4,5].map(i => <Star key={i} className="fill-current w-5 h-5 sm:w-6 sm:h-6" />)}
-              </div>
-
-              <p className="text-xl sm:text-2xl md:text-3xl text-foreground font-medium leading-relaxed mb-12 relative z-10">
-                "GeniusPayHR completely transformed how we handle employee management. We're now processing payroll <span className="inline-block px-3 py-1 bg-green-100 text-[var(--color-payroll)] rounded-lg mx-1 -rotate-2 transform font-bold">75% faster</span> and the team loves the self-service portal. We've seen a <span className="inline-block px-3 py-1 bg-purple-100 text-[var(--color-compliance)] rounded-lg mx-1 rotate-2 transform font-bold">3.4x ROI</span> in just the first six months."
-              </p>
-
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-indigo-100 flex items-center justify-center text-[var(--color-core-hr)] font-bold text-xl shrink-0">
-                  AS
-                </div>
-                <div>
-                  <div className="font-bold text-lg text-foreground">Anjali Sharma</div>
-                  <div className="text-muted-foreground">VP of HR, TechFlow India</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex justify-center gap-2 mt-8">
-              {[0,1,2].map(i => (
-                <button
-                  key={i}
-                  onClick={() => setActiveTestimonialIdx(i)}
-                  className={`w-3 h-3 rounded-full transition-all ${activeTestimonialIdx === i ? 'bg-primary w-8' : 'bg-slate-300'}`}
-                />
-              ))}
-            </div>
-
-            <div className="flex flex-wrap justify-center items-center gap-8 mt-12 opacity-50 grayscale">
-              {LOGOS.slice(0, 4).map((logo, i) => (
-                <span key={i} className="font-display font-bold text-xl text-foreground">{logo}</span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      <HomeTestimonials />
 
       {/* 16. STAY AHEAD WITH HR INSIGHTS */}
       <section className="py-24 bg-white">

@@ -14,6 +14,8 @@ import {
 import { useGetPackages, useCreateLead } from '@workspace/api-client-react';
 import { toast } from 'sonner';
 import { HOME_CONTENT, EXPLORE_MODULES, LOGOS } from '@/data/homeContent';
+import { HomeMetrics } from '@/components/home/HomeMetrics';
+import { HomeTestimonials } from '@/components/home/HomeTestimonials';
 
 // --- Data Constants ---
 
@@ -25,7 +27,6 @@ export default function Home() {
   const createLead = useCreateLead();
   const [activeModule, setActiveModule] = useState(EXPLORE_MODULES[0]);
   const [isAnnual, setIsAnnual] = useState(false);
-  const [activeTestimonialIdx, setActiveTestimonialIdx] = useState(0);
 
   const handleContactSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -61,7 +62,7 @@ export default function Home() {
 
             <div className="max-w-2xl">
               <h1 className="font-display text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground mb-6 leading-[1.1]">
-                {HOME_CONTENT.hero.titlePrefix}<span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] via-[var(--color-compliance)] to-[var(--color-recruitment)]">{HOME_CONTENT.hero.titleHighlight}</span>{HOME_CONTENT.hero.titleSuffix}
+                 {HOME_CONTENT.hero.titlePrefix}<br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] via-[var(--color-compliance)] to-[var(--color-recruitment)]">{HOME_CONTENT.hero.titleHighlight}</span><br/>{HOME_CONTENT.hero.titleSuffix}
               </h1>
 
               <p className="text-lg md:text-xl text-muted-foreground mb-8 leading-relaxed max-w-lg">
@@ -159,29 +160,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. QUICK STATS ROW */}
-      <section className="py-16 bg-muted">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center md:divide-x divide-slate-200">
-            <div>
-              <div className="font-display text-4xl font-bold text-foreground mb-2">500+</div>
-              <div className="text-muted-foreground font-medium">Companies</div>
-            </div>
-            <div>
-              <div className="font-display text-4xl font-bold text-foreground mb-2">100k+</div>
-              <div className="text-muted-foreground font-medium">Employees Managed</div>
-            </div>
-            <div>
-              <div className="font-display text-4xl font-bold text-foreground mb-2">45+</div>
-              <div className="text-muted-foreground font-medium">Countries Served</div>
-            </div>
-            <div>
-              <div className="font-display text-4xl font-bold text-foreground mb-2">99.9%</div>
-              <div className="text-muted-foreground font-medium">Uptime</div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <HomeMetrics />
 
       {/* 5. MID-PAGE PHOTO/GRADIENT BANNER */}
       <section className="py-24 bg-white">
@@ -210,33 +189,14 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6. GRADIENT KPI BAND */}
-      <section className="py-20 bg-gradient-to-r from-blue-600 via-purple-600 via-pink-500 to-orange-500 text-white">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 text-center">
-            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
-              <div className="text-5xl md:text-6xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-white/70 mb-4">₹10B+</div>
-              <div className="text-lg font-medium text-white/90">Payroll Processed Monthly</div>
-            </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 transform md:-translate-y-6">
-              <div className="text-5xl md:text-6xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-white/70 mb-4">2.5M+</div>
-              <div className="text-lg font-medium text-white/90">Attendance Events Daily</div>
-            </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
-              <div className="text-5xl md:text-6xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-white/70 mb-4">0</div>
-              <div className="text-lg font-medium text-white/90">Compliance Penalties</div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* 7. EVERYTHING YOU NEED TO MANAGE YOUR WORKFORCE */}
       <section className="py-24 bg-muted">
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="text-sm font-bold tracking-wider text-[var(--color-core-hr)] uppercase mb-4">Complete HR Suite</div>
-            <h2 className="font-display text-4xl md:text-5xl font-bold mb-6 text-foreground">Everything You Need to Manage Your Workforce</h2>
-            <p className="text-lg text-muted-foreground">A unified platform built for speed, accuracy, and employee satisfaction.</p>
+            <div className="text-sm font-bold tracking-wider text-[var(--color-core-hr)] uppercase mb-4">{HOME_CONTENT.everythingYouNeed.kicker}</div>
+            <h2 className="font-display text-4xl md:text-5xl font-bold mb-6 text-foreground">{HOME_CONTENT.everythingYouNeed.title}</h2>
+            <p className="text-lg text-muted-foreground">{HOME_CONTENT.everythingYouNeed.subtitle}</p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
@@ -246,7 +206,7 @@ export default function Home() {
                   <mod.icon className="w-6 h-6" style={{ color: mod.color }} />
                 </div>
                 <h3 className="font-display font-semibold text-lg text-foreground mb-2">{mod.title}</h3>
-                <p className="text-sm text-muted-foreground">Automate and streamline your daily operations with AI.</p>
+                <p className="text-sm text-muted-foreground">{mod.title === 'Tour and Travel' ? 'Explore travel-related workflows for your team.' : 'Tools to support your daily operations.'}</p>
               </div>
             ))}
           </div>
@@ -563,55 +523,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 15. TRUSTED BY INDUSTRY LEADERS */}
-      <section className="py-24 bg-muted overflow-hidden">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="text-center mb-16">
-            <div className="text-sm font-bold tracking-wider text-[var(--color-core-hr)] uppercase mb-4">Customer Success</div>
-            <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground">Trusted by Industry Leaders</h2>
-          </div>
-
-          <div className="max-w-5xl mx-auto">
-            <div className="bg-white rounded-3xl p-6 sm:p-8 md:p-12 shadow-xl shadow-slate-200/50 border border-border relative">
-              <div className="absolute top-8 sm:top-12 right-8 sm:right-12 text-7xl sm:text-9xl text-slate-100 font-display leading-none font-black opacity-50">"</div>
-
-              <div className="flex gap-1 text-amber-400 mb-8">
-                {[1,2,3,4,5].map(i => <Star key={i} className="fill-current w-5 h-5 sm:w-6 sm:h-6" />)}
-              </div>
-
-              <p className="text-xl sm:text-2xl md:text-3xl text-foreground font-medium leading-relaxed mb-12 relative z-10">
-                "GeniusPayHR completely transformed how we handle employee management. We're now processing payroll <span className="inline-block px-3 py-1 bg-green-100 text-[var(--color-payroll)] rounded-lg mx-1 -rotate-2 transform font-bold">75% faster</span> and the team loves the self-service portal. We've seen a <span className="inline-block px-3 py-1 bg-purple-100 text-[var(--color-compliance)] rounded-lg mx-1 rotate-2 transform font-bold">3.4x ROI</span> in just the first six months."
-              </p>
-
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-indigo-100 flex items-center justify-center text-[var(--color-core-hr)] font-bold text-xl shrink-0">
-                  AS
-                </div>
-                <div>
-                  <div className="font-bold text-lg text-foreground">Anjali Sharma</div>
-                  <div className="text-muted-foreground">VP of HR, TechFlow India</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex justify-center gap-2 mt-8">
-              {[0,1,2].map(i => (
-                <button
-                  key={i}
-                  onClick={() => setActiveTestimonialIdx(i)}
-                  className={`w-3 h-3 rounded-full transition-all ${activeTestimonialIdx === i ? 'bg-primary w-8' : 'bg-slate-300'}`}
-                />
-              ))}
-            </div>
-
-            <div className="flex flex-wrap justify-center items-center gap-8 mt-12 opacity-50 grayscale">
-              {LOGOS.slice(0, 4).map((logo, i) => (
-                <span key={i} className="font-display font-bold text-xl text-foreground">{logo}</span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      <HomeTestimonials />
 
       {/* 16. STAY AHEAD WITH HR INSIGHTS */}
       <section className="py-24 bg-white">

@@ -10,11 +10,12 @@ import { ArrowRight, PlayCircle, ShieldCheck, Clock, Users, Building, Globe, Zap
 import { useGetPackages, useCreateLead } from '@workspace/api-client-react';
 import { toast } from 'sonner';
 import { HOME_CONTENT, EXPLORE_MODULES, LOGOS } from '@/data/homeContent';
+import { HomeMetrics } from '@/components/home/HomeMetrics';
+import { HomeTestimonials } from '@/components/home/HomeTestimonials';
 
 export default function HomeHuman() {
   const { data: packages } = useGetPackages();
   const createLead = useCreateLead();
-  const [activeTestimonialIdx, setActiveTestimonialIdx] = useState(0);
 
   const handleContactSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -43,9 +44,9 @@ export default function HomeHuman() {
       <section className="relative overflow-hidden pt-24 pb-32">
         <div className="container relative mx-auto px-4 md:px-6 z-10 flex flex-col lg:flex-row items-center gap-12 lg:gap-8">
           <div className="flex-1 text-left">
-            <h1 className="font-display text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground mb-8 leading-tight animate-in fade-in slide-in-from-bottom-8 duration-1000">
-              {HOME_CONTENT.hero.titlePrefix} <br className="hidden lg:block"/>
-              <span className="italic font-light text-primary">{HOME_CONTENT.hero.titleHighlight}</span> <br className="hidden lg:block"/> {HOME_CONTENT.hero.titleSuffix}
+             <h1 className="font-display text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground mb-8 leading-tight animate-in fade-in slide-in-from-bottom-8 duration-1000">
+               {HOME_CONTENT.hero.titlePrefix}<br/>
+               <span className="italic font-light text-primary">{HOME_CONTENT.hero.titleHighlight}</span><br/>{HOME_CONTENT.hero.titleSuffix}
             </h1>
 
             <p className="text-xl md:text-2xl text-muted-foreground mb-12 leading-relaxed max-w-2xl font-sans font-light animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200">
@@ -113,19 +114,7 @@ export default function HomeHuman() {
         </div>
       </section>
 
-      {/* QUICK STATS ROW */}
-      <section className="py-20">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center divide-x divide-border">
-            {HOME_CONTENT.stats.map((stat, i) => (
-              <div key={i} className="px-4 transform transition-transform hover:-translate-y-2 duration-300">
-                <div className="font-display text-4xl lg:text-5xl font-bold text-[var(--color-core-hr)] mb-3">{stat.value}</div>
-                <div className="text-muted-foreground font-medium uppercase tracking-wider text-sm">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <HomeMetrics />
 
       {/* EVERYTHING YOU NEED */}
       <section className="py-32 bg-white rounded-[3rem] shadow-sm mx-4 md:mx-8 my-12 border border-border">
@@ -163,7 +152,7 @@ export default function HomeHuman() {
                     <mod.icon className="w-8 h-8" strokeWidth={1.5} />
                   </div>
                   <h3 className="font-display text-2xl font-bold text-foreground mb-3 group-hover:text-[var(--color-navy)] transition-colors">{mod.title}</h3>
-                  <p className="text-muted-foreground font-sans font-light leading-relaxed group-hover:text-foreground/80 transition-colors">Automate and streamline your daily operations with intelligent tools.</p>
+                   <p className="text-muted-foreground font-sans font-light leading-relaxed group-hover:text-foreground/80 transition-colors">{mod.title === 'Tour and Travel' ? 'Explore travel-related workflows for your team.' : 'Tools to support your daily operations.'}</p>
                 </div>
               ))}
             </div>
@@ -199,20 +188,6 @@ export default function HomeHuman() {
         </div>
       </section>
 
-      {/* GRADIENT KPI BAND - Adjusted for Human Theme */}
-      <section className="py-24 bg-gradient-to-r from-[var(--color-highlight)] via-primary to-[var(--color-core-hr)] text-white relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSJub25lIi8+CjxjaXJjbGUgY3g9IjEiIGN5PSIxIiByPSIxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4=')] opacity-20 mix-blend-overlay"></div>
-        <div className="container relative mx-auto px-4 md:px-6 z-10">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 text-center">
-            {HOME_CONTENT.kpi.map((kpi, i) => (
-              <div key={i} className="bg-white/10 backdrop-blur-md rounded-3xl p-10 border border-white/20 transform transition-transform hover:-translate-y-2 duration-500 shadow-2xl">
-                <div className="text-5xl md:text-6xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-white/70 mb-4">{kpi.value}</div>
-                <div className="text-lg font-medium text-white/90 uppercase tracking-widest">{kpi.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* MODULES DEEP DIVE */}
       <section className="py-32">
@@ -430,46 +405,7 @@ export default function HomeHuman() {
         </div>
       </section>
 
-      {/* TRUSTED BY INDUSTRY LEADERS */}
-      <section className="py-32 bg-card relative overflow-hidden">
-        <div className="absolute right-0 top-0 w-1/2 h-full bg-gradient-to-l from-primary/5 to-transparent pointer-events-none"></div>
-        <div className="container mx-auto px-4 md:px-6 relative z-10">
-          <div className="text-center mb-16">
-            <div className="text-sm font-bold tracking-wider text-[var(--color-core-hr)] uppercase mb-4">Customer Success</div>
-            <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground">Trusted by Industry Leaders</h2>
-          </div>
-
-          <div className="max-w-4xl mx-auto">
-            <div className="bg-white rounded-[3rem] p-10 sm:p-16 shadow-2xl border border-border relative">
-              <div className="absolute top-10 right-10 text-8xl text-primary/10 font-display leading-none font-black">"</div>
-
-              <div className="flex gap-1 text-[var(--color-highlight)] mb-10">
-                {[1,2,3,4,5].map(i => <Star key={i} className="fill-current w-6 h-6" />)}
-              </div>
-
-              <p className="text-2xl md:text-4xl text-foreground font-medium leading-relaxed mb-12 relative z-10 font-display">
-                "GeniusPayHR completely transformed how we handle employee management. We're now processing payroll <span className="inline-block px-3 py-1 bg-green-100 text-[var(--color-payroll)] rounded-lg mx-1 -rotate-2 transform font-bold">75% faster</span> and our team loves the self-service portal. We've seen a <span className="inline-block px-3 py-1 bg-orange-100 text-primary rounded-lg mx-1 rotate-2 transform font-bold">3.4x ROI</span> in just six months."
-              </p>
-
-              <div className="flex items-center gap-6 pt-8 border-t border-border/50">
-                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xl shrink-0">
-                  AS
-                </div>
-                <div>
-                  <div className="font-bold text-xl text-foreground">Anjali Sharma</div>
-                  <div className="text-muted-foreground">VP of HR, TechFlow India</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap justify-center items-center gap-12 mt-16 opacity-50 grayscale transition-all duration-500 hover:grayscale-0 hover:opacity-100">
-              {LOGOS.slice(0, 4).map((logo, i) => (
-                <span key={i} className="font-display font-bold text-2xl text-[var(--color-navy)]">{logo}</span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      <HomeTestimonials />
 
       {/* STAY AHEAD WITH HR INSIGHTS */}
       <section className="py-32 bg-white">
@@ -489,7 +425,7 @@ export default function HomeHuman() {
               { tag: 'Guide', category: 'Payroll', title: 'The 2026 Guide to Indian Payroll Compliance', color: 'from-[var(--color-core-hr)] to-[var(--color-compliance)]', icon: FileText },
               { tag: 'Case Study', category: 'Culture', title: 'How Nexus scaled from 50 to 500 employees', color: 'from-[var(--color-payroll)] to-[var(--color-performance)]', icon: Users },
               { tag: 'Webinar', category: 'Compliance', title: 'Mastering the New Labour Codes', color: 'from-[var(--color-recruitment)] to-primary', icon: Video },
-              { tag: 'Report', category: 'AI & Data', title: 'State of Employee Engagement in IT', color: 'from-[var(--color-highlight)] to-amber-600', icon: BarChart3 },
+              { tag: 'Report', category: 'AI & Data', title: 'State of Employee Engagement in IT', color: 'from-[var(--color-highlight)] to-purple-600', icon: BarChart3 },
             ].map((article, i) => (
               <div key={i} className="group cursor-pointer">
                 <div className={`h-64 rounded-3xl mb-6 bg-gradient-to-br ${article.color} p-8 flex flex-col justify-between transform transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-2xl relative overflow-hidden`}>

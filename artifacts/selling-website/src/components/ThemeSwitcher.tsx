@@ -53,7 +53,7 @@ export function ThemeSwitcher() {
           </button>
           <div className="pt-2 mt-1 border-t border-slate-100 dark:border-slate-800">
             <button
-              onClick={() => { setTheme(null); setLocation('/'); }}
+              onClick={() => { setTheme(null); setLocation('/chooser'); }}
               className="w-full px-4 py-2 rounded-xl text-sm font-medium text-center hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               Return to Chooser

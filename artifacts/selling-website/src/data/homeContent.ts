@@ -1,4 +1,4 @@
-import { ShieldCheck, Clock, Users, Zap, FileText, Star, Briefcase, BarChart3, Building, Globe } from 'lucide-react';
+import { ShieldCheck, Clock, Users, Zap, FileText, Star, Briefcase, BarChart3, Building, Globe, Plane } from 'lucide-react';
 
 export const LOGOS = ["Acme Corp", "TechFlow", "Nexus", "GlobalSystems", "Innovate HR", "Vertex"];
 
@@ -7,10 +7,10 @@ export const EXPLORE_MODULES = [
     features: ['Automated PF, ESI, PT', 'One-click pay slip generation', 'TDS calculation & Form 16', 'Bank integrations'],
     stats: [ { label: 'Time Saved', value: '80%' }, { label: 'Accuracy', value: '99.9%' }, { label: 'Disbursals', value: 'Instant' } ] },
   { id: 'attendance', label: 'Time & Attendance', color: 'var(--color-attendance)',
-    features: ['Biometric & Geo-fencing', 'Shift & Roster Management', 'Overtime calculation', 'Real-time tracking'],
-    stats: [ { label: 'Compliance', value: '100%' }, { label: 'Discrepancies', value: '0' }, { label: 'Tracking', value: 'Real-time' } ] },
-  { id: 'recruitment', label: 'Recruitment & ATS', color: 'var(--color-recruitment)',
-    features: ['Job board syndication', 'AI resume screening', 'Interview scheduling', 'Offer letter generation'],
+    features: ['Biometric & Geo-fencing', 'Shift & Roster Management', 'Overtime calculation'],
+    stats: [ { label: 'Compliance', value: '100%' }, { label: 'Discrepancies', value: '0' } ] },
+  { id: 'recruitment', label: 'Recruitment', color: 'var(--color-recruitment)',
+    features: ['Job board syndication', 'Interview scheduling', 'Offer letter generation'],
     stats: [ { label: 'Time to Hire', value: '-40%' }, { label: 'Quality', value: 'Top 10%' }, { label: 'Sourcing', value: '5x Faster' } ] },
   { id: 'performance', label: 'Performance', color: 'var(--color-performance)',
     features: ['OKRs & Goal setting', '360° Feedback', 'Continuous check-ins', 'Appraisal cycles'],
@@ -31,9 +31,9 @@ export const EXPLORE_MODULES = [
 
 export const HOME_CONTENT = {
   hero: {
-    titlePrefix: "Transform Your ",
+    titlePrefix: "Transform Your",
     titleHighlight: "HR Operations",
-    titleSuffix: " with AI-Powered ERP",
+    titleSuffix: "with AI-Powered ERP.",
     subtitle: "Unify your workforce, automate complex payroll compliance, and drive performance with a platform that adapts to your growth.",
     trust1: "SOC 2 Compliant",
     trust2: "99.9% Uptime SLA",
@@ -43,20 +43,15 @@ export const HOME_CONTENT = {
   },
   stats: [
     { value: '500+', label: 'Companies' },
-    { value: '100k+', label: 'Employees Managed' },
-    { value: '45+', label: 'Countries Served' },
+    { value: null, label: 'Resources Managed' },
+    { value: null, label: 'Payslips Served' },
     { value: '99.9%', label: 'Uptime' }
   ],
   banner: {
     title: "Empower your workforce to do their best work",
   },
-  kpi: [
-    { value: "₹10B+", label: "Payroll Processed Monthly" },
-    { value: "2.5M+", label: "Attendance Events Daily" },
-    { value: "0", label: "Compliance Penalties" }
-  ],
   everythingYouNeed: {
-    kicker: "Complete HR Suite",
+    kicker: "One Connected Platform",
     title: "Everything You Need to Manage Your Workforce",
     subtitle: "A unified platform built for speed, accuracy, and employee satisfaction.",
     modules: [
@@ -65,9 +60,9 @@ export const HOME_CONTENT = {
       { title: 'Time & Attendance', icon: Clock, color: 'var(--color-attendance)', bg: 'bg-red-50' },
       { title: 'Leave Management', icon: FileText, color: 'var(--color-highlight)', bg: 'bg-amber-50' },
       { title: 'Performance & Goals', icon: Star, color: 'var(--color-performance)', bg: 'bg-teal-50' },
-      { title: 'Recruitment & ATS', icon: Briefcase, color: 'var(--color-recruitment)', bg: 'bg-orange-50' },
+      { title: 'Recruitment', icon: Briefcase, color: 'var(--color-recruitment)', bg: 'bg-blue-50' },
       { title: 'Analytics & Reports', icon: BarChart3, color: 'var(--color-core-hr)', bg: 'bg-blue-50' },
-      { title: 'Compliance & Security', icon: ShieldCheck, color: 'var(--color-compliance)', bg: 'bg-purple-50' }
+      { title: 'Tour and Travel', icon: Plane, color: 'var(--color-compliance)', bg: 'bg-amber-50' }
     ]
   },
   explore: {
