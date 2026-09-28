@@ -4,24 +4,25 @@
 **Product:** GeniusPayHR Public Selling Website and Lead Conversion Platform  
 **Audience:** Product, design, engineering, QA, marketing, BD/Ops, and Admin integration owners  
 **Consolidated:** September 15, 2026
+**September homepage review incorporated:** September 28, 2026
 
 ## How to use this document
 
-This master PRD preserves the complete expanded client website PRD and the complete integration-scope PRD. Requirements in Parts I and II are normative. Part III records the approved three-theme extension and resolves how it coexists with the original single-brand visual direction. Part IV provides traceability.
+This master PRD consolidates the expanded client website PRD and the integration-scope PRD. Requirements in Parts I and II are normative except where a later, explicitly identified September homepage decision supersedes earlier visual or copy direction. Part III records the three-theme extension and the September homepage decisions. Part IV provides traceability.
 
 ### Source hierarchy and conflict rules
 
-1. The expanded July 17, 2026 client PRD in Part I is authoritative for product scope, the literal 19-block homepage order, visual/content requirements, ownership boundaries, user journeys, local entities, Admin payload shapes, measurable non-functional requirements, and prototype build order.
+1. The expanded July 17, 2026 client PRD in Part I is authoritative for product scope, the homepage section order, ownership boundaries, user journeys, local entities, Admin payload shapes, measurable non-functional requirements, and prototype build order, except for the September homepage overrides explicitly noted below.
 2. The July 22, 2026 integration PRD in Part II is authoritative for the current contract-first prototype API, generated hooks/Zod validation, endpoint behavior, status codes, prototype calculations, and integration acceptance criteria.
 3. The earlier July 17 source is the baseline predecessor. Its requirements remain represented in the expanded source; the expanded source adds the client's explicit colorful, infographic-led direction and literal homepage checklist rather than removing baseline functionality.
-4. Part III adds the approved Prism Core, Kaleido Bloom, and Human Stories routes and parity rules. It may change presentation by theme, but it may not remove, reorder, rename away, or functionally weaken any requirement in Parts I or II.
+4. Part III adds the Prism Core, Kaleido Bloom, and Human Stories routes and parity rules. Part III §11 records the later September homepage decisions, which take precedence over conflicting older theme-entry, metric-band, palette, and testimonial guidance in Parts I and III. These decisions do not change conversion contracts or shared-route business behavior.
 5. Where prototype and production requirements differ, the prototype behavior in Part II is the current acceptance contract; the production target in Part I remains the required launch destination. Such differences must be tracked explicitly rather than silently blended.
 
 ---
 
 # Part I — Complete Client Product and Visual Requirements
 
-The following expanded source is preserved verbatim so every mandatory block and journey remains implementation-testable.
+The expanded source remains here for traceability, with September homepage annotations in §4.1 and Part III §11 so superseded visual and copy requirements are not mistaken for current acceptance criteria.
 
 # PRD — GeniusPayHR Online Selling Website & Lead Conversion Platform
 
@@ -85,10 +86,10 @@ The Selling Website is the public, internet-facing entry point for GeniusPayHR. 
 | `/privacy`, `/terms` | Legal (baseline) |
 | Chatbot | Persistent floating widget on every route |
 
-**Home (`/`) — required section checklist, per the client's reference design.** The prior build dropped roughly half of these — treat this as a literal checklist, not inspiration; every numbered block below must exist on the page, in this order, before this counts as done:
+**Home (`/`) — required section checklist, per the client's reference design.** The prior build dropped roughly half of these — treat the active numbered blocks as a literal checklist, not inspiration. The retired position 6 must not render; every other block must remain in the prescribed order:
 
 1. **Header/nav** — logo, Products/Modules/Pricing/Performance/Compare/Contact links, a small trust pill badge ("Trusted by 500+ HR Leaders"), "Book Demo" (outline) + "Sign Up" (filled) buttons.
-2. **Hero** — mixed-color gradient headline ("Transform Your HR Operations with AI-Powered ERP"), subheadline, dual CTA (**Start Free Trial** + **Watch Demo** — not just one CTA), small trust badges under the CTAs (e.g., "SOC 2 Compliant", "99.9% Uptime SLA"). Right side: an animated dashboard mockup with live-feeling KPI tiles, a mini bar/line chart, and a floating notification-style card (e.g., a small "+12%" callout chip).
+2. **Hero** — the exact three-part headline “Transform Your” / “HR Operations” / “with AI-Powered ERP.”, subheadline, dual CTA (**Start Free Trial** + **Watch Demo** — not just one CTA), and trust cues subject to claim approval. Prism Core uses a dashboard-led presentation; Bloom uses a smaller hero with a Prism-inspired dashboard graphic recolored in Bloom accents; Human Stories keeps its image-led presentation and Bloom colors. A theme-specific hero visual does not change the shared CTAs.
 3. **Client logo bar** — "Powering HR for 500+ Companies Worldwide" + a row of partner/client logos.
 4. **Primary metrics strip** directly under the logos — Bloom-colored, with Companies, Resources Managed, Payslips Served, Uptime in that order. Do not publish unverified values for new metrics.
 5. **Mid-page photo/gradient banner** — "Empower your workforce to do their best work", a human-centric image or gradient panel, rendered as a small carousel (dots + prev/next arrows) even if it only has 1–2 slides for the prototype.
@@ -103,7 +104,6 @@ The Selling Website is the public, internet-facing entry point for GeniusPayHR. 
 14. **"Connects With Your Favorite Tools"** — eyebrow "Seamless Integrations", logo grid with labels (Slack, QuickBooks, Zoom, Microsoft 365, Google Workspace, Salesforce, Dropbox, Zapier).
 15. **Business Development and Operations stories** — publish only cleared quotations with accurate names and roles supplied by the internal Genius team. While copy is pending, show an honest team-story holding state, not the former HR testimonial or invented ROI claims.
 
-**September review content handoff:** Confirm the preferred replacement eyebrow (currently “One Connected Platform” pending sign-off), verified values/units for Resources Managed and Payslips Served, whether the pre-existing Companies and Uptime values remain approved, and BD/Operations quote text plus names/roles. The new counters intentionally show “To be confirmed” and the story cards do not quote anyone until those inputs are supplied. First-time visitors now see Bloom directly at `/`; saved theme choices, `/chooser`, and direct variant routes remain available. This review takes precedence over earlier checklist and gradient guidance wherever they conflict.
 16. **"Stay Ahead with HR Insights"** — eyebrow "Resources & Insights", 4 color-coded newsletter/article cards, each a distinct gradient/accent (not a repeated template).
 17. **Newsletter subscribe banner** — separate dark banner with an email input + subscribe button — distinct from #16, which is article cards, not a signup form.
 18. **Final CTA + contact section** — dark background; left side: headline + 2–3 benefit rows with icons (Phone, Email, Live Chat) and their contact details; right side: a "Send Us a Message" form (Name, Email, Company, Message, Send button).
@@ -120,7 +120,7 @@ The Selling Website is the public, internet-facing entry point for GeniusPayHR. 
 
 ### 5.1 Visual system — CLIENT DIRECTION: colorful, icon-driven, infographic-led
 
-**This overrides any single-blue, minimal, monochrome treatment.** An earlier prototype pass came back close to Admin's own restrained internal-tool palette (one blue, mostly grayscale, quiet icons) — the client has explicitly said that reads as too plain for a public selling site and wants the maximalist, colorful, infographic/video-forward direction instead. Keep GeniusPayHR's brand blue as the primary anchor (buttons, links, logo) but the marketing site as a whole should feel vibrant and multi-hued, not single-tone.
+**This overrides any single-blue, minimal, monochrome treatment.** An earlier prototype pass came back close to Admin's own restrained internal-tool palette (one blue, mostly grayscale, quiet icons) — the client has explicitly said that reads as too plain for a public selling site and wants the maximalist, colorful, infographic/video-forward direction instead. Keep GeniusPayHR's brand blue as the primary anchor (buttons, links, logo) but the marketing site as a whole should feel vibrant and multi-hued, not single-tone. **September override:** Bloom is the first-visit default, and Human Stories uses Bloom colors while retaining its image-led/editorial layout; see Part III §11. The palette table below records the earlier baseline, not a mandate to restore blue to these two variants.
 
 **Palette — assign a distinct accent per module/section, not one accent for everything:**
 
@@ -139,13 +139,13 @@ The Selling Website is the public, internet-facing entry point for GeniusPayHR. 
 
 Every feature/module card gets its **own** colored icon badge (a filled or soft-tinted circle behind the icon, not a uniform gray or single-blue treatment across all cards) — this is the single biggest visual difference the client is reacting to.
 
-**Gradients:** use multi-color gradients (blue → purple → pink/orange) for at least: the hero background wash, the top stats/KPI band, and the primary conversion banner — not flat single-color blocks.
+**Gradients:** use multi-color gradients for the hero background wash, the single primary metrics strip, and the primary conversion banner — not flat single-color blocks. For Bloom and Human Stories the primary metrics strip uses Bloom's pink, purple, and teal tokens; do not add a second gradient KPI band.
 
 **Infographics & data-driven visuals (required, not optional):**
-- Hero includes a live-feeling product mockup/dashboard preview (animated bar chart, KPI tiles, colorful status pills) — not just a headline + two buttons.
-- A colorful KPI/stats band (e.g., Customers, Employees Managed, Countries, Uptime) using a gradient background with large numbers in mixed accent colors, not a single blue strip.
+- Prism and Bloom heroes include a live-feeling product mockup/dashboard preview (bar chart, KPI tiles, colorful status pills), not just a headline and two buttons. Human Stories retains its image-led hero instead.
+- One colorful primary metrics strip with Companies, Resources Managed, Payslips Served, Uptime, in that order; the older example labels and second gradient KPI band are superseded. The distinct differentiator stat row under "The GeniusPayHR Difference" remains.
 - A "Why Choose Us" grid where every card has its own colored icon.
-- A testimonial/case-study card showing hard numbers (e.g., "75% faster payroll", "3.4x ROI") as colorful inline stat callouts, not plain text quotes.
+- Business Development and Operations perspectives only after their quotations, names, and roles are cleared for publication. The older hard-number testimonial/case-study examples are superseded; do not invent quotes, attributions, or ROI figures.
 - A trust bar of client/partner logos.
 - A newsletter/resources section with distinctly color-coded cards (each card a different gradient/accent, not a repeated template).
 
@@ -500,7 +500,7 @@ Also in scope: OpenAPI spec maintenance, client/Zod codegen pipeline, request lo
 
 ## 1. Theme entry routes
 
-- `/` displays the saved theme homepage; without a valid saved theme it displays the chooser.
+- `/` displays the saved theme homepage; without a valid saved theme it opens Kaleido Bloom directly, not the chooser.
 - `/chooser` displays all approved themes.
 - `/prism` activates Prism Core and displays its homepage.
 - `/kaleido` activates Kaleido Bloom and displays its homepage.
@@ -510,7 +510,7 @@ Also in scope: OpenAPI spec maintenance, client/Zod codegen pipeline, request lo
 
 ## 2. Non-negotiable theme parity
 
-- Each theme must implement the literal 19-block homepage checklist in Part I §4.1, in the prescribed order.
+- Each theme must implement the active homepage sections in Part I §4.1 in the prescribed order. Position 6 is a retired historical requirement, not a section to render; there is only one primary metrics strip.
 - Corresponding pages must contain exactly the same canonical content, package/module data, forms, links, validation, API calls, business rules, analytics events, and outcomes.
 - A theme may change layout, typography, imagery, color, motion, card geometry, and visual hierarchy. It may not collapse two required blocks into one, omit a block, alter the user journey, or introduce theme-specific business behavior.
 - Header and Footer remain blocks 1 and 19 of the checklist even when implemented through the global layout.
@@ -520,7 +520,7 @@ Also in scope: OpenAPI spec maintenance, client/Zod codegen pipeline, request lo
 
 - **Prism Core:** structured, precise, enterprise-focused, with strong hierarchy, restrained motion, and high information density.
 - **Kaleido Bloom:** energetic, layered, colorful, infographic-forward, and expressive without reducing readability.
-- **Human Stories:** warm, editorial, people-focused, and professional, using approved Indian workplace photography, meaningful alt text, responsive crops, optimized formats, and no critical text embedded in imagery.
+- **Human Stories:** warm, editorial, people-focused, and professional, using approved Indian workplace photography, meaningful alt text, responsive crops, optimized formats, and no critical text embedded in imagery. It retains this image-led layout and typography but uses Bloom's color palette.
 - All themes must retain the multi-accent module semantics and colorful/icon-driven public-selling-site character required by Part I §5.1. Prism's restraint must not become monochrome; Human Stories' warmth must not remove infographics; Kaleido's expression must not obscure conversion clarity.
 
 ## 4. Demo semantics clarification
@@ -582,7 +582,23 @@ Also in scope: OpenAPI spec maintenance, client/Zod codegen pipeline, request lo
 - Checkout must use tokenized PCI-compliant payment handling.
 - Public production APIs must be rate-limited and API-key gated where the Admin contract requires it.
 
-## 11. Current prototype-versus-production register
+## 11. September homepage review — current requirements and implementation
+
+The September 22, 2026 feedback applies to all three homepage variants. The following overrides earlier conflicting visual, copy, and theme-entry examples without changing the site's shared conversion routes or API contracts.
+
+| Area | Current requirement | Implementation / approval state |
+|---|---|---|
+| First visit | Open Kaleido Bloom at `/` by default. Keep a saved valid choice, `/chooser`, and direct `/prism`, `/kaleido`, and `/human-stories` routes. | Implemented. The switcher still offers the chooser. |
+| Bloom hero | Use a more compact hero and a Prism Core-inspired dashboard graphic in Bloom colors. Show the exact headline in three deliberate lines: “Transform Your” / “HR Operations” / “with AI-Powered ERP.” | Implemented. The graphic remains a visual mockup, not live product data. |
+| Human Stories | Keep the image-led editorial composition and typography; use Bloom's pink, purple, and teal color tokens. The headline retains the same three-part wording and fits three lines at the reviewed mobile width. | Implemented; imagery/layout retained. |
+| Primary metrics | Show one Bloom-colored strip directly under the client-logo bar with Companies, Resources Managed, Payslips Served, Uptime, in that order, across all themes. Remove the separate post-banner gradient KPI band; keep the differentiator's own stat row. | Implemented. Existing displayed values are `500+` Companies and `99.9%` Uptime; Resources Managed and Payslips Served display “To be confirmed,” not invented numbers. All four values require business verification before public claim approval. |
+| Suite and module wording | Use “Everything You Need to Manage Your Workforce” and the eight agreed card names, including Tour and Travel. Do not describe Time & Attendance as “Real-time Tracking” or Recruitment as ATS/AI resume screening. | Implemented in shared homepage content and the module explorer. “One Connected Platform” is the provisional eyebrow pending wording approval. |
+| Team perspectives | Replace the old HR testimonial section with Business Development and Operations perspectives; publish only approved quotation text, names, and roles. | Implemented as two honest holding cards pending cleared stories. No quotation or identity has been invented. |
+| Shared journeys | Keep existing trial, demo, pricing, contact, module, and other conversion destinations and theme parity. | No journey or API-contract changes were intended by this homepage review; full end-to-end conversion testing remains separate from this copy/layout update. |
+
+**Content required before replacing holding states:** BD/Ops must provide verified values and units for Resources Managed and Payslips Served; confirm whether the existing Companies and Uptime figures are approved; clear both team quotations and their names/roles; and approve or replace “One Connected Platform.” Existing sample client logos and other marketing claims also require separate publication review; this homepage change does not certify them.
+
+## 12. Current prototype-versus-production register
 
 | Area | Current prototype contract | Required production destination |
 |---|---|---|
@@ -629,7 +645,7 @@ Also in scope: OpenAPI spec maintenance, client/Zod codegen pipeline, request lo
 | PRD-NFR-03 | Full parity to 375px and latest two major browsers | Part I §10 | Part I §10 + Part III §10 | Responsive/browser matrix |
 | PRD-NFR-04 | PCI tokenization, rate limits, API-key gating, WCAG AA | Part I §10 | Part I §10 + Part III §10 | Security/accessibility review |
 | PRD-THEME-01 | Three distinct themes with exact functional/content parity | Approved later requirement | Part III §§1–3 | Cross-theme parity tests |
-| PRD-PROT-01 | Explicit prototype exceptions and production destination | Part II §1.2 | Part III §11 | Launch readiness review |
+| PRD-PROT-01 | Explicit prototype exceptions and production destination | Part II §1.2 | Part III §12 | Launch readiness review |
 
 ## Traceability completion rule
 
