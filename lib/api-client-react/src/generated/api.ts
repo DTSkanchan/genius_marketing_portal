@@ -21,11 +21,14 @@ import type {
 
 import type {
   BdAvailability,
+  Company,
   CouponValidationInput,
   CouponValidationResult,
   DemoRequest,
   DemoRequestInput,
   HealthStatus,
+  InviteUserInput,
+  Invoice,
   Lead,
   LeadInput,
   ModuleContent,
@@ -34,6 +37,11 @@ import type {
   OtpVerificationInput,
   OtpVerificationResult,
   Package,
+  PortalAccount,
+  PortalLoginInput,
+  PortalLoginResponse,
+  PortalRenewal,
+  PortalUser,
   TrackAck,
   TrackEventInput,
   TrialRequest,
@@ -948,6 +956,491 @@ export function useGetOrder<TData = Awaited<ReturnType<typeof getOrder>>, TError
 
 
 
+
+export const getLoginPortalUrl = () => {
+
+
+
+
+  return `/api/portal/login`
+}
+
+/**
+ * @summary Prototype customer portal login
+ */
+export const loginPortal = async (portalLoginInput: PortalLoginInput, options?: RequestInit): Promise<PortalLoginResponse> => {
+
+  return customFetch<PortalLoginResponse>(getLoginPortalUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(portalLoginInput)
+  }
+);}
+
+
+
+
+
+export const getLoginPortalMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginPortal>>, TError,{data: BodyType<PortalLoginInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof loginPortal>>, TError,{data: BodyType<PortalLoginInput>}, TContext> => {
+
+const mutationKey = ['loginPortal'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof loginPortal>>, {data: BodyType<PortalLoginInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  loginPortal(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LoginPortalMutationResult = NonNullable<Awaited<ReturnType<typeof loginPortal>>>
+    export type LoginPortalMutationBody = BodyType<PortalLoginInput>
+    export type LoginPortalMutationError = ErrorType<void>
+
+    /**
+ * @summary Prototype customer portal login
+ */
+export const useLoginPortal = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginPortal>>, TError,{data: BodyType<PortalLoginInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof loginPortal>>,
+        TError,
+        {data: BodyType<PortalLoginInput>},
+        TContext
+      > => {
+      return useMutation(getLoginPortalMutationOptions(options));
+    }
+
+export const getGetPortalMeUrl = () => {
+
+
+
+
+  return `/api/portal/me`
+}
+
+export const getPortalMe = async ( options?: RequestInit): Promise<PortalAccount> => {
+
+  return customFetch<PortalAccount>(getGetPortalMeUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPortalMeQueryKey = () => {
+    return [
+    `/api/portal/me`
+    ] as const;
+    }
+
+
+export const getGetPortalMeQueryOptions = <TData = Awaited<ReturnType<typeof getPortalMe>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPortalMe>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPortalMeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPortalMe>>> = ({ signal }) => getPortalMe({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPortalMe>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPortalMeQueryResult = NonNullable<Awaited<ReturnType<typeof getPortalMe>>>
+export type GetPortalMeQueryError = ErrorType<void>
+
+
+
+export function useGetPortalMe<TData = Awaited<ReturnType<typeof getPortalMe>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPortalMe>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPortalMeQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPortalInvoicesUrl = () => {
+
+
+
+
+  return `/api/portal/invoices`
+}
+
+export const getPortalInvoices = async ( options?: RequestInit): Promise<Invoice[]> => {
+
+  return customFetch<Invoice[]>(getGetPortalInvoicesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPortalInvoicesQueryKey = () => {
+    return [
+    `/api/portal/invoices`
+    ] as const;
+    }
+
+
+export const getGetPortalInvoicesQueryOptions = <TData = Awaited<ReturnType<typeof getPortalInvoices>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPortalInvoices>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPortalInvoicesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPortalInvoices>>> = ({ signal }) => getPortalInvoices({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPortalInvoices>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPortalInvoicesQueryResult = NonNullable<Awaited<ReturnType<typeof getPortalInvoices>>>
+export type GetPortalInvoicesQueryError = ErrorType<void>
+
+
+
+export function useGetPortalInvoices<TData = Awaited<ReturnType<typeof getPortalInvoices>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPortalInvoices>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPortalInvoicesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPortalSubscriptionUrl = () => {
+
+
+
+
+  return `/api/portal/subscription`
+}
+
+export const getPortalSubscription = async ( options?: RequestInit): Promise<Company> => {
+
+  return customFetch<Company>(getGetPortalSubscriptionUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPortalSubscriptionQueryKey = () => {
+    return [
+    `/api/portal/subscription`
+    ] as const;
+    }
+
+
+export const getGetPortalSubscriptionQueryOptions = <TData = Awaited<ReturnType<typeof getPortalSubscription>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPortalSubscription>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPortalSubscriptionQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPortalSubscription>>> = ({ signal }) => getPortalSubscription({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPortalSubscription>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPortalSubscriptionQueryResult = NonNullable<Awaited<ReturnType<typeof getPortalSubscription>>>
+export type GetPortalSubscriptionQueryError = ErrorType<void>
+
+
+
+export function useGetPortalSubscription<TData = Awaited<ReturnType<typeof getPortalSubscription>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPortalSubscription>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPortalSubscriptionQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRenewPortalSubscriptionUrl = () => {
+
+
+
+
+  return `/api/portal/subscription/renew`
+}
+
+export const renewPortalSubscription = async ( options?: RequestInit): Promise<PortalRenewal> => {
+
+  return customFetch<PortalRenewal>(getRenewPortalSubscriptionUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRenewPortalSubscriptionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof renewPortalSubscription>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof renewPortalSubscription>>, TError,void, TContext> => {
+
+const mutationKey = ['renewPortalSubscription'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof renewPortalSubscription>>, void> = () => {
+
+
+          return  renewPortalSubscription(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RenewPortalSubscriptionMutationResult = NonNullable<Awaited<ReturnType<typeof renewPortalSubscription>>>
+
+    export type RenewPortalSubscriptionMutationError = ErrorType<void>
+
+    export const useRenewPortalSubscription = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof renewPortalSubscription>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof renewPortalSubscription>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRenewPortalSubscriptionMutationOptions(options));
+    }
+
+export const getGetPortalUsersUrl = () => {
+
+
+
+
+  return `/api/portal/users`
+}
+
+export const getPortalUsers = async ( options?: RequestInit): Promise<PortalUser[]> => {
+
+  return customFetch<PortalUser[]>(getGetPortalUsersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPortalUsersQueryKey = () => {
+    return [
+    `/api/portal/users`
+    ] as const;
+    }
+
+
+export const getGetPortalUsersQueryOptions = <TData = Awaited<ReturnType<typeof getPortalUsers>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPortalUsers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPortalUsersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPortalUsers>>> = ({ signal }) => getPortalUsers({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPortalUsers>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPortalUsersQueryResult = NonNullable<Awaited<ReturnType<typeof getPortalUsers>>>
+export type GetPortalUsersQueryError = ErrorType<void>
+
+
+
+export function useGetPortalUsers<TData = Awaited<ReturnType<typeof getPortalUsers>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPortalUsers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPortalUsersQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getInvitePortalUserUrl = () => {
+
+
+
+
+  return `/api/portal/users/invite`
+}
+
+export const invitePortalUser = async (inviteUserInput: InviteUserInput, options?: RequestInit): Promise<PortalUser> => {
+
+  return customFetch<PortalUser>(getInvitePortalUserUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(inviteUserInput)
+  }
+);}
+
+
+
+
+
+export const getInvitePortalUserMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof invitePortalUser>>, TError,{data: BodyType<InviteUserInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof invitePortalUser>>, TError,{data: BodyType<InviteUserInput>}, TContext> => {
+
+const mutationKey = ['invitePortalUser'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof invitePortalUser>>, {data: BodyType<InviteUserInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  invitePortalUser(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type InvitePortalUserMutationResult = NonNullable<Awaited<ReturnType<typeof invitePortalUser>>>
+    export type InvitePortalUserMutationBody = BodyType<InviteUserInput>
+    export type InvitePortalUserMutationError = ErrorType<void>
+
+    export const useInvitePortalUser = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof invitePortalUser>>, TError,{data: BodyType<InviteUserInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof invitePortalUser>>,
+        TError,
+        {data: BodyType<InviteUserInput>},
+        TContext
+      > => {
+      return useMutation(getInvitePortalUserMutationOptions(options));
+    }
 
 export const getTrackEventUrl = () => {
 

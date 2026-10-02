@@ -7,6 +7,9 @@
  */
 
 export * from './bdAvailability';
+export * from './company';
+export * from './companyBillingCycle';
+export * from './companyStatus';
 export * from './couponValidationInput';
 export * from './couponValidationInputBillingCycle';
 export * from './couponValidationResult';
@@ -15,11 +18,14 @@ export * from './demoRequestInput';
 export * from './demoRequestInputMode';
 export * from './demoSlot';
 export * from './healthStatus';
+export * from './inviteUserInput';
+export * from './invoice';
 export * from './lead';
 export * from './leadInput';
 export * from './moduleContent';
 export * from './moduleFeature';
 export * from './onlineOrder';
+export * from './onlineOrderGateway';
 export * from './orderInput';
 export * from './orderInputBillingCycle';
 export * from './orderInputGateway';
@@ -27,6 +33,13 @@ export * from './otpVerificationInput';
 export * from './otpVerificationResult';
 export * from './package';
 export * from './packagePrices';
+export * from './portalAccount';
+export * from './portalLoginInput';
+export * from './portalLoginResponse';
+export * from './portalRenewal';
+export * from './portalUser';
+export * from './portalUserRole';
+export * from './portalUserStatus';
 export * from './trackAck';
 export * from './trackEventInput';
 export * from './trackEventInputPreviousVariant';

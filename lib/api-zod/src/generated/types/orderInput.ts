@@ -13,11 +13,25 @@ export interface OrderInput {
   packageId: string;
   billingCycle: OrderInputBillingCycle;
   couponCode?: string;
+  /** @minLength 2 */
   company: string;
-  contactName?: string;
+  /** @minLength 2 */
+  contactName: string;
+  /** @pattern ^[^\s@]+@[^\s@]+\.[^\s@]+$ */
   email: string;
   phone?: string;
   gstin?: string;
-  state?: string;
+  /** @minLength 1 */
+  industry: string;
+  /** @minLength 2 */
+  country: string;
+  /** @minLength 2 */
+  state: string;
+  /** @minLength 2 */
+  city: string;
+  /** @minimum 1 */
+  employeeCount: number;
+  /** @minLength 8 */
+  password: string;
   gateway: OrderInputGateway;
 }

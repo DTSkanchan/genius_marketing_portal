@@ -5,6 +5,7 @@
  * GeniusPayHR Selling Website public API (prototype, mock Admin integration)
  * OpenAPI spec version: 0.1.0
  */
+import type { OnlineOrderGateway } from './onlineOrderGateway';
 
 export interface OnlineOrder {
   orderId: string;
@@ -19,7 +20,7 @@ export interface OnlineOrder {
   gst: number;
   discount: number;
   total: number;
-  gateway: string;
+  gateway: OnlineOrderGateway;
   /** @nullable */
   gatewayTxnId?: string | null;
   status: string;
@@ -28,4 +29,7 @@ export interface OnlineOrder {
   company?: string;
   email?: string;
   createdAt?: string;
+  /** @nullable */
+  companyId?: string | null;
+  employeeCount?: number;
 }

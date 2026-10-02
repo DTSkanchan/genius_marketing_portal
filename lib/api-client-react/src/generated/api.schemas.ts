@@ -177,7 +177,6 @@ export type OrderInputGateway = typeof OrderInputGateway[keyof typeof OrderInput
 
 export const OrderInputGateway = {
   razorpay: 'razorpay',
-  stripe: 'stripe',
 } as const;
 
 export interface OrderInput {
@@ -185,14 +184,35 @@ export interface OrderInput {
   packageId: string;
   billingCycle: OrderInputBillingCycle;
   couponCode?: string;
+  /** @minLength 2 */
   company: string;
-  contactName?: string;
+  /** @minLength 2 */
+  contactName: string;
+  /** @pattern ^[^\s@]+@[^\s@]+\.[^\s@]+$ */
   email: string;
   phone?: string;
   gstin?: string;
-  state?: string;
+  /** @minLength 1 */
+  industry: string;
+  /** @minLength 2 */
+  country: string;
+  /** @minLength 2 */
+  state: string;
+  /** @minLength 2 */
+  city: string;
+  /** @minimum 1 */
+  employeeCount: number;
+  /** @minLength 8 */
+  password: string;
   gateway: OrderInputGateway;
 }
+
+export type OnlineOrderGateway = typeof OnlineOrderGateway[keyof typeof OnlineOrderGateway];
+
+
+export const OnlineOrderGateway = {
+  razorpay: 'razorpay',
+} as const;
 
 export interface OnlineOrder {
   orderId: string;
@@ -207,7 +227,7 @@ export interface OnlineOrder {
   gst: number;
   discount: number;
   total: number;
-  gateway: string;
+  gateway: OnlineOrderGateway;
   /** @nullable */
   gatewayTxnId?: string | null;
   status: string;
@@ -216,6 +236,112 @@ export interface OnlineOrder {
   company?: string;
   email?: string;
   createdAt?: string;
+  /** @nullable */
+  companyId?: string | null;
+  employeeCount?: number;
+}
+
+export type PortalUserRole = typeof PortalUserRole[keyof typeof PortalUserRole];
+
+
+export const PortalUserRole = {
+  company_admin: 'company_admin',
+  billing_only: 'billing_only',
+} as const;
+
+export type PortalUserStatus = typeof PortalUserStatus[keyof typeof PortalUserStatus];
+
+
+export const PortalUserStatus = {
+  Active: 'Active',
+  Invited: 'Invited',
+} as const;
+
+export interface PortalUser {
+  userId: string;
+  companyId: string;
+  name: string;
+  /** @pattern ^[^\s@]+@[^\s@]+\.[^\s@]+$ */
+  email: string;
+  role: PortalUserRole;
+  status: PortalUserStatus;
+}
+
+export type CompanyBillingCycle = typeof CompanyBillingCycle[keyof typeof CompanyBillingCycle];
+
+
+export const CompanyBillingCycle = {
+  monthly: 'monthly',
+  quarterly: 'quarterly',
+  annual: 'annual',
+} as const;
+
+export type CompanyStatus = typeof CompanyStatus[keyof typeof CompanyStatus];
+
+
+export const CompanyStatus = {
+  Active: 'Active',
+  Expiring_Soon: 'Expiring Soon',
+  Expired: 'Expired',
+} as const;
+
+export interface Company {
+  companyId: string;
+  name: string;
+  industry: string;
+  country: string;
+  state: string;
+  city: string;
+  /** @minimum 1 */
+  employeeCount: number;
+  packageId: string;
+  packageName: string;
+  billingCycle: CompanyBillingCycle;
+  startDate: string;
+  endDate: string;
+  status: CompanyStatus;
+}
+
+export interface Invoice {
+  invoiceId: string;
+  orderId: string;
+  companyId: string;
+  gross: number;
+  discount: number;
+  gst: number;
+  total: number;
+  status: string;
+  issuedAt: string;
+}
+
+export interface PortalLoginInput {
+  /** @pattern ^[^\s@]+@[^\s@]+\.[^\s@]+$ */
+  email: string;
+  /** @minLength 1 */
+  password: string;
+}
+
+export interface PortalAccount {
+  user: PortalUser;
+  company: Company;
+}
+
+export interface PortalLoginResponse {
+  token: string;
+  user: PortalUser;
+  company: Company;
+}
+
+export interface PortalRenewal {
+  orderId: string;
+}
+
+export interface InviteUserInput {
+  /** @minLength 2 */
+  name: string;
+  /** @pattern ^[^\s@]+@[^\s@]+\.[^\s@]+$ */
+  email: string;
+  role: PortalUserRole;
 }
 
 export type TrackEventInputTheme = typeof TrackEventInputTheme[keyof typeof TrackEventInputTheme];

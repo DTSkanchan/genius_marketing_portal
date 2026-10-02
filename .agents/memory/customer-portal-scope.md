@@ -1,0 +1,10 @@
+---
+name: Customer portal prototype scope
+description: Agreed limits for self-registration and the customer portal prototype.
+---
+
+The approved self-registration work includes company setup, simulated payment and printable invoices, login, renewal, and Company Admin/Billing Only access. Policy Configuration and Client Portal Theme Management are explicitly outside this scope: do not add screens, fields, or stubs for them.
+
+**Why:** Genius requested a bounded prototype for an agreed work estimate, not a complete customer administration platform. Real portal emails, GST-compliant PDF invoices, password recovery, MFA, and production authentication were also deliberately excluded.
+
+**How to apply:** Preserve these limits for fixes and follow-ups to the prototype unless the user explicitly authorizes new scope. Reuse checkout and the existing orders/payment flow; leave other marketing pages and themes alone during portal work.

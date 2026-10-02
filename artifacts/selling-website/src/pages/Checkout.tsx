@@ -1,17 +1,24 @@
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useState } from 'react';
-import { useLocation } from 'wouter';
-import { useGetPackages, useValidateCoupon, useCreateOrder, usePayOrder, useGetOrder, getGetOrderQueryKey } from '@workspace/api-client-react';
+import { Link } from 'wouter';
+import { useQueryClient } from '@tanstack/react-query';
+import { useGetPackages, useValidateCoupon, useCreateOrder, usePayOrder, useGetOrder, getGetOrderQueryKey, type OnlineOrder } from '@workspace/api-client-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { CheckCircle, ShieldCheck, Download, Lock, Building, User, Mail, Phone, CreditCard } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
+import { InvoiceSheet } from '@/pages/portal/InvoiceSheet';
+import { authRequest, getToken, statusOf, errMessage, useLogout, useLogoutOn401 } from '@/pages/portal/portalAuth';
+
+const INDUSTRIES = ['Information Technology', 'Manufacturing', 'Retail', 'Healthcare', 'Education', 'Financial Services', 'Logistics', 'Hospitality', 'Other'];
+const MONTHS = { monthly: 1, quarterly: 3, annual: 12 } as const;
+type Cycle = keyof typeof MONTHS;
 
 const checkoutSchema = z.object({
   company: z.string().min(2, "Company required"),
@@ -19,44 +26,88 @@ const checkoutSchema = z.object({
   email: z.string().email("Valid email required"),
   phone: z.string().min(10, "Phone required"),
   gstin: z.string().optional(),
+  industry: z.string().min(1, "Industry required"),
+  country: z.string().min(2, "Country required"),
   state: z.string().min(2, "State required for GST"),
-  gateway: z.enum(['razorpay', 'stripe'])
-});
+  city: z.string().min(2, "City required"),
+  employeeCount: z.number({ invalid_type_error: "Enter a number" }).int("Whole number").min(1, "At least 1"),
+  password: z.string().min(8, "At least 8 characters"),
+  confirmPassword: z.string(),
+  gateway: z.literal('razorpay')
+}).refine((d) => d.password === d.confirmPassword, { path: ['confirmPassword'], message: "Passwords do not match" });
 
 export default function Checkout() {
-  const [location] = useLocation();
+  const logout = useLogout();
+  const qc = useQueryClient();
   const searchParams = new URLSearchParams(window.location.search);
   const packageId = searchParams.get('packageId');
-  const initialCycle = (searchParams.get('cycle') as 'monthly' | 'quarterly' | 'annual') || 'annual';
+  const urlCycle = (searchParams.get('cycle') as Cycle) || 'annual';
+  const renewalOrderId = searchParams.get('renewal') === 'true' ? searchParams.get('orderId') : null;
+  const isRenewal = !!renewalOrderId;
+  const token = getToken();
 
   const { data: packages, isLoading } = useGetPackages();
   const validateCoupon = useValidateCoupon();
   const createOrder = useCreateOrder();
-  const payOrder = usePayOrder();
+  const payOrder = usePayOrder({ request: isRenewal ? authRequest(token) : undefined });
 
   const [coupon, setCoupon] = useState('');
   const [discountPct, setDiscountPct] = useState(0);
-  const [orderId, setOrderId] = useState<string | null>(null);
-  const [step, setStep] = useState<'details' | 'payment' | 'success'>('details');
+  const [couponMessage, setCouponMessage] = useState<string | null>(null);
+  const [createdOrder, setCreatedOrder] = useState<OnlineOrder | null>(null);
+  const [paidOrder, setPaidOrder] = useState<OnlineOrder | null>(null);
+  const [step, setStep] = useState<'details' | 'payment' | 'success'>(isRenewal ? 'payment' : 'details');
+  const [invoiceOpen, setInvoiceOpen] = useState(false);
+  const [payError, setPayError] = useState<string | null>(null);
+  const [registeredEmail, setRegisteredEmail] = useState('');
 
-  const { data: finalOrder } = useGetOrder(orderId || '', { query: { enabled: !!orderId && step === 'success', queryKey: getGetOrderQueryKey(orderId || '') }});
+  const renewalQuery = useGetOrder(renewalOrderId || '', {
+    query: { enabled: isRenewal && !!token, queryKey: getGetOrderQueryKey(renewalOrderId || ''), retry: false },
+    request: authRequest(token),
+  });
+  const renewalOrder = renewalQuery.data ?? null;
+  useLogoutOn401(renewalQuery.error, payOrder.error);
 
   const form = useForm<z.infer<typeof checkoutSchema>>({
     resolver: zodResolver(checkoutSchema),
-    defaultValues: { company: '', contactName: '', email: '', phone: '', gstin: '', state: '', gateway: 'razorpay' }
+    defaultValues: { company: '', contactName: '', email: '', phone: '', gstin: '', industry: '', country: 'India', state: '', city: '', employeeCount: 1, password: '', confirmPassword: '', gateway: 'razorpay' }
   });
+  const watchedCount = form.watch('employeeCount');
 
-  const selectedPackage = packages?.find(p => p.id === packageId);
+  const shell = (node: React.ReactNode) => <AppLayout><div className="flex justify-center px-4 py-40 text-center">{node}</div></AppLayout>;
 
-  if (isLoading || !selectedPackage) {
-    return <AppLayout><div className="flex justify-center py-40 animate-pulse"><div className="w-16 h-16 rounded-full border-4 border-slate-200 border-t-[var(--color-core-hr)] animate-spin" /></div></AppLayout>;
+  if (isRenewal) {
+    if (!token) { return shell(<div data-testid="text-renewal-error"><p className="mb-4 font-semibold">Please sign in to the portal to renew.</p><Link href="/portal/login" className="font-bold underline">Go to portal login</Link></div>); }
+    if (renewalQuery.isError) {
+      const st = statusOf(renewalQuery.error);
+      if (st === 401) return null;
+      return shell(<div data-testid="text-renewal-error"><p className="mb-4 font-semibold">{st === 403 ? 'Only a Company Admin can renew this subscription.' : 'This renewal order could not be found.'}</p><Link href="/portal/subscription" className="font-bold underline">Back to subscription</Link></div>);
+    }
+    if (renewalQuery.isLoading || !renewalOrder) return shell(<div className="h-16 w-16 animate-spin rounded-full border-4 border-slate-200 border-t-[var(--color-core-hr)]" />);
+    if (!renewalOrder.companyId) return shell(<div data-testid="text-renewal-error"><p className="mb-4 font-semibold">This order is not a renewal for an existing company.</p><Link href="/portal/subscription" className="font-bold underline">Back to subscription</Link></div>);
+  }
+  if (isLoading) {
+    return shell(<div className="h-16 w-16 animate-spin rounded-full border-4 border-slate-200 border-t-[var(--color-core-hr)]" />);
   }
 
-  const basePrice = selectedPackage.prices[initialCycle] || 0;
-  const discountAmt = basePrice * (discountPct / 100);
-  const taxableAmt = basePrice - discountAmt;
-  const gstAmt = taxableAmt * 0.18;
-  const totalAmt = taxableAmt + gstAmt;
+  const activePackageId = isRenewal ? renewalOrder!.packageId : packageId;
+  const selectedPackage = packages?.find(p => p.id === activePackageId);
+  if (!selectedPackage) {
+    return shell(<div data-testid="text-package-error"><p className="mb-4 font-semibold">We could not find that package.</p><Link href="/pricing" className="font-bold underline">Back to pricing</Link></div>);
+  }
+  const cycle: Cycle = isRenewal ? ((renewalOrder!.billingCycle as Cycle) in MONTHS ? (renewalOrder!.billingCycle as Cycle) : 'annual') : (urlCycle in MONTHS ? urlCycle : 'annual');
+
+  const activeOrder = paidOrder ?? (isRenewal ? renewalOrder : createdOrder);
+  const showOrder = step !== 'details' && !!activeOrder;
+  const count = Number.isFinite(watchedCount) && watchedCount >= 1 ? watchedCount : 1;
+  const unitPrice = selectedPackage.prices[cycle] || 0;
+  const previewGross = unitPrice * count * MONTHS[cycle];
+  const previewDiscount = Math.round(previewGross * (discountPct / 100));
+  const previewGst = Math.round((previewGross - previewDiscount) * 0.18);
+  const basePrice = showOrder ? activeOrder!.gross : previewGross;
+  const discountAmt = showOrder ? activeOrder!.discount : previewDiscount;
+  const gstAmt = showOrder ? activeOrder!.gst : previewGst;
+  const totalAmt = showOrder ? activeOrder!.total : previewGross - previewDiscount + previewGst;
 
   const formatPrice = (amount: number) => {
     return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(amount);
@@ -64,13 +115,15 @@ export default function Checkout() {
 
   const handleApplyCoupon = () => {
     if (!coupon) return;
+    setCouponMessage(null);
     validateCoupon.mutate({
-      data: { code: coupon, packageId: selectedPackage.id, billingCycle: initialCycle }
+      data: { code: coupon, packageId: selectedPackage.id, billingCycle: cycle }
     }, {
       onSuccess: (res) => {
-        if (res.valid) setDiscountPct(res.discountPercent);
-        else alert(res.message);
-      }
+        setDiscountPct(res.valid ? res.discountPercent : 0);
+        setCouponMessage(res.message);
+      },
+      onError: (error) => setCouponMessage(errMessage(error, 'The coupon could not be checked. Please try again.')),
     });
   };
 
@@ -78,15 +131,20 @@ export default function Checkout() {
     createOrder.mutate({
       data: {
         packageId: selectedPackage.id,
-        billingCycle: initialCycle,
+        billingCycle: cycle,
         couponCode: discountPct > 0 ? coupon : undefined,
         company: data.company,
         contactName: data.contactName,
         email: data.email,
         phone: data.phone,
         gstin: data.gstin,
+        industry: data.industry,
+        country: data.country,
         state: data.state,
-        gateway: data.gateway
+        city: data.city,
+        employeeCount: data.employeeCount,
+        password: data.password,
+        gateway: 'razorpay'
       }
     }, {
       onSuccess: (res) => {
@@ -94,27 +152,36 @@ export default function Checkout() {
           theme: analyticsTheme(null),
           location: 'checkout_details',
           package_id: selectedPackage.id,
-          billing_cycle: initialCycle,
+          billing_cycle: cycle,
           mode: data.gateway,
         });
-        setOrderId(res.orderId);
+        setCreatedOrder(res);
+        setRegisteredEmail(data.email);
         setStep('payment');
       }
     });
   };
 
   const simulatePayment = () => {
-    if (!orderId) return;
-    payOrder.mutate({ orderId }, {
-      onSuccess: () => {
+    const oid = isRenewal ? renewalOrderId : createdOrder?.orderId;
+    if (!oid) return;
+    setPayError(null);
+    payOrder.mutate({ orderId: oid }, {
+      onSuccess: (res) => {
         trackAnalyticsEvent('payment_completed', {
           theme: analyticsTheme(null),
           location: 'checkout_payment',
           package_id: selectedPackage.id,
-          billing_cycle: initialCycle,
-          mode: form.getValues().gateway,
+          billing_cycle: cycle,
+          mode: 'razorpay',
         });
+        if (isRenewal) qc.removeQueries({ predicate: (q) => String(q.queryKey[0] ?? '').startsWith('/api/portal') });
+        setPaidOrder(res);
         setStep('success');
+      },
+      onError: (e) => {
+        if (isRenewal && statusOf(e) === 401) { logout(); return; }
+        setPayError(errMessage(e, 'Payment could not be completed. Please try again.'));
       }
     });
   };
@@ -151,28 +218,34 @@ export default function Checkout() {
                 <CheckCircle className="w-16 h-16 text-[var(--color-attendance)] relative z-10" />
               </div>
               <h2 className="font-display text-5xl font-extrabold mb-6 text-foreground">Welcome aboard!</h2>
-              <p className="text-muted-foreground mb-12 text-xl leading-relaxed">Your subscription to <strong className="text-foreground">{selectedPackage.name}</strong> is active. We've sent your receipt and admin credentials to your email.</p>
+              <p className="text-muted-foreground mb-12 text-xl leading-relaxed">Your subscription to <strong className="text-foreground">{selectedPackage.name}</strong> is active. This is a prototype: no email or receipt is sent. Your invoice is available as a printable view below and in the customer portal.</p>
 
-              {finalOrder && (
+              {paidOrder && (
                 <div className="bg-muted p-8 rounded-3xl text-left mb-12 border border-border shadow-inner">
                   <div className="flex justify-between py-4 border-b border-border">
                     <span className="text-muted-foreground font-medium">Order Reference</span>
-                    <span className="font-mono font-bold text-foreground">{finalOrder.orderId}</span>
+                    <span className="font-mono font-bold text-foreground">{paidOrder.orderId}</span>
                   </div>
                   <div className="flex justify-between py-4 border-b border-border">
                     <span className="text-muted-foreground font-medium">Amount Paid</span>
-                    <span className="font-bold text-xl text-[var(--color-core-hr)]">{formatPrice(finalOrder.total)}</span>
+                    <span className="font-bold text-xl text-[var(--color-core-hr)]">{formatPrice(paidOrder.total)}</span>
                   </div>
                   <div className="flex justify-between py-4">
                     <span className="text-muted-foreground font-medium">Payment Gateway Txn</span>
-                    <span className="font-mono text-sm text-muted-foreground">{finalOrder.gatewayTxnId || 'N/A'}</span>
+                    <span className="font-mono text-sm text-muted-foreground">{paidOrder.gatewayTxnId || 'N/A'}</span>
                   </div>
                 </div>
               )}
 
-              <Button size="lg" className="w-full h-16 rounded-2xl font-bold text-lg bg-slate-900 dark:bg-white text-white dark:text-foreground shadow-xl hover:-translate-y-0.5 transition-transform">
-                <Download className="w-5 h-5 mr-2" /> Download Tax Invoice
+              <Button size="lg" onClick={() => setInvoiceOpen(true)} data-testid="button-view-invoice" className="w-full h-16 rounded-2xl font-bold text-lg bg-slate-900 dark:bg-white text-white dark:text-foreground shadow-xl hover:-translate-y-0.5 transition-transform">
+                <Download className="w-5 h-5 mr-2" /> View Printable Tax Invoice
               </Button>
+              <div className="mt-6 space-y-3">
+                {!isRenewal && registeredEmail && <p className="text-sm text-muted-foreground">Portal login email: <strong className="text-foreground" data-testid="text-registered-email">{registeredEmail}</strong></p>}
+                {isRenewal && <Link href="/portal/subscription" className="block font-bold underline" data-testid="link-portal-subscription">Back to your subscription</Link>}
+                <Link href={isRenewal ? '/portal/login' : `/portal/login?email=${encodeURIComponent(registeredEmail)}`} className="block font-bold underline text-[var(--color-core-hr)]" data-testid="link-portal-login">Go to Customer Portal login</Link>
+              </div>
+              {paidOrder && <InvoiceSheet data={invoiceOpen ? { invoiceNo: `INV-${paidOrder.orderId}`, orderId: paidOrder.orderId, issuedAt: paidOrder.createdAt, company: paidOrder.company, gross: paidOrder.gross, discount: paidOrder.discount, gst: paidOrder.gst, total: paidOrder.total, status: 'Paid' } : null} onClose={() => setInvoiceOpen(false)} />}
             </div>
           ) : (
             <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
@@ -241,29 +314,66 @@ export default function Checkout() {
                         </div>
 
                         <div className="border-t border-border pt-8">
-                          <h4 className="font-display text-2xl font-bold mb-6 text-foreground">Payment Method</h4>
-                          <FormField control={form.control} name="gateway" render={({ field }) => (
-                            <FormItem>
-                              <FormControl>
-                                <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col sm:flex-row gap-4">
-                                  <FormItem className="flex items-center space-x-3 space-y-0 border-2 border-border p-5 rounded-2xl flex-1 cursor-pointer hover:bg-muted dark:hover:bg-slate-800/50 has-[[data-state=checked]]:border-[var(--color-core-hr)] has-[[data-state=checked]]:bg-[var(--color-core-hr)]/5 transition-all">
-                                    <FormControl><RadioGroupItem value="razorpay" /></FormControl>
-                                    <div className="flex flex-col">
-                                      <FormLabel className="font-bold text-foreground cursor-pointer text-lg">Razorpay</FormLabel>
-                                      <span className="text-xs text-muted-foreground font-medium mt-1">For Indian Cards/UPI/Netbanking</span>
-                                    </div>
-                                  </FormItem>
-                                  <FormItem className="flex items-center space-x-3 space-y-0 border-2 border-border p-5 rounded-2xl flex-1 cursor-pointer hover:bg-muted has-[[data-state=checked]]:border-[var(--color-payroll)] has-[[data-state=checked]]:bg-[var(--color-payroll)]/5 transition-all">
-                                    <FormControl><RadioGroupItem value="stripe" /></FormControl>
-                                    <div className="flex flex-col">
-                                      <FormLabel className="font-bold text-foreground cursor-pointer text-lg">Stripe</FormLabel>
-                                      <span className="text-xs text-muted-foreground font-medium mt-1">For International Cards</span>
-                                    </div>
-                                  </FormItem>
-                                </RadioGroup>
-                              </FormControl>
-                            </FormItem>
-                          )} />
+                          <h4 className="font-display text-2xl font-bold mb-6 text-foreground">Company Setup</h4>
+                          <div className="grid md:grid-cols-2 gap-6">
+                            <FormField control={form.control} name="industry" render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-foreground font-semibold">Industry *</FormLabel>
+                                <Select onValueChange={field.onChange} value={field.value}>
+                                  <FormControl><SelectTrigger className="h-14 rounded-xl bg-muted border-border" data-testid="select-industry"><SelectValue placeholder="Select industry" /></SelectTrigger></FormControl>
+                                  <SelectContent>{INDUSTRIES.map((i) => <SelectItem key={i} value={i}>{i}</SelectItem>)}</SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )} />
+                            <FormField control={form.control} name="employeeCount" render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-foreground font-semibold">Employee Count *</FormLabel>
+                                <FormControl><Input className="h-14 rounded-xl bg-muted border-border" type="number" min={1} step={1} data-testid="input-employeeCount" value={Number.isFinite(field.value) ? field.value : ''} onChange={(e) => field.onChange(e.target.value === '' ? NaN : Number(e.target.value))} /></FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )} />
+                            <FormField control={form.control} name="country" render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-foreground font-semibold">Country *</FormLabel>
+                                <FormControl><Input className="h-14 rounded-xl bg-muted border-border"  data-testid="input-country" {...field} /></FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )} />
+                            <FormField control={form.control} name="city" render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-foreground font-semibold">City *</FormLabel>
+                                <FormControl><Input className="h-14 rounded-xl bg-muted border-border"  data-testid="input-city" {...field} /></FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )} />
+                          </div>
+                        </div>
+
+                        <div className="border-t border-border pt-8">
+                          <h4 className="font-display text-2xl font-bold mb-2 text-foreground">Portal Password</h4>
+                          <p className="text-sm text-muted-foreground mb-6">Used with your billing email to sign in to the Customer Portal. Prototype only: use a test password. Accounts reset when the mock API restarts.</p>
+                          <div className="grid md:grid-cols-2 gap-6">
+                            <FormField control={form.control} name="password" render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-foreground font-semibold">Password *</FormLabel>
+                                <FormControl><Input className="h-14 rounded-xl bg-muted border-border" type="password" data-testid="input-password" {...field} /></FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )} />
+                            <FormField control={form.control} name="confirmPassword" render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-foreground font-semibold">Confirm Password *</FormLabel>
+                                <FormControl><Input className="h-14 rounded-xl bg-muted border-border" type="password" data-testid="input-confirmPassword" {...field} /></FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )} />
+                          </div>
+                        </div>
+
+                        <div className="border-t border-border pt-8">
+                          <h4 className="font-display text-2xl font-bold mb-2 text-foreground">Payment Method</h4>
+                          <p className="text-sm font-medium text-muted-foreground">Razorpay (test mode) for Indian Cards, UPI and Netbanking.</p>
                         </div>
                       </form>
                     </Form>
@@ -277,12 +387,13 @@ export default function Checkout() {
                     </div>
                     <h3 className="font-display text-4xl font-extrabold mb-6 text-foreground">Secure Payment Gateway</h3>
                     <p className="text-muted-foreground mb-12 max-w-md mx-auto text-lg leading-relaxed">
-                      You are about to process a test payment via <strong className="text-foreground capitalize">{form.getValues().gateway}</strong>. No real charges will be made.
+                      You are about to process a test payment via <strong className="text-foreground">Razorpay</strong>. No real charges will be made.
                     </p>
 
                     <Button size="lg" className="w-full max-w-sm h-16 text-lg rounded-2xl font-bold bg-[var(--color-core-hr)] hover:bg-[var(--color-core-hr)]/90 text-white border-0 shadow-xl shadow-[var(--color-core-hr)]/25 hover:-translate-y-0.5 transition-transform" onClick={simulatePayment} disabled={payOrder.isPending}>
                       {payOrder.isPending ? "Processing..." : `Pay ${formatPrice(totalAmt)}`}
                     </Button>
+                    {payError && <p role="alert" className="mt-4 text-sm font-semibold text-red-700" data-testid="text-pay-error">{payError}</p>}
                   </div>
                 )}
               </div>
@@ -297,18 +408,21 @@ export default function Checkout() {
                   <div className="bg-muted p-6 rounded-2xl border border-border mb-8 flex justify-between items-center shadow-inner">
                     <div>
                       <div className="font-bold text-xl text-foreground mb-1">{selectedPackage.name}</div>
-                      <div className="text-sm font-semibold text-[var(--color-core-hr)] uppercase tracking-wider">{initialCycle} billing</div>
+                      <div className="text-sm font-semibold text-[var(--color-core-hr)] uppercase tracking-wider">{cycle} billing{!showOrder ? ` · ${count} employees` : ''}</div>
                     </div>
                     <div className="text-right">
-                      <div className="font-bold text-2xl text-foreground">{formatPrice(basePrice)}</div>
+                      <div className="font-bold text-2xl text-foreground">{formatPrice(totalAmt)}</div>
                     </div>
                   </div>
 
                   {step === 'details' && (
                     <div className="flex gap-3 mb-8 pb-8 border-b border-border">
-                      <Input className="h-14 rounded-xl bg-muted border-border text-lg" placeholder="Promo code" value={coupon} onChange={(e) => setCoupon(e.target.value)} />
+                      <Input className="h-14 rounded-xl bg-muted border-border text-lg" placeholder="Promo code" value={coupon} onChange={(e) => { setCoupon(e.target.value); setDiscountPct(0); }} />
                       <Button className="h-14 px-8 rounded-xl font-bold bg-muted text-foreground hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" onClick={handleApplyCoupon}>Apply</Button>
                     </div>
+                  )}
+                  {step === 'details' && couponMessage && (
+                    <p className="mb-4 text-sm text-muted-foreground" role="status">{couponMessage}</p>
                   )}
 
                   <div className="space-y-5 text-base mb-8 pb-8 border-b border-border">
@@ -316,9 +430,9 @@ export default function Checkout() {
                       <span>Subtotal</span>
                       <span className="text-foreground font-bold">{formatPrice(basePrice)}</span>
                     </div>
-                    {discountPct > 0 && (
+                    {discountAmt > 0 && (
                       <div className="flex justify-between font-bold text-[var(--color-attendance)] bg-[var(--color-attendance)]/10 p-3 rounded-xl">
-                        <span>Discount ({discountPct}%)</span>
+                        <span>Discount{!showOrder ? ` (${discountPct}%)` : ''}</span>
                         <span>-{formatPrice(discountAmt)}</span>
                       </div>
                     )}
@@ -338,9 +452,14 @@ export default function Checkout() {
                       {createOrder.isPending ? "Processing..." : "Continue to Secure Payment"}
                     </Button>
                   )}
+                  {step === 'details' && createOrder.error && (
+                    <p role="alert" className="mt-4 text-sm font-semibold text-red-700" data-testid="text-order-error">
+                      {errMessage(createOrder.error, 'The order could not be created. Please try again.')}
+                    </p>
+                  )}
 
                   <div className="mt-8 flex items-center justify-center gap-2 text-xs font-bold text-muted-foreground bg-muted/50 py-4 rounded-xl border border-border">
-                    <ShieldCheck className="w-5 h-5 text-[var(--color-attendance)]" /> AES-256 Encrypted Checkout
+                    <ShieldCheck className="w-5 h-5 text-[var(--color-attendance)]" /> Prototype checkout · No real charges
                   </div>
                 </div>
               </div>

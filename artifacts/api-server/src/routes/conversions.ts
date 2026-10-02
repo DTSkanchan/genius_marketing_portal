@@ -15,8 +15,13 @@ import {
   GetOrderResponse,
   TrackEventBody,
   TrackEventResponse,
+  type OrderInput,
+  type OnlineOrder,
 } from "@workspace/api-zod";
 import { packages, coupons } from "../lib/mockData";
+import {
+  companies, portalUsers, invoices, addBillingMonths, BILLING_MONTHS, portalAccount,
+} from "../lib/portalData";
 
 const router: IRouter = Router();
 
@@ -31,14 +36,64 @@ type TrialRecord = {
   trialDays: number;
   createdAt: string;
 };
-type OrderRecord = Record<string, unknown> & { orderId: string; status: string };
+type OrderDetails = Omit<OrderInput, "password"> & { password?: string };
+export type OrderRecord = Omit<OnlineOrder, keyof OrderDetails> & Omit<OrderDetails, "leadId" | "couponCode"> & {
+  leadId: string | null;
+  couponCode: string | null;
+  packageName: string;
+  companyId: string | null;
+  isRenewal: boolean;
+};
 
 const leads = new Map<string, unknown>();
 const trials = new Map<string, TrialRecord>();
-const orders = new Map<string, OrderRecord>();
+export const orders = new Map<string, OrderRecord>();
 
 const MOCK_OTP = "123456";
 const GST_RATE = 0.18;
+
+export function createPendingOrder(data: OrderDetails, companyId: string | null = null): OrderRecord {
+  const pkg = packages.find((p) => p.id === data.packageId);
+  if (!pkg || pkg.tier === "custom") throw new Error("This package is not available for online checkout.");
+  if (!Number.isInteger(data.employeeCount) || data.employeeCount < 1) {
+    throw new Error("Employee Count must be a whole number of at least 1.");
+  }
+  const limit = Number(pkg.employeeLimits.match(/\d+/)?.[0]);
+  if (limit && data.employeeCount > limit) {
+    throw new Error(`${pkg.name} supports ${pkg.employeeLimits.toLowerCase()}. Choose a suitable package.`);
+  }
+  const gross = pkg.prices[data.billingCycle] * data.employeeCount * BILLING_MONTHS[data.billingCycle];
+  const code = data.couponCode?.trim().toUpperCase();
+  const discountPercent = code ? coupons[code] ?? 0 : 0;
+  const discount = Math.round(gross * discountPercent / 100);
+  const gst = Math.round((gross - discount) * GST_RATE);
+  const order: OrderRecord = {
+    ...data,
+    email: data.email.trim().toLowerCase(),
+    orderId: `ord-${randomUUID()}`,
+    leadId: data.leadId ?? null,
+    companyId,
+    isRenewal: companyId !== null,
+    packageName: pkg.name,
+    couponCode: code && discountPercent > 0 ? code : null,
+    gross, discount, gst, total: gross - discount + gst,
+    gateway: "razorpay",
+    gatewayTxnId: null,
+    status: "Pending Payment",
+    invoiceUrl: null,
+    createdAt: new Date().toISOString(),
+  };
+  orders.set(order.orderId, order);
+  return order;
+}
+
+function renewalAccess(req: Parameters<typeof portalAccount>[0], order: OrderRecord): number | null {
+  if (!order.isRenewal) return null;
+  const account = portalAccount(req);
+  if (!account) return 401;
+  if (account.company.companyId !== order.companyId || account.user.role !== "company_admin") return 403;
+  return null;
+}
 
 router.post("/leads", async (req, res): Promise<void> => {
   const parsed = CreateLeadBody.safeParse(req.body);
@@ -147,42 +202,18 @@ router.post("/orders", async (req, res): Promise<void> => {
     res.status(400).json({ error: "Custom enterprise plans are handled via Contact Sales." });
     return;
   }
-  const cycle = parsed.data.billingCycle;
-  const perEmployee = pkg.prices[cycle];
-  const months = cycle === "monthly" ? 1 : cycle === "quarterly" ? 3 : 12;
-  // Prototype pricing: flat 100-employee assumption for gross computation.
-  const gross = perEmployee * 100 * months;
-  let discountPercent = 0;
-  const code = parsed.data.couponCode?.trim().toUpperCase();
-  if (code) {
-    discountPercent = coupons[code] ?? 0;
+  const email = parsed.data.email.trim().toLowerCase();
+  if ([...portalUsers.values()].some((user) => user.email === email)) {
+    res.status(409).json({ error: "This email already has a portal account. Please log in to renew." });
+    return;
   }
-  const discount = Math.round(gross * (discountPercent / 100));
-  const taxable = gross - discount;
-  const gst = Math.round(taxable * GST_RATE);
-  const total = taxable + gst;
-  const orderId = `ord-${randomUUID().slice(0, 8)}`;
-  const order: OrderRecord = {
-    orderId,
-    leadId: parsed.data.leadId ?? null,
-    packageId: pkg.id,
-    packageName: pkg.name,
-    billingCycle: cycle,
-    couponCode: code && discountPercent > 0 ? code : null,
-    gross,
-    gst,
-    discount,
-    total,
-    gateway: parsed.data.gateway,
-    gatewayTxnId: null,
-    status: "Pending Payment",
-    invoiceUrl: null,
-    company: parsed.data.company,
-    email: parsed.data.email,
-    createdAt: new Date().toISOString(),
-  };
-  orders.set(orderId, order);
-  res.status(201).json(CreateOrderResponse.parse(order));
+  try {
+    const order = createPendingOrder({ ...parsed.data, email });
+    // Parsing the response removes password and all other internal-only fields.
+    res.status(201).json(CreateOrderResponse.parse(order));
+  } catch (error) {
+    res.status(400).json({ error: error instanceof Error ? error.message : "Invalid order." });
+  }
 });
 
 router.post("/orders/:orderId/pay", async (req, res): Promise<void> => {
@@ -193,7 +224,52 @@ router.post("/orders/:orderId/pay", async (req, res): Promise<void> => {
     res.status(404).json({ error: "Order not found" });
     return;
   }
+  const access = renewalAccess(req, order);
+  if (access) {
+    res.status(access).json({ error: "Log in as this company's admin to pay its renewal order." });
+    return;
+  }
   if (order.status !== "Paid") {
+    const now = new Date().toISOString();
+    if (!order.companyId) {
+      if ([...portalUsers.values()].some((user) => user.email === order.email)) {
+        res.status(409).json({ error: "This email already has a portal account. Log in to renew instead." });
+        return;
+      }
+      if (!order.password) {
+        res.status(400).json({ error: "The registration password is missing. Please create a new order." });
+        return;
+      }
+      const companyId = `co-${randomUUID()}`;
+      companies.set(companyId, {
+        companyId, name: order.company, industry: order.industry, country: order.country,
+        state: order.state, city: order.city, employeeCount: order.employeeCount,
+        packageId: order.packageId, packageName: order.packageName,
+        billingCycle: order.billingCycle, startDate: now,
+        endDate: addBillingMonths(now, order.billingCycle), status: "Active",
+      });
+      const userId = `usr-${randomUUID()}`;
+      portalUsers.set(userId, {
+        userId, companyId, name: order.contactName, email: order.email,
+        role: "company_admin", password: order.password, status: "Active",
+      });
+      order.companyId = companyId;
+      delete order.password;
+    } else {
+      const company = companies.get(order.companyId);
+      if (!company) {
+        res.status(404).json({ error: "The renewal company no longer exists." });
+        return;
+      }
+      company.endDate = addBillingMonths(company.endDate, order.billingCycle);
+      company.status = "Active";
+    }
+    const invoiceId = `inv-${randomUUID()}`;
+    invoices.set(invoiceId, {
+      invoiceId, orderId: order.orderId, companyId: order.companyId,
+      gross: order.gross, discount: order.discount, gst: order.gst, total: order.total,
+      status: "Paid", issuedAt: now,
+    });
     order.status = "Paid";
     order["gatewayTxnId"] = `txn_${randomUUID().replace(/-/g, "").slice(0, 16)}`;
     order["invoiceUrl"] = `/api/orders/${order.orderId}`;
@@ -208,6 +284,11 @@ router.get("/orders/:orderId", async (req, res): Promise<void> => {
   const order = orderId ? orders.get(orderId) : undefined;
   if (!order) {
     res.status(404).json({ error: "Order not found" });
+    return;
+  }
+  const access = renewalAccess(req, order);
+  if (access) {
+    res.status(access).json({ error: "Log in as this company's admin to view its renewal order." });
     return;
   }
   res.json(GetOrderResponse.parse(order));

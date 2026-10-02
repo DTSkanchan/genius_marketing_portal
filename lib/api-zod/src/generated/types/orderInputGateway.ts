@@ -11,5 +11,4 @@ export type OrderInputGateway = typeof OrderInputGateway[keyof typeof OrderInput
 
 export const OrderInputGateway = {
   razorpay: 'razorpay',
-  stripe: 'stripe',
 } as const;

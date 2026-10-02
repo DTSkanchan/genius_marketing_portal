@@ -186,18 +186,40 @@ export const VerifyTrialOtpResponse = zod.object({
 /**
  * @summary Create an order with GST computation (test-mode payment)
  */
+export const createOrderBodyCompanyMin = 2;
+
+export const createOrderBodyContactNameMin = 2;
+
+export const createOrderBodyEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+
+export const createOrderBodyCountryMin = 2;
+
+export const createOrderBodyStateMin = 2;
+
+export const createOrderBodyCityMin = 2;
+
+
+export const createOrderBodyPasswordMin = 8;
+
+
+
 export const CreateOrderBody = zod.object({
   "leadId": zod.string().optional(),
   "packageId": zod.string(),
   "billingCycle": zod.enum(['monthly', 'quarterly', 'annual']),
   "couponCode": zod.string().optional(),
-  "company": zod.string(),
-  "contactName": zod.string().optional(),
-  "email": zod.string(),
+  "company": zod.string().min(createOrderBodyCompanyMin),
+  "contactName": zod.string().min(createOrderBodyContactNameMin),
+  "email": zod.string().regex(createOrderBodyEmailRegExp),
   "phone": zod.string().optional(),
   "gstin": zod.string().optional(),
-  "state": zod.string().optional(),
-  "gateway": zod.enum(['razorpay', 'stripe'])
+  "industry": zod.string().min(1),
+  "country": zod.string().min(createOrderBodyCountryMin),
+  "state": zod.string().min(createOrderBodyStateMin),
+  "city": zod.string().min(createOrderBodyCityMin),
+  "employeeCount": zod.number().min(1),
+  "password": zod.string().min(createOrderBodyPasswordMin),
+  "gateway": zod.enum(['razorpay'])
 })
 
 export const CreateOrderResponse = zod.object({
@@ -211,13 +233,15 @@ export const CreateOrderResponse = zod.object({
   "gst": zod.number(),
   "discount": zod.number(),
   "total": zod.number(),
-  "gateway": zod.string(),
+  "gateway": zod.enum(['razorpay']),
   "gatewayTxnId": zod.string().nullish(),
   "status": zod.string(),
   "invoiceUrl": zod.string().nullish(),
   "company": zod.string().optional(),
   "email": zod.string().optional(),
-  "createdAt": zod.string().optional()
+  "createdAt": zod.string().optional(),
+  "companyId": zod.string().nullish(),
+  "employeeCount": zod.number().optional()
 })
 
 
@@ -239,13 +263,15 @@ export const PayOrderResponse = zod.object({
   "gst": zod.number(),
   "discount": zod.number(),
   "total": zod.number(),
-  "gateway": zod.string(),
+  "gateway": zod.enum(['razorpay']),
   "gatewayTxnId": zod.string().nullish(),
   "status": zod.string(),
   "invoiceUrl": zod.string().nullish(),
   "company": zod.string().optional(),
   "email": zod.string().optional(),
-  "createdAt": zod.string().optional()
+  "createdAt": zod.string().optional(),
+  "companyId": zod.string().nullish(),
+  "employeeCount": zod.number().optional()
 })
 
 
@@ -267,13 +293,167 @@ export const GetOrderResponse = zod.object({
   "gst": zod.number(),
   "discount": zod.number(),
   "total": zod.number(),
-  "gateway": zod.string(),
+  "gateway": zod.enum(['razorpay']),
   "gatewayTxnId": zod.string().nullish(),
   "status": zod.string(),
   "invoiceUrl": zod.string().nullish(),
   "company": zod.string().optional(),
   "email": zod.string().optional(),
-  "createdAt": zod.string().optional()
+  "createdAt": zod.string().optional(),
+  "companyId": zod.string().nullish(),
+  "employeeCount": zod.number().optional()
+})
+
+
+/**
+ * @summary Prototype customer portal login
+ */
+export const loginPortalBodyEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+
+
+
+export const LoginPortalBody = zod.object({
+  "email": zod.string().regex(loginPortalBodyEmailRegExp),
+  "password": zod.string().min(1)
+})
+
+export const loginPortalResponseUserEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+
+
+
+export const LoginPortalResponse = zod.object({
+  "token": zod.string(),
+  "user": zod.object({
+  "userId": zod.string(),
+  "companyId": zod.string(),
+  "name": zod.string(),
+  "email": zod.string().regex(loginPortalResponseUserEmailRegExp),
+  "role": zod.enum(['company_admin', 'billing_only']),
+  "status": zod.enum(['Active', 'Invited'])
+}),
+  "company": zod.object({
+  "companyId": zod.string(),
+  "name": zod.string(),
+  "industry": zod.string(),
+  "country": zod.string(),
+  "state": zod.string(),
+  "city": zod.string(),
+  "employeeCount": zod.number().min(1),
+  "packageId": zod.string(),
+  "packageName": zod.string(),
+  "billingCycle": zod.enum(['monthly', 'quarterly', 'annual']),
+  "startDate": zod.string(),
+  "endDate": zod.string(),
+  "status": zod.enum(['Active', 'Expiring Soon', 'Expired'])
+})
+})
+
+
+export const getPortalMeResponseUserEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+
+
+
+export const GetPortalMeResponse = zod.object({
+  "user": zod.object({
+  "userId": zod.string(),
+  "companyId": zod.string(),
+  "name": zod.string(),
+  "email": zod.string().regex(getPortalMeResponseUserEmailRegExp),
+  "role": zod.enum(['company_admin', 'billing_only']),
+  "status": zod.enum(['Active', 'Invited'])
+}),
+  "company": zod.object({
+  "companyId": zod.string(),
+  "name": zod.string(),
+  "industry": zod.string(),
+  "country": zod.string(),
+  "state": zod.string(),
+  "city": zod.string(),
+  "employeeCount": zod.number().min(1),
+  "packageId": zod.string(),
+  "packageName": zod.string(),
+  "billingCycle": zod.enum(['monthly', 'quarterly', 'annual']),
+  "startDate": zod.string(),
+  "endDate": zod.string(),
+  "status": zod.enum(['Active', 'Expiring Soon', 'Expired'])
+})
+})
+
+
+export const GetPortalInvoicesResponseItem = zod.object({
+  "invoiceId": zod.string(),
+  "orderId": zod.string(),
+  "companyId": zod.string(),
+  "gross": zod.number(),
+  "discount": zod.number(),
+  "gst": zod.number(),
+  "total": zod.number(),
+  "status": zod.string(),
+  "issuedAt": zod.string()
+})
+export const GetPortalInvoicesResponse = zod.array(GetPortalInvoicesResponseItem)
+
+
+
+
+
+export const GetPortalSubscriptionResponse = zod.object({
+  "companyId": zod.string(),
+  "name": zod.string(),
+  "industry": zod.string(),
+  "country": zod.string(),
+  "state": zod.string(),
+  "city": zod.string(),
+  "employeeCount": zod.number().min(1),
+  "packageId": zod.string(),
+  "packageName": zod.string(),
+  "billingCycle": zod.enum(['monthly', 'quarterly', 'annual']),
+  "startDate": zod.string(),
+  "endDate": zod.string(),
+  "status": zod.enum(['Active', 'Expiring Soon', 'Expired'])
+})
+
+
+export const RenewPortalSubscriptionResponse = zod.object({
+  "orderId": zod.string()
+})
+
+
+export const getPortalUsersResponseEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+
+
+export const GetPortalUsersResponseItem = zod.object({
+  "userId": zod.string(),
+  "companyId": zod.string(),
+  "name": zod.string(),
+  "email": zod.string().regex(getPortalUsersResponseEmailRegExp),
+  "role": zod.enum(['company_admin', 'billing_only']),
+  "status": zod.enum(['Active', 'Invited'])
+})
+export const GetPortalUsersResponse = zod.array(GetPortalUsersResponseItem)
+
+
+export const invitePortalUserBodyNameMin = 2;
+
+export const invitePortalUserBodyEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+
+
+export const InvitePortalUserBody = zod.object({
+  "name": zod.string().min(invitePortalUserBodyNameMin),
+  "email": zod.string().regex(invitePortalUserBodyEmailRegExp),
+  "role": zod.enum(['company_admin', 'billing_only'])
+})
+
+export const invitePortalUserResponseEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+
+
+export const InvitePortalUserResponse = zod.object({
+  "userId": zod.string(),
+  "companyId": zod.string(),
+  "name": zod.string(),
+  "email": zod.string().regex(invitePortalUserResponseEmailRegExp),
+  "role": zod.enum(['company_admin', 'billing_only']),
+  "status": zod.enum(['Active', 'Invited'])
 })
 
 
