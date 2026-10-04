@@ -14,3 +14,9 @@ HRMS tenant setup is owned by Genius HRTech's BD team in the separate Genius Adm
 **Why:** The user explicitly distinguished paid customer registration from BD completing HRMS setup. That Admin project is not part of this codebase; a customer-visible setup indicator is not permission to build an Admin screen here.
 
 **How to apply:** Keep any local status-changing stand-in clearly labelled prototype-only and separate from normal customer actions. A demo sandbox URL is a placeholder, not a working provisioned HRMS tenant. Only make explicitly authorized header/marketing changes during portal fixes.
+
+“Sign Up” means paid customer registration, starting with package selection—not free-trial activation. Keep free-trial entry points separate.
+
+**Why:** The user chose this distinction after trial activation followed by Customer Login failed, and repeated that signup must finish at “dashboard / account,” not “Sandbox Live!” The trial flow does not create a Customer Portal account.
+
+**How to apply:** Preserve the sequence package selection → checkout → successful payment → automatic Customer Portal sign-in. Do not redirect Sign Up back into the free-trial flow or silently provision portal accounts from trial requests.

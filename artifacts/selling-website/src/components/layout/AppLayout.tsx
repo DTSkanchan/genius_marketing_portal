@@ -51,7 +51,7 @@ function Navbar() {
   <Link href="/demo">Book Demo</Link>
 </Button>
           <Button asChild className="rounded-xl">
-  <Link href="/trial">Sign Up</Link>
+  <Link href="/pricing">Sign Up</Link>
 </Button>
         </div>
 
@@ -83,7 +83,7 @@ function Navbar() {
             <Link href="/demo" onClick={() => setIsOpen(false)}>Book Demo</Link>
           </Button>
           <Button asChild className="w-full justify-center rounded-xl">
-            <Link href="/trial" onClick={() => setIsOpen(false)}>Sign Up</Link>
+            <Link href="/pricing" onClick={() => setIsOpen(false)}>Sign Up</Link>
           </Button>
         </div>
       )}
