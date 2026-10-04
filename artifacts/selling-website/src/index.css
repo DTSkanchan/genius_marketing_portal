@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
@@ -68,47 +68,32 @@
 }
 
 :root {
+  /* ===== WORKING PALETTE (replace with approved brand values later) ===== */
   --background: 0 0% 100%;
   --foreground: 240 10% 3.9%;
-  
   --card: 0 0% 100%;
   --card-foreground: 240 10% 3.9%;
   --card-border: 240 5% 96%;
-  
   --popover: 0 0% 100%;
   --popover-foreground: 240 10% 3.9%;
   --popover-border: 240 5% 96%;
-  
   --primary: 326 100% 54%;
   --primary-foreground: 0 0% 100%;
-  
   --secondary: 255 92% 60%;
   --secondary-foreground: 0 0% 100%;
-  
   --muted: 240 5% 96%;
   --muted-foreground: 240 4% 46%;
-  
   --accent: 240 5% 96%;
   --accent-foreground: 240 10% 3.9%;
-  
-  --destructive: 22 90% 51%; /* #DC2626 */
+  --destructive: 22 90% 51%;
   --destructive-foreground: 210 40% 98%;
-  
-  --success: 142 76% 36%; /* #16A34A */
+  --success: 142 76% 36%;
   --success-foreground: 210 40% 98%;
-  
-  --warning: 38 92% 50%; /* #F59E0B */
+  --warning: 38 92% 50%;
   --warning-foreground: 222 47% 11%;
-  
   --border: 240 5% 96%;
   --input: 240 5% 96%;
   --ring: 326 100% 54%;
-  
-  --font-sans: 'Plus Jakarta Sans', sans-serif;
-  --font-display: 'Fraunces', serif;
-
-  --radius: 0.75rem;
-
   --c-core-hr: #EC4899;
   --c-payroll: #8B5CF6;
   --c-attendance: #14B8A6;
@@ -117,7 +102,17 @@
   --c-recruitment: #3B82F6;
   --c-highlight: #F43F5E;
   --c-navy: #18181B;
+  /* ===== END WORKING PALETTE ===== */
 
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', sans-serif;
+  --font-display: 'Fraunces', serif;
+  --font-hero: 'Outfit', sans-serif;
+
+  /* Radius */
+  --radius: 0.75rem;
+
+  /* Derived / effects */
   --opaque-button-border-intensity: -8;
   --button-outline: rgba(0, 0, 0, 0.1);
   --badge-outline: rgba(0, 0, 0, 0.05);
@@ -132,6 +127,8 @@
   --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
   --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 }
+
+.font-hero { font-family: var(--font-hero); }
 
 html body {
   background-image: radial-gradient(circle at top right, rgba(236, 72, 153, 0.05), transparent 40%),
@@ -201,4 +198,19 @@ html img {
 .bg-dot-pattern {
   background-image: radial-gradient(hsl(var(--muted-foreground) / 0.2) 1px, transparent 1px);
   background-size: 24px 24px;
+}
+
+.package-rail-list {
+  --package-visible-count: 1;
+  grid-auto-columns: calc((100% - (var(--package-visible-count) - 1) * 1.5rem) / var(--package-visible-count));
+}
+
+@media (min-width: 640px) {
+  .package-rail-list { --package-visible-count: min(2, var(--package-count)); }
+}
+@media (min-width: 1024px) {
+  .package-rail-list { --package-visible-count: min(4, var(--package-count)); }
+}
+@media (min-width: 1280px) {
+  .package-rail-list { --package-visible-count: min(5, var(--package-count)); }
 }

@@ -10,6 +10,8 @@ import { ArrowRight, PlayCircle, ShieldCheck, Clock, Users, Building, Globe, Zap
 import { useGetPackages, useCreateLead } from '@workspace/api-client-react';
 import { toast } from 'sonner';
 import { HOME_CONTENT, EXPLORE_MODULES, LOGOS } from '@/data/homeContent';
+import { PackageRail } from '@/components/pricing/PackageRail';
+import { PackageFeatures } from '@/components/pricing/PackageFeatures';
 import { HomeMetrics } from '@/components/home/HomeMetrics';
 import { HomeTestimonials } from '@/components/home/HomeTestimonials';
 
@@ -42,18 +44,19 @@ export default function HomeHuman() {
     <AppLayout>
       {/* HERO SECTION */}
       <section className="relative overflow-hidden pt-24 pb-32 bg-[radial-gradient(circle_at_85%_10%,hsl(var(--primary)/0.17),transparent_42%),radial-gradient(circle_at_10%_90%,hsl(var(--secondary)/0.14),transparent_44%)]">
-        <div className="container relative mx-auto px-4 md:px-6 z-10 flex flex-col lg:flex-row items-center gap-12 lg:gap-8">
-          <div className="flex-1 text-left">
-              <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground mb-8 leading-tight animate-in fade-in slide-in-from-bottom-8 duration-1000">
-                {HOME_CONTENT.hero.titlePrefix}{' '}<br/>
-                <span className="italic font-light text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] via-[var(--color-payroll)] to-[var(--color-attendance)]">{HOME_CONTENT.hero.titleHighlight}</span> {HOME_CONTENT.hero.titleSuffix}
+        <div className="container relative mx-auto px-4 md:px-6 z-10 flex flex-col items-center text-center gap-14">
+          <div className="flex flex-col items-center w-full">
+            <h1 className="font-hero text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-foreground mb-8 leading-[1.12] w-[calc(100%+1rem)] sm:w-auto max-w-5xl text-center animate-in fade-in slide-in-from-bottom-8 duration-1000">
+              {HOME_CONTENT.hero.titlePrefix}<br/>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] via-[var(--color-payroll)] to-[var(--color-attendance)]">{HOME_CONTENT.hero.titleHighlight}</span><br/>
+              {HOME_CONTENT.hero.titleSuffix}
             </h1>
 
-            <p className="text-xl md:text-2xl text-muted-foreground mb-12 leading-relaxed max-w-2xl font-sans font-light animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200">
+            <p className="text-xl md:text-2xl text-muted-foreground mb-12 leading-relaxed max-w-3xl text-center font-sans font-normal animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200">
               {HOME_CONTENT.hero.subtitle}
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center gap-6 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 w-full animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300">
               <Button asChild size="lg" className="h-16 px-10 text-lg rounded-2xl bg-primary hover:bg-primary/90 hover:scale-105 text-primary-foreground border-0 transition-all duration-300 w-full sm:w-auto shadow-xl shadow-primary/20">
                 <Link href="/trial">
                   Start Free Trial
@@ -68,7 +71,7 @@ export default function HomeHuman() {
             <div className="mt-8 text-sm text-muted-foreground font-sans tracking-wide uppercase animate-in fade-in duration-1000 delay-500">No credit card required • Cancel anytime</div>
           </div>
 
-          <div className="flex-1 w-full max-w-2xl lg:max-w-none relative animate-in fade-in slide-in-from-right-12 duration-1000 delay-500">
+          <div className="w-full max-w-3xl relative animate-in fade-in slide-in-from-right-12 duration-1000 delay-500">
              <div className="aspect-[4/3] rounded-3xl overflow-hidden relative shadow-2xl group border-8 border-white/50">
                  <img
                    src="/assets/human-india-hero.webp"
@@ -241,40 +244,36 @@ export default function HomeHuman() {
 
       {/* PRICING PREVIEW */}
       <section className="py-32 bg-white border-y border-border">
-        <div className="container mx-auto px-4 md:px-6 max-w-5xl text-center">
+        <div className="container mx-auto px-4 md:px-6 max-w-[1536px] text-center">
           <div className="text-sm font-bold tracking-wider text-primary uppercase mb-4">{HOME_CONTENT.pricing.kicker}</div>
           <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-16">{HOME_CONTENT.pricing.title}</h2>
 
-          <div className="grid md:grid-cols-3 gap-8 text-left">
-            {packages?.filter(p => p.isPubliclyListed).slice(0, 3).map((pkg, i) => (
-              <div key={pkg.id} className={`bg-card rounded-3xl p-10 border transition-all duration-500 ${i === 1 ? 'border-primary shadow-2xl scale-105 relative z-10' : 'border-border shadow-md hover:shadow-xl hover:-translate-y-1'}`}>
-                {i === 1 && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-white text-xs font-bold uppercase tracking-widest py-1.5 px-4 rounded-full">
-                    Most Popular
+          <div className="text-left">
+            <PackageRail
+              packages={(packages ?? []).filter(p => p.isPubliclyListed)}
+              label="Pricing packages"
+              renderCard={(pkg, i) => (
+                <div className={`w-full flex flex-col bg-card rounded-3xl p-8 border transition-all duration-500 ${i === 1 ? 'border-primary shadow-2xl relative' : 'border-border shadow-md hover:shadow-xl'}`}>
+                  {i === 1 && (
+                    <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-white text-xs font-bold uppercase tracking-widest py-1.5 px-4 rounded-full whitespace-nowrap">
+                      Most Popular
+                    </div>
+                  )}
+                  <h3 className="font-display text-2xl font-bold text-foreground mb-2">{pkg.name}</h3>
+                  <p className="text-muted-foreground font-sans font-light mb-8 min-h-24">{pkg.publicDescription}</p>
+                  <div className="mb-8 pb-8 border-b border-border">
+                    <span className="text-4xl font-display font-bold text-foreground">{pkg.tier.toLowerCase() === 'custom' ? 'Custom' : `₹${pkg.prices.monthly}`}</span>
+                    {pkg.tier.toLowerCase() !== 'custom' && <span className="text-muted-foreground font-sans">/mo</span>}
                   </div>
-                )}
-                <h3 className="font-display text-2xl font-bold text-foreground mb-2">{pkg.name}</h3>
-                <p className="text-muted-foreground font-sans font-light mb-8 h-12">{pkg.publicDescription}</p>
-                <div className="mb-8 pb-8 border-b border-border">
-                  <span className="text-5xl font-display font-bold text-foreground">
-                    ₹{pkg.prices.monthly}
-                  </span>
-                  <span className="text-muted-foreground font-sans">/mo</span>
+                  <PackageFeatures features={pkg.comparisonHighlights} packageName={pkg.name} accent={i === 1 ? 'hsl(var(--primary))' : 'var(--color-payroll)'} />
+                  <Button asChild className={`w-full mt-auto rounded-xl h-14 font-sans text-base font-bold transition-all ${i === 1 ? 'bg-primary hover:bg-primary/90 text-white shadow-lg' : 'bg-muted hover:bg-border text-foreground'}`}>
+                    <Link href="/trial">
+                      Start Free Trial
+                    </Link>
+                  </Button>
                 </div>
-                <ul className="space-y-4 mb-10">
-                  {pkg.comparisonHighlights.slice(0, 4).map((h, j) => (
-                    <li key={j} className="flex items-start gap-3 text-muted-foreground font-sans">
-                      <Check className={`w-5 h-5 shrink-0 ${i === 1 ? 'text-primary' : 'text-[var(--color-payroll)]'}`} strokeWidth={2} /> {h}
-                    </li>
-                  ))}
-                </ul>
-                <Button asChild className={`w-full rounded-xl h-14 font-sans text-base font-bold transition-all ${i === 1 ? 'bg-primary hover:bg-primary/90 text-white shadow-lg' : 'bg-muted hover:bg-border text-foreground'}`}>
-                  <Link href="/trial">
-                    Start Free Trial
-                  </Link>
-                </Button>
-              </div>
-            ))}
+              )}
+            />
           </div>
         </div>
       </section>

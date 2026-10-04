@@ -2,8 +2,10 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { useGetPackages } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { CheckCircle2, Check, HelpCircle, Shield, Zap, Sparkles } from 'lucide-react';
+import { CheckCircle2, HelpCircle, Shield, Zap, Sparkles } from 'lucide-react';
 import { Link } from 'wouter';
+import { PackageRail } from '@/components/pricing/PackageRail';
+import { PackageFeatures } from '@/components/pricing/PackageFeatures';
 import { cn } from '@/lib/utils';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
@@ -79,8 +81,7 @@ export default function Pricing() {
               {[1, 2, 3, 4].map(i => <div key={i} className="h-[600px] bg-slate-200 dark:bg-slate-800 animate-pulse rounded-3xl" />)}
             </div>
           ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 items-end">
-              {packages?.filter(p => p.isPubliclyListed).map((pkg, index) => {
+            <PackageRail packages={(packages ?? []).filter(p => p.isPubliclyListed)} renderCard={(pkg, index) => {
                 const price = pkg.prices?.[cycle] || 0;
                 const isCustom = pkg.tier.toLowerCase() === 'custom' || price === 0;
                 const isFeatured = pkg.tier.toLowerCase() === 'growth' || pkg.marketingBadges?.some(b => b.toLowerCase().includes('popular'));
@@ -95,9 +96,9 @@ export default function Pricing() {
 
                 return (
                   <div key={pkg.id} className={cn(
-                    "rounded-3xl flex flex-col relative transition-all duration-300",
+                    "w-full rounded-3xl flex flex-col relative transition-all duration-300",
                     isFeatured
-                      ? "bg-card border-2 shadow-2xl shadow-[var(--color-core-hr)]/10 z-10 scale-105"
+                      ? "bg-card border-2 shadow-2xl shadow-[var(--color-core-hr)]/10 z-10"
                       : "bg-card border border-border shadow-lg hover:shadow-xl",
                   )}
                   style={{ borderColor: isFeatured ? theme.accent : undefined }}
@@ -108,7 +109,7 @@ export default function Pricing() {
                       </div>
                     )}
 
-                    <div className={cn("p-8 xl:p-10 rounded-t-[2.5rem]", theme.bg)}>
+                    <div className={cn("p-6 rounded-t-[2.5rem]", theme.bg)}>
                       <h3 className="font-display text-3xl font-bold mb-3 text-foreground">{pkg.name}</h3>
                       <p className="min-h-24 text-sm leading-relaxed text-muted-foreground">{pkg.publicDescription}</p>
 
@@ -117,7 +118,7 @@ export default function Pricing() {
                           <div className="text-5xl font-display font-extrabold text-foreground h-[60px] flex items-end">Custom</div>
                         ) : (
                           <div className="flex items-end gap-1.5 h-[60px]">
-                            <span className="text-5xl font-display font-extrabold text-foreground">{formatPrice(price)}</span>
+                            <span className="text-4xl font-display font-extrabold text-foreground">{formatPrice(price)}</span>
                             <span className="text-muted-foreground font-medium mb-1.5">/mo</span>
                           </div>
                         )}
@@ -139,16 +140,8 @@ export default function Pricing() {
                       )}
                     </div>
 
-                    <div className="p-8 xl:p-10 flex-1">
-                      <p className="font-bold text-sm text-foreground mb-6 uppercase tracking-wider">Features Include:</p>
-                      <ul className="space-y-4 mb-8">
-                        {pkg.comparisonHighlights.map((highlight, i) => (
-                          <li key={i} className="flex gap-4 items-start">
-                            <CheckCircle2 className="w-5 h-5 shrink-0" style={{ color: theme.accent }} />
-                            <span className="text-foreground font-medium text-sm leading-relaxed">{highlight}</span>
-                          </li>
-                        ))}
-                      </ul>
+                    <div className="p-6 flex-1">
+                      <PackageFeatures features={pkg.comparisonHighlights} packageName={pkg.name} accent={theme.accent} />
 
                       <div className="mt-auto pt-8 border-t border-border/50 space-y-4">
                         <div className="flex justify-between items-center bg-muted p-3 rounded-xl">
@@ -163,8 +156,7 @@ export default function Pricing() {
                     </div>
                   </div>
                 );
-              })}
-            </div>
+              }} />
           )}
         </div>
       </div>

@@ -1,11 +1,19 @@
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { Menu, X, CheckCircle, Mail, Twitter, Linkedin, Facebook, Instagram, Send } from 'lucide-react';
+import { Menu, X, CheckCircle, Mail, Linkedin, Facebook, Instagram, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useState } from 'react';
 import { useTracking } from '@/lib/tracking';
 import { Chatbot } from './Chatbot';
+
+function LogoSlot({ className = '' }: { className?: string }) {
+  return (
+    <div role="img" aria-label="Genius logo pending" data-testid="slot-genius-logo" className={`flex shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/60 px-2 text-center text-[10px] sm:text-xs font-bold uppercase leading-tight tracking-wide text-muted-foreground ${className}`}>
+      Genius logo pending
+    </div>
+  );
+}
 
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -21,21 +29,21 @@ function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full transition-all duration-300 border-b border-border bg-background/80 backdrop-blur-lg">
+    <header className="sticky top-0 z-40 w-full transition-all duration-300 border-b border-border bg-background/95 shadow-sm backdrop-blur-lg">
       <div className="container mx-auto flex items-center justify-between px-4 md:px-6 h-20">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 min-w-0">
           <Link href="/" className="flex items-center gap-2">
-            <div className="flex items-center justify-center text-white font-display font-bold text-xl w-8 h-8 rounded-xl bg-primary">G</div>
-            <span className="font-display font-bold tracking-tight text-foreground text-xl">GeniusPayHR</span>
+            <div className="flex items-center justify-center text-white font-display font-bold text-xl w-10 h-10 rounded-xl bg-primary">G</div>
+            <span className="font-display font-bold tracking-tight text-foreground text-xl sm:text-2xl">GeniusPayHR</span>
           </Link>
-          <div className="hidden xl:flex items-center gap-1.5 px-3 py-1 text-xs font-medium bg-primary/10 text-primary rounded-xl">
+          <div className="hidden 2xl:flex items-center gap-1.5 px-3 py-1 text-xs font-medium bg-primary/10 text-primary rounded-xl">
             <CheckCircle className="w-3.5 h-3.5" />
             Trusted by 500+ HR Leaders
           </div>
         </div>
 
         {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-3 xl:gap-4">
+        <nav className="hidden xl:flex items-center gap-4">
           {links.map(link => (
             <Link key={link.label} href={link.href} className={`text-sm font-medium transition-colors hover:text-primary ${location === link.href ? 'text-primary' : 'text-muted-foreground'}`}>
               {link.label}
@@ -43,7 +51,7 @@ function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden lg:flex items-center gap-4">
+        <div className="hidden xl:flex items-center gap-4">
           <Link href="/portal/login" className="whitespace-nowrap text-sm font-medium text-muted-foreground transition-colors hover:text-primary" data-testid="link-customer-login-desktop">
             Customer Login
           </Link>
@@ -55,21 +63,26 @@ function Navbar() {
 </Button>
         </div>
 
+        <LogoSlot className="hidden xl:flex h-12 w-32" />
+
         {/* Mobile Toggle */}
+        <div className="flex items-center gap-2 xl:hidden">
+        <LogoSlot className="h-11 w-24 sm:w-32" />
         <button
           type="button"
           aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={isOpen}
-          className="lg:hidden p-2 text-foreground"
+          className="xl:hidden p-2 text-foreground"
           onClick={() => setIsOpen(!isOpen)}
         >
           {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
+        </div>
       </div>
 
       {/* Mobile Nav */}
       {isOpen && (
-        <div className="lg:hidden absolute left-0 w-full bg-background border-b border-border shadow-lg py-4 px-4 flex flex-col gap-4 top-20">
+        <div className="xl:hidden absolute left-0 w-full bg-background border-b border-border shadow-lg py-4 px-4 flex flex-col gap-4 top-20">
           {links.map(link => (
             <Link key={link.label} href={link.href} onClick={() => setIsOpen(false)} className={`text-base font-medium p-2 rounded-md ${location === link.href ? 'bg-primary/5 text-primary' : 'text-foreground'}`}>
               {link.label}
@@ -149,17 +162,17 @@ function Footer() {
         <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-6 text-sm">
           <p>© {new Date().getFullYear()} Genius HRTech Limited. All rights reserved.</p>
           <div className="flex gap-4">
-            <Link href="#" className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-primary hover:text-white transition-colors">
-              <Twitter className="w-4 h-4" />
+            <Link href="#" aria-label="GeniusPayHR on LinkedIn" className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#0A66C2] hover:scale-110 transition-transform">
+              <Linkedin className="w-5 h-5" />
             </Link>
-            <Link href="#" className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-primary hover:text-white transition-colors">
-              <Linkedin className="w-4 h-4" />
+            <Link href="#" aria-label="GeniusPayHR on Facebook" className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#1877F2] hover:scale-110 transition-transform">
+              <Facebook className="w-5 h-5" fill="currentColor" />
             </Link>
-            <Link href="#" className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-primary hover:text-white transition-colors">
-              <Facebook className="w-4 h-4" />
+            <Link href="#" aria-label="GeniusPayHR on X" className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-black hover:scale-110 transition-transform">
+              <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
             </Link>
-            <Link href="#" className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-primary hover:text-white transition-colors">
-              <Instagram className="w-4 h-4" />
+            <Link href="#" aria-label="GeniusPayHR on Instagram" className="w-10 h-10 rounded-full flex items-center justify-center text-white hover:scale-110 transition-transform" style={{ background: 'radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)' }}>
+              <Instagram className="w-5 h-5" />
             </Link>
           </div>
         </div>
