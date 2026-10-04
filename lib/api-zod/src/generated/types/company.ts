@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { CompanyBillingCycle } from './companyBillingCycle';
+import type { CompanyHrmsSetupStatus } from './companyHrmsSetupStatus';
 import type { CompanyStatus } from './companyStatus';
 
 export interface Company {
@@ -23,4 +24,7 @@ export interface Company {
   startDate: string;
   endDate: string;
   status: CompanyStatus;
+  hrmsSetupStatus: CompanyHrmsSetupStatus;
+  /** @nullable */
+  hrmsPortalUrl: string | null;
 }

@@ -9,6 +9,7 @@
 export * from './bdAvailability';
 export * from './company';
 export * from './companyBillingCycle';
+export * from './companyHrmsSetupStatus';
 export * from './companyStatus';
 export * from './couponValidationInput';
 export * from './couponValidationInputBillingCycle';
@@ -37,6 +38,7 @@ export * from './portalAccount';
 export * from './portalLoginInput';
 export * from './portalLoginResponse';
 export * from './portalRenewal';
+export * from './portalSession';
 export * from './portalUser';
 export * from './portalUserRole';
 export * from './portalUserStatus';

@@ -1377,6 +1377,77 @@ export function useGetPortalUsers<TData = Awaited<ReturnType<typeof getPortalUse
 
 
 
+export const getAdvancePortalHrmsStatusUrl = () => {
+
+
+
+
+  return `/api/portal/dev/hrms-status`
+}
+
+/**
+ * @summary Prototype-only stand-in for BD setup; advance the current company's HRMS status
+ */
+export const advancePortalHrmsStatus = async ( options?: RequestInit): Promise<Company> => {
+
+  return customFetch<Company>(getAdvancePortalHrmsStatusUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdvancePortalHrmsStatusMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof advancePortalHrmsStatus>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof advancePortalHrmsStatus>>, TError,void, TContext> => {
+
+const mutationKey = ['advancePortalHrmsStatus'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof advancePortalHrmsStatus>>, void> = () => {
+
+
+          return  advancePortalHrmsStatus(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdvancePortalHrmsStatusMutationResult = NonNullable<Awaited<ReturnType<typeof advancePortalHrmsStatus>>>
+
+    export type AdvancePortalHrmsStatusMutationError = ErrorType<void>
+
+    /**
+ * @summary Prototype-only stand-in for BD setup; advance the current company's HRMS status
+ */
+export const useAdvancePortalHrmsStatus = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof advancePortalHrmsStatus>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof advancePortalHrmsStatus>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getAdvancePortalHrmsStatusMutationOptions(options));
+    }
+
 export const getInvitePortalUserUrl = () => {
 
 

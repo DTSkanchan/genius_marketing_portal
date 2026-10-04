@@ -222,6 +222,10 @@ export const CreateOrderBody = zod.object({
   "gateway": zod.enum(['razorpay'])
 })
 
+export const createOrderResponsePortalSessionOneUserEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+
+
+
 export const CreateOrderResponse = zod.object({
   "orderId": zod.string(),
   "leadId": zod.string().nullish(),
@@ -241,7 +245,35 @@ export const CreateOrderResponse = zod.object({
   "email": zod.string().optional(),
   "createdAt": zod.string().optional(),
   "companyId": zod.string().nullish(),
-  "employeeCount": zod.number().optional()
+  "employeeCount": zod.number().optional(),
+  "portalSession": zod.union([zod.object({
+  "token": zod.string(),
+  "user": zod.object({
+  "userId": zod.string(),
+  "companyId": zod.string(),
+  "name": zod.string(),
+  "email": zod.string().regex(createOrderResponsePortalSessionOneUserEmailRegExp),
+  "role": zod.enum(['company_admin', 'billing_only']),
+  "status": zod.enum(['Active', 'Invited'])
+}),
+  "company": zod.object({
+  "companyId": zod.string(),
+  "name": zod.string(),
+  "industry": zod.string(),
+  "country": zod.string(),
+  "state": zod.string(),
+  "city": zod.string(),
+  "employeeCount": zod.number().min(1),
+  "packageId": zod.string(),
+  "packageName": zod.string(),
+  "billingCycle": zod.enum(['monthly', 'quarterly', 'annual']),
+  "startDate": zod.string(),
+  "endDate": zod.string(),
+  "status": zod.enum(['Active', 'Expiring Soon', 'Expired']),
+  "hrmsSetupStatus": zod.enum(['Under Review', 'In Progress', 'Ready']),
+  "hrmsPortalUrl": zod.string().nullable()
+})
+}),zod.null()]).describe('Returned only by the first successful registration payment; null for renewals, repeat payments, and order reads.')
 })
 
 
@@ -251,6 +283,10 @@ export const CreateOrderResponse = zod.object({
 export const PayOrderParams = zod.object({
   "orderId": zod.coerce.string()
 })
+
+export const payOrderResponsePortalSessionOneUserEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+
+
 
 export const PayOrderResponse = zod.object({
   "orderId": zod.string(),
@@ -271,7 +307,35 @@ export const PayOrderResponse = zod.object({
   "email": zod.string().optional(),
   "createdAt": zod.string().optional(),
   "companyId": zod.string().nullish(),
-  "employeeCount": zod.number().optional()
+  "employeeCount": zod.number().optional(),
+  "portalSession": zod.union([zod.object({
+  "token": zod.string(),
+  "user": zod.object({
+  "userId": zod.string(),
+  "companyId": zod.string(),
+  "name": zod.string(),
+  "email": zod.string().regex(payOrderResponsePortalSessionOneUserEmailRegExp),
+  "role": zod.enum(['company_admin', 'billing_only']),
+  "status": zod.enum(['Active', 'Invited'])
+}),
+  "company": zod.object({
+  "companyId": zod.string(),
+  "name": zod.string(),
+  "industry": zod.string(),
+  "country": zod.string(),
+  "state": zod.string(),
+  "city": zod.string(),
+  "employeeCount": zod.number().min(1),
+  "packageId": zod.string(),
+  "packageName": zod.string(),
+  "billingCycle": zod.enum(['monthly', 'quarterly', 'annual']),
+  "startDate": zod.string(),
+  "endDate": zod.string(),
+  "status": zod.enum(['Active', 'Expiring Soon', 'Expired']),
+  "hrmsSetupStatus": zod.enum(['Under Review', 'In Progress', 'Ready']),
+  "hrmsPortalUrl": zod.string().nullable()
+})
+}),zod.null()]).describe('Returned only by the first successful registration payment; null for renewals, repeat payments, and order reads.')
 })
 
 
@@ -281,6 +345,10 @@ export const PayOrderResponse = zod.object({
 export const GetOrderParams = zod.object({
   "orderId": zod.coerce.string()
 })
+
+export const getOrderResponsePortalSessionOneUserEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+
+
 
 export const GetOrderResponse = zod.object({
   "orderId": zod.string(),
@@ -301,7 +369,35 @@ export const GetOrderResponse = zod.object({
   "email": zod.string().optional(),
   "createdAt": zod.string().optional(),
   "companyId": zod.string().nullish(),
-  "employeeCount": zod.number().optional()
+  "employeeCount": zod.number().optional(),
+  "portalSession": zod.union([zod.object({
+  "token": zod.string(),
+  "user": zod.object({
+  "userId": zod.string(),
+  "companyId": zod.string(),
+  "name": zod.string(),
+  "email": zod.string().regex(getOrderResponsePortalSessionOneUserEmailRegExp),
+  "role": zod.enum(['company_admin', 'billing_only']),
+  "status": zod.enum(['Active', 'Invited'])
+}),
+  "company": zod.object({
+  "companyId": zod.string(),
+  "name": zod.string(),
+  "industry": zod.string(),
+  "country": zod.string(),
+  "state": zod.string(),
+  "city": zod.string(),
+  "employeeCount": zod.number().min(1),
+  "packageId": zod.string(),
+  "packageName": zod.string(),
+  "billingCycle": zod.enum(['monthly', 'quarterly', 'annual']),
+  "startDate": zod.string(),
+  "endDate": zod.string(),
+  "status": zod.enum(['Active', 'Expiring Soon', 'Expired']),
+  "hrmsSetupStatus": zod.enum(['Under Review', 'In Progress', 'Ready']),
+  "hrmsPortalUrl": zod.string().nullable()
+})
+}),zod.null()]).describe('Returned only by the first successful registration payment; null for renewals, repeat payments, and order reads.')
 })
 
 
@@ -344,7 +440,9 @@ export const LoginPortalResponse = zod.object({
   "billingCycle": zod.enum(['monthly', 'quarterly', 'annual']),
   "startDate": zod.string(),
   "endDate": zod.string(),
-  "status": zod.enum(['Active', 'Expiring Soon', 'Expired'])
+  "status": zod.enum(['Active', 'Expiring Soon', 'Expired']),
+  "hrmsSetupStatus": zod.enum(['Under Review', 'In Progress', 'Ready']),
+  "hrmsPortalUrl": zod.string().nullable()
 })
 })
 
@@ -375,7 +473,9 @@ export const GetPortalMeResponse = zod.object({
   "billingCycle": zod.enum(['monthly', 'quarterly', 'annual']),
   "startDate": zod.string(),
   "endDate": zod.string(),
-  "status": zod.enum(['Active', 'Expiring Soon', 'Expired'])
+  "status": zod.enum(['Active', 'Expiring Soon', 'Expired']),
+  "hrmsSetupStatus": zod.enum(['Under Review', 'In Progress', 'Ready']),
+  "hrmsPortalUrl": zod.string().nullable()
 })
 })
 
@@ -410,7 +510,9 @@ export const GetPortalSubscriptionResponse = zod.object({
   "billingCycle": zod.enum(['monthly', 'quarterly', 'annual']),
   "startDate": zod.string(),
   "endDate": zod.string(),
-  "status": zod.enum(['Active', 'Expiring Soon', 'Expired'])
+  "status": zod.enum(['Active', 'Expiring Soon', 'Expired']),
+  "hrmsSetupStatus": zod.enum(['Under Review', 'In Progress', 'Ready']),
+  "hrmsPortalUrl": zod.string().nullable()
 })
 
 
@@ -431,6 +533,31 @@ export const GetPortalUsersResponseItem = zod.object({
   "status": zod.enum(['Active', 'Invited'])
 })
 export const GetPortalUsersResponse = zod.array(GetPortalUsersResponseItem)
+
+
+/**
+ * @summary Prototype-only stand-in for BD setup; advance the current company's HRMS status
+ */
+
+
+
+export const AdvancePortalHrmsStatusResponse = zod.object({
+  "companyId": zod.string(),
+  "name": zod.string(),
+  "industry": zod.string(),
+  "country": zod.string(),
+  "state": zod.string(),
+  "city": zod.string(),
+  "employeeCount": zod.number().min(1),
+  "packageId": zod.string(),
+  "packageName": zod.string(),
+  "billingCycle": zod.enum(['monthly', 'quarterly', 'annual']),
+  "startDate": zod.string(),
+  "endDate": zod.string(),
+  "status": zod.enum(['Active', 'Expiring Soon', 'Expired']),
+  "hrmsSetupStatus": zod.enum(['Under Review', 'In Progress', 'Ready']),
+  "hrmsPortalUrl": zod.string().nullable()
+})
 
 
 export const invitePortalUserBodyNameMin = 2;

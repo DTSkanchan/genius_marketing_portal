@@ -1,6 +1,6 @@
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useState } from 'react';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { useGetPackages, useValidateCoupon, useCreateOrder, usePayOrder, useGetOrder, getGetOrderQueryKey, type OnlineOrder } from '@workspace/api-client-react';
 import { useForm } from 'react-hook-form';
@@ -14,7 +14,7 @@ import { CheckCircle, ShieldCheck, Download, Lock, Building, User, Mail, Phone, 
 import { cn } from '@/lib/utils';
 import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
 import { InvoiceSheet } from '@/pages/portal/InvoiceSheet';
-import { authRequest, getToken, statusOf, errMessage, useLogout, useLogoutOn401 } from '@/pages/portal/portalAuth';
+import { authRequest, getToken, statusOf, errMessage, saveSession, useClearPortalCache, useLogout, useLogoutOn401 } from '@/pages/portal/portalAuth';
 
 const INDUSTRIES = ['Information Technology', 'Manufacturing', 'Retail', 'Healthcare', 'Education', 'Financial Services', 'Logistics', 'Hospitality', 'Other'];
 const MONTHS = { monthly: 1, quarterly: 3, annual: 12 } as const;
@@ -37,6 +37,8 @@ const checkoutSchema = z.object({
 }).refine((d) => d.password === d.confirmPassword, { path: ['confirmPassword'], message: "Passwords do not match" });
 
 export default function Checkout() {
+  const [, setLocation] = useLocation();
+  const clearPortalCache = useClearPortalCache();
   const logout = useLogout();
   const qc = useQueryClient();
   const searchParams = new URLSearchParams(window.location.search);
@@ -176,6 +178,12 @@ export default function Checkout() {
           mode: 'razorpay',
         });
         if (isRenewal) qc.removeQueries({ predicate: (q) => String(q.queryKey[0] ?? '').startsWith('/api/portal') });
+        if (!isRenewal && res.portalSession) {
+          clearPortalCache();
+          saveSession(res.portalSession.token, res.portalSession.user, res.portalSession.company);
+          setLocation('/portal/dashboard');
+          return;
+        }
         setPaidOrder(res);
         setStep('success');
       },

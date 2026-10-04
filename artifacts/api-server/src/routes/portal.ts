@@ -4,6 +4,7 @@ import {
   LoginPortalBody, LoginPortalResponse, GetPortalMeResponse, GetPortalInvoicesResponse,
   GetPortalSubscriptionResponse, RenewPortalSubscriptionResponse, GetPortalUsersResponse,
   InvitePortalUserBody, InvitePortalUserResponse,
+  AdvancePortalHrmsStatusResponse,
 } from "@workspace/api-zod";
 import {
   companies, portalUsers, invoices, publicUser, currentSubscription, createMockSession,
@@ -67,6 +68,18 @@ router.post("/portal/subscription/renew", requireCompanyAdmin, async (req, res):
   } catch (error) {
     res.status(400).json({ error: error instanceof Error ? error.message : "Cannot create renewal order." });
   }
+});
+
+// Prototype-only substitute for the BD action in the separate Genius Admin project.
+router.post("/portal/dev/hrms-status", requireCompanyAdmin, async (req, res): Promise<void> => {
+  const company = req.portalCompany!;
+  if (company.hrmsSetupStatus === "Under Review") {
+    company.hrmsSetupStatus = "In Progress";
+  } else if (company.hrmsSetupStatus === "In Progress") {
+    company.hrmsSetupStatus = "Ready";
+    company.hrmsPortalUrl = `https://sandbox.geniuspayhr.example/hrms/${encodeURIComponent(company.companyId)}`;
+  }
+  res.json(AdvancePortalHrmsStatusResponse.parse(currentSubscription(company)));
 });
 
 router.get("/portal/users", requireCompanyAdmin, async (req, res): Promise<void> => {

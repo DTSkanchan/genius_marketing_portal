@@ -8,3 +8,9 @@ The approved self-registration work includes company setup, simulated payment an
 **Why:** Genius requested a bounded prototype for an agreed work estimate, not a complete customer administration platform. Real portal emails, GST-compliant PDF invoices, password recovery, MFA, and production authentication were also deliberately excluded.
 
 **How to apply:** Preserve these limits for fixes and follow-ups to the prototype unless the user explicitly authorizes new scope. Reuse checkout and the existing orders/payment flow; leave other marketing pages and themes alone during portal work.
+
+HRMS tenant setup is owned by Genius HRTech's BD team in the separate Genius Admin Portal project. Customer registration must not imply that an HRMS tenant is already provisioned.
+
+**Why:** The user explicitly distinguished paid customer registration from BD completing HRMS setup. That Admin project is not part of this codebase; a customer-visible setup indicator is not permission to build an Admin screen here.
+
+**How to apply:** Keep any local status-changing stand-in clearly labelled prototype-only and separate from normal customer actions. A demo sandbox URL is a placeholder, not a working provisioned HRMS tenant. Only make explicitly authorized header/marketing changes during portal fixes.

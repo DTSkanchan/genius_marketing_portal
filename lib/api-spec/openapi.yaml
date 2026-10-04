@@ -300,6 +300,20 @@ paths:
                 items: { $ref: "#/components/schemas/PortalUser" }
         "401": { description: Missing or invalid token }
         "403": { description: Company Admin permission required }
+  /portal/dev/hrms-status:
+    post:
+      operationId: advancePortalHrmsStatus
+      tags: [portal]
+      summary: Prototype-only stand-in for BD setup; advance the current company's HRMS status
+      security: [{ portalBearer: [] }]
+      responses:
+        "200":
+          description: Updated company (Ready is terminal)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Company" }
+        "401": { description: Missing or invalid token }
+        "403": { description: Company Admin permission required }
   /portal/users/invite:
     post:
       operationId: invitePortalUser
@@ -543,7 +557,7 @@ components:
         gateway: { type: string, enum: [razorpay] }
     OnlineOrder:
       type: object
-      required: [orderId, packageId, billingCycle, gross, gst, discount, total, gateway, status]
+      required: [orderId, packageId, billingCycle, gross, gst, discount, total, gateway, status, portalSession]
       properties:
         orderId: { type: string }
         leadId: { type: ["string", "null"] }
@@ -564,6 +578,11 @@ components:
         createdAt: { type: string }
         companyId: { type: ["string", "null"] }
         employeeCount: { type: integer }
+        portalSession:
+          description: Returned only by the first successful registration payment; null for renewals, repeat payments, and order reads.
+          anyOf:
+            - $ref: "#/components/schemas/PortalSession"
+            - type: "null"
     PortalUserRole:
       type: string
       enum: [company_admin, billing_only]
@@ -579,7 +598,7 @@ components:
         status: { type: string, enum: [Active, Invited] }
     Company:
       type: object
-      required: [companyId, name, industry, country, state, city, employeeCount, packageId, packageName, billingCycle, startDate, endDate, status]
+      required: [companyId, name, industry, country, state, city, employeeCount, packageId, packageName, billingCycle, startDate, endDate, status, hrmsSetupStatus, hrmsPortalUrl]
       properties:
         companyId: { type: string }
         name: { type: string }
@@ -594,6 +613,8 @@ components:
         startDate: { type: string }
         endDate: { type: string }
         status: { type: string, enum: [Active, "Expiring Soon", Expired] }
+        hrmsSetupStatus: { type: string, enum: ["Under Review", "In Progress", Ready] }
+        hrmsPortalUrl: { type: ["string", "null"] }
     Invoice:
       type: object
       required: [invoiceId, orderId, companyId, gross, discount, gst, total, status, issuedAt]
@@ -620,6 +641,13 @@ components:
         user: { $ref: "#/components/schemas/PortalUser" }
         company: { $ref: "#/components/schemas/Company" }
     PortalLoginResponse:
+      type: object
+      required: [token, user, company]
+      properties:
+        token: { type: string }
+        user: { $ref: "#/components/schemas/PortalUser" }
+        company: { $ref: "#/components/schemas/Company" }
+    PortalSession:
       type: object
       required: [token, user, company]
       properties:

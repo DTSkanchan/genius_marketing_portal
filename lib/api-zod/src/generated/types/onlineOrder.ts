@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { OnlineOrderGateway } from './onlineOrderGateway';
+import type { PortalSession } from './portalSession';
 
 export interface OnlineOrder {
   orderId: string;
@@ -32,4 +33,6 @@ export interface OnlineOrder {
   /** @nullable */
   companyId?: string | null;
   employeeCount?: number;
+  /** Returned only by the first successful registration payment; null for renewals, repeat payments, and order reads. */
+  portalSession: PortalSession | null;
 }

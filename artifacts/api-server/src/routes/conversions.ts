@@ -17,10 +17,12 @@ import {
   TrackEventResponse,
   type OrderInput,
   type OnlineOrder,
+  type PortalSession,
 } from "@workspace/api-zod";
 import { packages, coupons } from "../lib/mockData";
 import {
   companies, portalUsers, invoices, addBillingMonths, BILLING_MONTHS, portalAccount,
+  createMockSession, publicUser,
 } from "../lib/portalData";
 
 const router: IRouter = Router();
@@ -73,6 +75,7 @@ export function createPendingOrder(data: OrderDetails, companyId: string | null 
     orderId: `ord-${randomUUID()}`,
     leadId: data.leadId ?? null,
     companyId,
+    portalSession: null,
     isRenewal: companyId !== null,
     packageName: pkg.name,
     couponCode: code && discountPercent > 0 ? code : null,
@@ -229,6 +232,9 @@ router.post("/orders/:orderId/pay", async (req, res): Promise<void> => {
     res.status(access).json({ error: "Log in as this company's admin to pay its renewal order." });
     return;
   }
+  // Session credentials exist only in this first payment response, never in the
+  // stored order or subsequent order reads / idempotent payment responses.
+  let portalSession: PortalSession | null = null;
   if (order.status !== "Paid") {
     const now = new Date().toISOString();
     if (!order.companyId) {
@@ -241,18 +247,22 @@ router.post("/orders/:orderId/pay", async (req, res): Promise<void> => {
         return;
       }
       const companyId = `co-${randomUUID()}`;
-      companies.set(companyId, {
+      const company = {
         companyId, name: order.company, industry: order.industry, country: order.country,
         state: order.state, city: order.city, employeeCount: order.employeeCount,
         packageId: order.packageId, packageName: order.packageName,
         billingCycle: order.billingCycle, startDate: now,
-        endDate: addBillingMonths(now, order.billingCycle), status: "Active",
-      });
+        endDate: addBillingMonths(now, order.billingCycle), status: "Active" as const,
+        hrmsSetupStatus: "Under Review" as const, hrmsPortalUrl: null,
+      };
+      companies.set(companyId, company);
       const userId = `usr-${randomUUID()}`;
-      portalUsers.set(userId, {
+      const user = {
         userId, companyId, name: order.contactName, email: order.email,
-        role: "company_admin", password: order.password, status: "Active",
-      });
+        role: "company_admin" as const, password: order.password, status: "Active" as const,
+      };
+      portalUsers.set(userId, user);
+      portalSession = { token: createMockSession(user), user: publicUser(user), company };
       order.companyId = companyId;
       delete order.password;
     } else {
@@ -275,7 +285,7 @@ router.post("/orders/:orderId/pay", async (req, res): Promise<void> => {
     order["invoiceUrl"] = `/api/orders/${order.orderId}`;
     req.log.info({ orderId: order.orderId }, "Payment confirmed (mock webhook to Admin POST /orders/webhook)");
   }
-  res.json(PayOrderResponse.parse(order));
+  res.json(PayOrderResponse.parse({ ...order, portalSession }));
 });
 
 router.get("/orders/:orderId", async (req, res): Promise<void> => {

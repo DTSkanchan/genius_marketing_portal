@@ -214,33 +214,6 @@ export const OnlineOrderGateway = {
   razorpay: 'razorpay',
 } as const;
 
-export interface OnlineOrder {
-  orderId: string;
-  /** @nullable */
-  leadId?: string | null;
-  packageId: string;
-  packageName?: string;
-  billingCycle: string;
-  /** @nullable */
-  couponCode?: string | null;
-  gross: number;
-  gst: number;
-  discount: number;
-  total: number;
-  gateway: OnlineOrderGateway;
-  /** @nullable */
-  gatewayTxnId?: string | null;
-  status: string;
-  /** @nullable */
-  invoiceUrl?: string | null;
-  company?: string;
-  email?: string;
-  createdAt?: string;
-  /** @nullable */
-  companyId?: string | null;
-  employeeCount?: number;
-}
-
 export type PortalUserRole = typeof PortalUserRole[keyof typeof PortalUserRole];
 
 
@@ -285,6 +258,15 @@ export const CompanyStatus = {
   Expired: 'Expired',
 } as const;
 
+export type CompanyHrmsSetupStatus = typeof CompanyHrmsSetupStatus[keyof typeof CompanyHrmsSetupStatus];
+
+
+export const CompanyHrmsSetupStatus = {
+  Under_Review: 'Under Review',
+  In_Progress: 'In Progress',
+  Ready: 'Ready',
+} as const;
+
 export interface Company {
   companyId: string;
   name: string;
@@ -300,6 +282,44 @@ export interface Company {
   startDate: string;
   endDate: string;
   status: CompanyStatus;
+  hrmsSetupStatus: CompanyHrmsSetupStatus;
+  /** @nullable */
+  hrmsPortalUrl: string | null;
+}
+
+export interface PortalSession {
+  token: string;
+  user: PortalUser;
+  company: Company;
+}
+
+export interface OnlineOrder {
+  orderId: string;
+  /** @nullable */
+  leadId?: string | null;
+  packageId: string;
+  packageName?: string;
+  billingCycle: string;
+  /** @nullable */
+  couponCode?: string | null;
+  gross: number;
+  gst: number;
+  discount: number;
+  total: number;
+  gateway: OnlineOrderGateway;
+  /** @nullable */
+  gatewayTxnId?: string | null;
+  status: string;
+  /** @nullable */
+  invoiceUrl?: string | null;
+  company?: string;
+  email?: string;
+  createdAt?: string;
+  /** @nullable */
+  companyId?: string | null;
+  employeeCount?: number;
+  /** Returned only by the first successful registration payment; null for renewals, repeat payments, and order reads. */
+  portalSession: PortalSession | null;
 }
 
 export interface Invoice {

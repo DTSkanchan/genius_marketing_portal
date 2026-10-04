@@ -1,16 +1,29 @@
-import { useGetPortalSubscription, getGetPortalSubscriptionQueryKey, useGetPortalInvoices, getGetPortalInvoicesQueryKey } from '@workspace/api-client-react';
+import { useGetPortalSubscription, getGetPortalSubscriptionQueryKey, useGetPortalInvoices, getGetPortalInvoicesQueryKey, useAdvancePortalHrmsStatus, getGetPortalMeQueryKey, type PortalAccount } from '@workspace/api-client-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { usePortal } from './PortalLayout';
-import { authRequest, formatDate, statusClass, useLogoutOn401 } from './portalAuth';
+import { authRequest, errMessage, formatDate, statusClass, useLogoutOn401 } from './portalAuth';
 
 export default function Dashboard() {
-  const { token, company: meCompany } = usePortal();
+  const { token, user, company: meCompany } = usePortal();
+  const qc = useQueryClient();
+  const advanceHrms = useAdvancePortalHrmsStatus({ request: authRequest(token) });
+  const showDevControl = new URLSearchParams(window.location.search).get('dev') === '1' && user.role === 'company_admin';
   const sub = useGetPortalSubscription({ query: { enabled: !!token, queryKey: getGetPortalSubscriptionQueryKey(), retry: false }, request: authRequest(token) });
   const inv = useGetPortalInvoices({ query: { enabled: !!token, queryKey: getGetPortalInvoicesQueryKey(), retry: false }, request: authRequest(token) });
-  useLogoutOn401(sub.error, inv.error);
+  useLogoutOn401(sub.error, inv.error, advanceHrms.error);
   const c = sub.data ?? null;
   const outstanding = inv.data?.filter((i) => i.status !== 'Paid').length;
+  const hrmsCompany = c ?? meCompany;
+  const advanceHrmsStatus = () => advanceHrms.mutate(undefined, {
+    onSuccess: (company) => {
+      qc.setQueryData(getGetPortalSubscriptionQueryKey(), company);
+      qc.setQueryData<PortalAccount>(getGetPortalMeQueryKey(), (account) => account ? { ...account, company } : account);
+      void qc.invalidateQueries({ queryKey: getGetPortalSubscriptionQueryKey() });
+      void qc.invalidateQueries({ queryKey: getGetPortalMeQueryKey() });
+    },
+  });
 
   return (
     <div className="max-w-4xl">
@@ -49,6 +62,34 @@ export default function Dashboard() {
           </div>
         </div>
       )}
+      <div className="mt-4 rounded-2xl border border-border bg-card p-6" data-testid="card-hrms-portal">
+        <h2 className="font-display text-2xl font-extrabold">HRMS Portal</h2>
+        {hrmsCompany.hrmsSetupStatus === 'Ready' ? (
+          hrmsCompany.hrmsPortalUrl ? (
+            <a href={hrmsCompany.hrmsPortalUrl} target="_blank" rel="noopener noreferrer"
+              className="mt-4 inline-flex rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+              data-testid="link-hrms-portal">Open HRMS Portal</a>
+          ) : <p className="mt-3 text-sm text-muted-foreground">The HRMS portal link is not available yet.</p>
+        ) : (
+          <>
+            <span className={`mt-3 inline-flex rounded-full px-3 py-1 text-xs font-bold ${hrmsCompany.hrmsSetupStatus === 'In Progress' ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300' : 'bg-muted text-muted-foreground'}`}
+              data-testid="status-hrms-setup">{hrmsCompany.hrmsSetupStatus}</span>
+            <p className="mt-3 text-sm text-muted-foreground">Your BD team is setting up your HRMS portal. This will activate once setup is complete.</p>
+          </>
+        )}
+        {showDevControl && (
+          <div className="mt-5 rounded-xl border border-dashed border-amber-500/60 p-4" data-testid="control-hrms-dev">
+            <p className="mb-3 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Prototype only · BD setup demonstration</p>
+            <Button variant="outline" className="h-auto whitespace-normal border-dashed text-sm"
+              onClick={advanceHrmsStatus} disabled={advanceHrms.isPending || hrmsCompany.hrmsSetupStatus === 'Ready'}
+              data-testid="button-advance-hrms-status">
+              {advanceHrms.isPending ? 'Advancing…' : 'Advance HRMS status (dev only)'}
+            </Button>
+            <p className="mt-2 text-xs text-muted-foreground">The real BD setup happens in Genius Admin. Ready uses a placeholder sandbox URL, not a provisioned HRMS tenant.</p>
+            {advanceHrms.error && <p role="alert" className="mt-3 text-sm text-red-700">{errMessage(advanceHrms.error, 'HRMS setup status could not be advanced. Please try again.')}</p>}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -35,7 +35,7 @@ function Navbar() {
         </div>
 
         {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-6">
+        <nav className="hidden lg:flex items-center gap-3 xl:gap-4">
           {links.map(link => (
             <Link key={link.label} href={link.href} className={`text-sm font-medium transition-colors hover:text-primary ${location === link.href ? 'text-primary' : 'text-muted-foreground'}`}>
               {link.label}
@@ -44,6 +44,9 @@ function Navbar() {
         </nav>
 
         <div className="hidden lg:flex items-center gap-4">
+          <Link href="/portal/login" className="whitespace-nowrap text-sm font-medium text-muted-foreground transition-colors hover:text-primary" data-testid="link-customer-login-desktop">
+            Customer Login
+          </Link>
           <Button asChild variant="outline" className="text-primary hover:bg-primary/5 rounded-xl border-primary">
   <Link href="/demo">Book Demo</Link>
 </Button>
@@ -73,6 +76,9 @@ function Navbar() {
             </Link>
           ))}
           <hr className="my-2 border-border" />
+          <Link href="/portal/login" onClick={() => setIsOpen(false)} className="p-2 text-base font-medium text-muted-foreground hover:text-primary" data-testid="link-customer-login-mobile">
+            Customer Login
+          </Link>
           <Button asChild variant="outline" className="w-full justify-center text-primary rounded-xl">
             <Link href="/demo" onClick={() => setIsOpen(false)}>Book Demo</Link>
           </Button>
