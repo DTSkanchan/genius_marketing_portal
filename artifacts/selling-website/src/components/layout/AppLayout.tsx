@@ -7,10 +7,18 @@ import { useState } from 'react';
 import { useTracking } from '@/lib/tracking';
 import { Chatbot } from './Chatbot';
 
-function LogoSlot({ className = '' }: { className?: string }) {
+function GeniusParentLogo({ className = '' }: { className?: string }) {
   return (
-    <div role="img" aria-label="Genius logo pending" data-testid="slot-genius-logo" className={`flex shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/60 px-2 text-center text-[10px] sm:text-xs font-bold uppercase leading-tight tracking-wide text-muted-foreground ${className}`}>
-      Genius logo pending
+    <div className={`shrink-0 items-center justify-center bg-white ${className}`}>
+      <img
+        src="/assets/genius-parent-logo.png"
+        alt="Genius parent company"
+        width={90}
+        height={90}
+        className="h-full w-full object-contain"
+        style={{ borderRadius: 0 }}
+        data-testid="logo-genius-parent"
+      />
     </div>
   );
 }
@@ -32,9 +40,16 @@ function Navbar() {
     <header className="sticky top-0 z-40 w-full transition-all duration-300 border-b border-border bg-background/95 shadow-sm backdrop-blur-lg">
       <div className="container mx-auto flex items-center justify-between px-4 md:px-6 h-20">
         <div className="flex items-center gap-4 min-w-0">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="flex items-center justify-center text-white font-display font-bold text-xl w-10 h-10 rounded-xl bg-primary">G</div>
-            <span className="font-display font-bold tracking-tight text-foreground text-xl sm:text-2xl">GeniusPayHR</span>
+          <Link href="/" aria-label="GeniusPayHR home" className="flex shrink-0 items-center bg-white">
+            <img
+              src="/assets/geniuspayhr-logo.png"
+              alt="GeniusPayHR — Streamline • Simplify • Succeed"
+              width={251}
+              height={71}
+              className="h-auto w-44 sm:w-52 object-contain"
+              style={{ borderRadius: 0 }}
+              data-testid="logo-geniuspayhr"
+            />
           </Link>
           <div className="hidden 2xl:flex items-center gap-1.5 px-3 py-1 text-xs font-medium bg-primary/10 text-primary rounded-xl">
             <CheckCircle className="w-3.5 h-3.5" />
@@ -63,11 +78,11 @@ function Navbar() {
 </Button>
         </div>
 
-        <LogoSlot className="hidden xl:flex h-12 w-32" />
+        <GeniusParentLogo className="hidden xl:flex h-16 w-16" />
 
         {/* Mobile Toggle */}
         <div className="flex items-center gap-2 xl:hidden">
-        <LogoSlot className="h-11 w-24 sm:w-32" />
+        <GeniusParentLogo className="flex h-14 w-14 sm:h-16 sm:w-16" />
         <button
           type="button"
           aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}

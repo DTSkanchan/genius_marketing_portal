@@ -13,7 +13,7 @@ The earlier Bloom palette approval is reopened: the client reported it as “too
 
 **Why:** Existing tokens are a working palette, not evidence of current client approval. Missing assets are not permission to invent brand material.
 
-**How to apply:** Keep the current image and palette until replacements are provided. Retain the left GeniusPayHR logo; the added parent-company logo slot must stay visibly pending until the real file is supplied.
+**How to apply:** Keep the current image and palette until replacements are provided. Retain the left GeniusPayHR logo; the added parent-company logo slot must stay visibly pending until the real file is supplied. Logo uploads do not by themselves approve a replacement palette; await explicit brand/product colour values rather than infer approval from the artwork.
 
 Pricing feature grouping and final business content require Genius HRTech approval. Current feature lists may be shown inside working expanders, but must remain visibly provisional.
 
