@@ -15,6 +15,12 @@ The earlier Bloom palette approval is reopened: the client reported it as “too
 
 **How to apply:** Keep the current image and palette until replacements are provided. Retain the left GeniusPayHR logo; the added parent-company logo slot must stay visibly pending until the real file is supplied. Logo uploads do not by themselves approve a replacement palette; await explicit brand/product colour values rather than infer approval from the artwork.
 
+The user subsequently supplied both real logos and authorized a separate proposed pink option: “a different pink shade” and “pink like but not too pink version to match with the logo.” This permits proposing colours without supplied hex values, but does not establish approved brand tokens or authorize replacing the current photograph.
+
+**Why:** The user explicitly changed the earlier no-inference colour constraint for a separate comparison version, not a final brand approval.
+
+**How to apply:** Use supplied logos and keep proposed softer-pink colours separate from the existing default palette until approval. Keep the current hero photo unless a replacement is supplied.
+
 Pricing feature grouping and final business content require Genius HRTech approval. Current feature lists may be shown inside working expanders, but must remain visibly provisional.
 
 **Why:** The client requested the expandable structure before approving grouping or supplying final content.

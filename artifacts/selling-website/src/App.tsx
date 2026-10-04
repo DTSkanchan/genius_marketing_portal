@@ -4,6 +4,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import { Route, Switch, Router as WouterRouter } from 'wouter';
 import HomeHuman from '@/pages/HomeHuman';
+import SoftPinkPreview from '@/pages/SoftPinkPreview';
 import Modules from '@/pages/Modules';
 import Pricing from '@/pages/Pricing';
 import Compare from '@/pages/Compare';
@@ -26,6 +27,7 @@ function RootRouter() {
   return (
     <Switch>
       <Route path="/" component={HomeHuman} />
+      <Route path="/soft-pink" component={SoftPinkPreview} />
       <Route path="/modules" component={Modules} />
       <Route path="/modules/:persona" component={Modules} />
       <Route path="/pricing" component={Pricing} />

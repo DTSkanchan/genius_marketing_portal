@@ -7,11 +7,15 @@ import { useState } from 'react';
 import { useTracking } from '@/lib/tracking';
 import { Chatbot } from './Chatbot';
 
+const BASE = import.meta.env.BASE_URL;
+const FULL_LOGO = `${BASE}assets/geniuspayhr-logo-full.png`;
+const MARK_LOGO = `${BASE}assets/genius-logo-mark.png`;
+
 function GeniusParentLogo({ className = '' }: { className?: string }) {
   return (
     <div className={`shrink-0 items-center justify-center bg-white ${className}`}>
       <img
-        src="/assets/genius-parent-logo.png"
+        src={MARK_LOGO}
         alt="Genius parent company"
         width={90}
         height={90}
@@ -42,7 +46,7 @@ function Navbar() {
         <div className="flex items-center gap-4 min-w-0">
           <Link href="/" aria-label="GeniusPayHR home" className="flex shrink-0 items-center bg-white">
             <img
-              src="/assets/geniuspayhr-logo.png"
+              src={FULL_LOGO}
               alt="GeniusPayHR — Streamline • Simplify • Succeed"
               width={251}
               height={71}
@@ -125,9 +129,8 @@ function Footer() {
       <div className="container mx-auto px-4 md:px-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
           <div className="lg:col-span-2">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-display font-bold text-xl">G</div>
-              <span className="font-display font-bold text-2xl tracking-tight text-white">GeniusPayHR</span>
+            <div className="mb-4">
+              <img src={FULL_LOGO} width={251} height={71} alt="GeniusPayHR" className="h-14 w-auto rounded-md bg-white p-1" />
             </div>
             <p className="text-slate-400 text-sm mb-6 max-w-sm">
               Streamline • Simplify • Succeed. The definitive HRMS & Payroll solution for modern Indian enterprises.
@@ -210,3 +213,4 @@ export function AppLayout({ children }: { children: ReactNode }) {
     </div>
   );
 }
+

@@ -214,3 +214,49 @@ html img {
 @media (min-width: 1280px) {
   .package-rail-list { --package-visible-count: min(5, var(--package-count)); }
 }
+
+/* PROPOSED colour preview at /soft-pink: muted blush/rose coordinated with the
+   logo navy and green. These are proposed values, NOT approved brand values. */
+[data-palette="soft-pink"] {
+  --background: 340 40% 99%;
+  --card: 340 45% 98%;
+  --card-border: 340 25% 92%;
+  --muted: 340 28% 95%;
+  --muted-foreground: 238 12% 40%;
+  --accent: 340 30% 94%;
+  --foreground: 238 40% 14%;
+  --card-foreground: 238 40% 14%;
+  --primary: 343 38% 51%;           /* dusty rose #B45873 */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 238 50% 36%;         /* logo-like navy-indigo #2E2F8A */
+  --border: 340 25% 91%;
+  --input: 340 25% 91%;
+  --ring: 343 38% 51%;
+  --c-core-hr: #C4607C;
+  --c-payroll: #2E2F8A;
+  --c-attendance: #5FA33A;          /* logo-like green */
+  --c-compliance: #C99A5B;
+  --c-performance: #B45873;
+  --c-recruitment: #5A5FB0;
+  --c-highlight: #F0B6C6;           /* blush, readable on navy */
+  --c-navy: #1F2160;
+  /* Rebind the inherited aliases here so custom colour utilities and the
+     hero/chart's explicit var(--color-*) references use this preview palette. */
+  --color-core-hr: var(--c-core-hr);
+  --color-payroll: var(--c-payroll);
+  --color-attendance: var(--c-attendance);
+  --color-compliance: var(--c-compliance);
+  --color-performance: var(--c-performance);
+  --color-recruitment: var(--c-recruitment);
+  --color-highlight: var(--c-highlight);
+  --color-navy: var(--c-navy);
+  --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+}
+body:has([data-palette="soft-pink"]) {
+  background-image: radial-gradient(circle at top right, rgba(214, 140, 160, 0.10), transparent 40%),
+                    radial-gradient(circle at bottom left, rgba(46, 47, 138, 0.05), transparent 40%);
+}
+[data-palette="soft-pink"] button:hover:not(:disabled):not(.variant-ghost) {
+  box-shadow: 0 10px 25px -5px rgba(180, 88, 115, 0.22);
+}
