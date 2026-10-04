@@ -1,5 +1,7 @@
 # GeniusPayHR Selling Website — Master Functional PRD
 
+> **Historical reference:** The current combined website and Customer Portal specification is [GeniusPayHR — Final Website and Customer Portal Specification](geniuspayhr-website-and-customer-portal-final.md). Use that document for consolidated current scope, later overrides, portal behavior, and production gaps.
+
 **Master status:** Authoritative consolidated specification  
 **Product:** GeniusPayHR Public Selling Website and Lead Conversion Platform  
 **Audience:** Product, design, engineering, QA, marketing, BD/Ops, and Admin integration owners  

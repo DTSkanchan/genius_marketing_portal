@@ -21,3 +21,17 @@ mtime_ms = 1789495868691
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:cf0a81da-0539-46fa-a731-50b0260301a1/403a8d7a-87ce-48e7-bb7a-71fbb84148c2/57239685-906f-4ec5-89da-f883f11d5912"
 storage_version_token = "1789495900997082"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "B9udtWWS16ITaRDm0i3jF"
+uri = "file://docs/geniuspayhr-website-and-customer-portal-final.md"
+type = "text"
+title = "GeniusPayHR — Final Website & Customer Portal Specification"
+description = "Complete consolidated Markdown reference covering the website, Customer Portal, registration, roles, invoices, renewal, API contracts, current limitations, and acceptance criteria."
+logical_id = "74dddbfa-68bb-47b2-bc63-07e3a457ee45"
+content_hash = "sha256:c62e63f8a2377733caaed999ecb2b890699848b4720df9d898744a9ab58d810b"
+size = 67740
+mtime_ms = 1791145755236
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:cf0a81da-0539-46fa-a731-50b0260301a1/74dddbfa-68bb-47b2-bc63-07e3a457ee45/5095c182-09b7-4403-95b0-e49f0653c514"
+storage_version_token = "1791145809822926"
+content_type = "text/markdown"

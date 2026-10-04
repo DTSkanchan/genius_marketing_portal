@@ -1,5 +1,7 @@
 # PRD — GeniusPayHR Selling Website: Integration Scope
 
+> **Historical reference:** This original prototype scope is consolidated and updated in [GeniusPayHR — Final Website and Customer Portal Specification](geniuspayhr-website-and-customer-portal-final.md), including Customer Portal APIs and superseding business rules.
+
 **Version:** 1.0 · **Date:** 22 July 2026 · **Status:** Prototype (mock Admin backend)
 
 This document covers **only the integration surface** between the public Selling Website (frontend) and the API Server (acting as the gateway to the GeniusPayHR Admin system). Visual/content scope is covered in the main Selling Website PRD.
