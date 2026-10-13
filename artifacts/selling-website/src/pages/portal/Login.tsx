@@ -7,6 +7,10 @@ import { Label } from '@/components/ui/label';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { saveSession, statusOf, errMessage, useClearPortalCache } from './portalAuth';
 
+// Public prototype account only; never put real customer credentials here.
+const DEMO_EMAIL = 'portal.demo.1791925716@example.com';
+const DEMO_PASSWORD = 'PortalDemo@123';
+
 export default function Login() {
   const [, setLocation] = useLocation();
   const [email, setEmail] = useState(new URLSearchParams(window.location.search).get('email') ?? '');
@@ -37,6 +41,34 @@ export default function Login() {
             <p className="mt-2 text-sm text-muted-foreground">Sign in with the credentials you set at checkout, or the ones you were invited with.</p>
             <p className="mt-2 text-xs text-muted-foreground">Prototype only: use test credentials. Accounts and sessions reset when the mock API restarts.</p>
           </div>
+          <section aria-labelledby="demo-login-heading" className="space-y-3 rounded-2xl border border-border bg-muted/50 p-4" data-testid="panel-demo-credentials">
+            <h2 id="demo-login-heading" className="text-sm font-bold text-foreground">Try the demo account</h2>
+            <dl className="space-y-2 text-sm">
+              <div>
+                <dt className="text-muted-foreground">Email</dt>
+                <dd className="break-all font-mono text-foreground">{DEMO_EMAIL}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Password</dt>
+                <dd className="break-all font-mono text-foreground">{DEMO_PASSWORD}</dd>
+              </div>
+            </dl>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full rounded-xl"
+              disabled={login.isPending}
+              data-testid="button-use-demo-credentials"
+              onClick={() => {
+                setEmail(DEMO_EMAIL);
+                setPassword(DEMO_PASSWORD);
+                setError(null);
+              }}
+            >
+              Use demo credentials
+            </Button>
+            <p className="text-xs text-muted-foreground">Shared demo access only. This account must be recreated if the mock API restarts.</p>
+          </section>
           <div className="space-y-2">
             <Label htmlFor="portal-email">Email</Label>
             <Input id="portal-email" type="email" autoComplete="username" required className="h-12 rounded-xl bg-muted" value={email} onChange={(e) => setEmail(e.target.value)} data-testid="input-email" />
