@@ -33,7 +33,10 @@ export default function Subscription() {
 
   return (
     <div className="max-w-3xl">
-      <h1 className="mb-8 font-display text-4xl font-extrabold">Subscription & Renewal</h1>
+      <div className="mb-8 flex flex-wrap items-center gap-4">
+        <h1 className="font-display text-4xl font-extrabold">Subscription & Renewal</h1>
+        {c && !sub.isError && <span className={`rounded-full px-4 py-1.5 text-sm font-bold ${statusClass(c.status)}`} data-testid="status-subscription">{c.status}</span>}
+      </div>
       {sub.isError ? (
         <div className="rounded-2xl border border-border bg-card p-8">
           <p className="mb-4 font-semibold">Subscription could not be loaded.</p>
@@ -41,13 +44,12 @@ export default function Subscription() {
         </div>
       ) : !c ? <Skeleton className="h-64 w-full" /> : (
         <div className="rounded-2xl border border-border bg-card p-6 md:p-8">
-          <div className="mb-4 flex justify-end"><span className={`rounded-full px-3 py-1 text-xs font-bold ${statusClass(c.status)}`} data-testid="status-subscription">{c.status}</span></div>
           {rows.map(([k, v]) => (
-            <div key={k} className="flex justify-between border-b border-border py-3 last:border-0">
-              <span className="text-muted-foreground">{k}</span><span className="font-bold capitalize" data-testid={`text-${k.toLowerCase().replace(/ /g, '-')}`}>{v}</span>
+            <div key={k} className="flex items-center justify-between gap-4 border-b border-border py-2.5 last:border-0">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{k}</span><span className="font-bold capitalize" data-testid={`text-${k.toLowerCase().replace(/ /g, '-')}`}>{v}</span>
             </div>
           ))}
-          <div className="mt-8">
+          <div className="mt-6 border-t border-border pt-6">
             {isAdmin ? (
               <Button className="h-12 rounded-xl px-8 font-bold" onClick={doRenew} disabled={renew.isPending} data-testid="button-renew">
                 {renew.isPending ? 'Starting renewal...' : 'Renew subscription'}

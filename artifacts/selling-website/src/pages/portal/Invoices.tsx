@@ -29,18 +29,18 @@ export default function Invoices() {
         <div className="overflow-x-auto rounded-2xl border border-border bg-card">
           <Table>
             <TableHeader>
-              <TableRow><TableHead>Issued</TableHead><TableHead className="text-right">Gross</TableHead><TableHead className="text-right">Discount</TableHead><TableHead className="text-right">GST</TableHead><TableHead className="text-right">Total</TableHead><TableHead>Status</TableHead><TableHead /></TableRow>
+              <TableRow className="bg-muted/50 hover:bg-muted/50"><TableHead>Issued</TableHead><TableHead className="text-right">Gross</TableHead><TableHead className="text-right">Discount</TableHead><TableHead className="text-right">GST</TableHead><TableHead className="text-right font-bold text-foreground">Total</TableHead><TableHead>Status</TableHead><TableHead /></TableRow>
             </TableHeader>
             <TableBody>
               {q.data.map((i) => (
-                <TableRow key={i.invoiceId} data-testid={`row-invoice-${i.invoiceId}`}>
-                  <TableCell>{formatDate(i.issuedAt)}</TableCell>
-                  <TableCell className="text-right">{formatINR(i.gross)}</TableCell>
-                  <TableCell className="text-right">{formatINR(i.discount)}</TableCell>
-                  <TableCell className="text-right">{formatINR(i.gst)}</TableCell>
-                  <TableCell className="text-right font-bold">{formatINR(i.total)}</TableCell>
-                  <TableCell><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusClass(i.status)}`}>{i.status}</span></TableCell>
-                  <TableCell>
+                <TableRow key={i.invoiceId} className="transition-colors hover:bg-muted/40" data-testid={`row-invoice-${i.invoiceId}`}>
+                  <TableCell className="py-4 font-semibold">{formatDate(i.issuedAt)}</TableCell>
+                  <TableCell className="py-4 text-right text-muted-foreground">{formatINR(i.gross)}</TableCell>
+                  <TableCell className="py-4 text-right text-muted-foreground">{formatINR(i.discount)}</TableCell>
+                  <TableCell className="py-4 text-right text-muted-foreground">{formatINR(i.gst)}</TableCell>
+                  <TableCell className="py-4 text-right text-base font-extrabold" data-testid={`text-invoice-total-${i.invoiceId}`}>{formatINR(i.total)}</TableCell>
+                  <TableCell className="py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusClass(i.status)}`}>{i.status}</span></TableCell>
+                  <TableCell className="py-4">
                     <Button size="sm" variant="outline" data-testid={`button-view-invoice-${i.invoiceId}`}
                       onClick={() => setView({ invoiceNo: i.invoiceId, orderId: i.orderId, issuedAt: i.issuedAt, company: company.name, gross: i.gross, discount: i.discount, gst: i.gst, total: i.total, status: i.status })}>View</Button>
                   </TableCell>

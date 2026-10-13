@@ -20,3 +20,9 @@ HRMS tenant setup is owned by Genius HRTech's BD team in the separate Genius Adm
 **Why:** The user chose this distinction after trial activation followed by Customer Login failed, and repeated that signup must finish at “dashboard / account,” not “Sandbox Live!” The trial flow does not create a Customer Portal account.
 
 **How to apply:** Preserve the sequence package selection → checkout → successful payment → automatic Customer Portal sign-in. Do not redirect Sign Up back into the free-trial flow or silently provision portal accounts from trial requests.
+
+The client intentionally defines the Dashboard's “Total Payable” display as the current package's catalog price for its active billing cycle, not the company's employee-count/month-multiplied, tax-inclusive invoice amount.
+
+**Why:** The customer feedback explicitly requests that catalog value in a UI-only revamp while forbidding changes to checkout calculations and billing business logic. Reinterpreting the label as an invoice total would contradict that requirement.
+
+**How to apply:** Keep this dashboard display separate from invoice/order totals unless the client explicitly revises its meaning. Financial calculations remain server-authoritative and unchanged.
