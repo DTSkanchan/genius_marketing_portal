@@ -21,11 +21,11 @@ HRMS tenant setup is owned by Genius HRTech's BD team in the separate Genius Adm
 
 **How to apply:** Preserve the sequence package selection → checkout → successful payment → automatic Customer Portal sign-in. Do not redirect Sign Up back into the free-trial flow or silently provision portal accounts from trial requests.
 
-The client intentionally defines the Dashboard's “Total Payable” display as the current package's catalog price for its active billing cycle, not the company's employee-count/month-multiplied, tax-inclusive invoice amount.
+The Dashboard's “Total Payable” means the recurring subscription subtotal: the selected cycle's catalog rate multiplied by employee count and cycle months (monthly 1, quarterly 3, annual 12). It excludes GST and coupon discounts, and must say so.
 
-**Why:** The customer feedback explicitly requests that catalog value in a UI-only revamp while forbidding changes to checkout calculations and billing business logic. Reinterpreting the label as an invoice total would contradict that requirement.
+**Why:** The client's later correction explicitly superseded the flat catalog-rate interpretation: showing only the per-employee rate understated the company's subscription amount. The dashboard subtotal remains distinct from the GST-inclusive, discount-applied invoice total.
 
-**How to apply:** Keep this dashboard display separate from invoice/order totals unless the client explicitly revises its meaning. Financial calculations remain server-authoritative and unchanged.
+**How to apply:** Match the server's gross subscription formula without changing checkout, invoice calculations, or other portal fields. Preserve the value's loading/error/retry states and verify each billing cycle.
 
 The public demo login must remain usable after every mock API restart. Never publish credentials for an account created only by a one-off manual test.
 

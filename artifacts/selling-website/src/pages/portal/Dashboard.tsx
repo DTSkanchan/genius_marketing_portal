@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { usePortal } from './PortalLayout';
 import { authRequest, errMessage, formatDate, formatINR, statusClass, useLogoutOn401 } from './portalAuth';
 
+const BILLING_MONTHS = { monthly: 1, quarterly: 3, annual: 12 } as const;
+
 export default function Dashboard() {
   const { token, user, company: meCompany } = usePortal();
   const qc = useQueryClient();
@@ -21,7 +23,7 @@ export default function Dashboard() {
   const pkgLoading = !pkgs.isError && !pkgs.data;
   const firstInvoice = inv.data?.reduce<(typeof inv.data)[number] | undefined>(
     (min, i) => (!min || new Date(i.issuedAt).getTime() < new Date(min.issuedAt).getTime() ? i : min), undefined);
-  const price = c && pkg ? pkg.prices[c.billingCycle] : undefined;
+  const price = c && pkg ? pkg.prices[c.billingCycle] * c.employeeCount * BILLING_MONTHS[c.billingCycle] : undefined;
   const nameLabel = user.role === 'company_admin' ? 'Admin Name' : 'Your Name';
   const label = 'text-xs font-bold uppercase tracking-wider text-muted-foreground';
   const retryPkgs = <button type="button" onClick={() => pkgs.refetch()} className="text-sm font-semibold text-primary underline-offset-2 hover:underline" data-testid="button-retry-packages">Retry</button>;
@@ -69,7 +71,10 @@ export default function Dashboard() {
               )}
             </div>
             <div className="mt-5 flex items-center justify-between gap-4 border-t border-border pt-4" data-testid="row-total-payable">
-              <span className="text-xl font-bold">Total Payable</span>
+              <span>
+                <span className="text-xl font-bold">Total Payable</span>
+                <span className="mt-1 block text-xs text-muted-foreground">Per billing cycle, before GST and discounts</span>
+              </span>
               {pkgs.isError ? (
                 <span className="flex items-center gap-3 text-sm text-muted-foreground" data-testid="text-total-payable-error">Unavailable {retryPkgs}</span>
               ) : pkgLoading ? <Skeleton className="h-7 w-32" /> : price === undefined ? (
