@@ -63,3 +63,17 @@ mtime_ms = 1792038583202
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:cf0a81da-0539-46fa-a731-50b0260301a1/7182ed3f-0ef7-4bf4-9d40-25a6234c9219/a3dae95d-d214-4f35-9514-fe825568a2e0"
 storage_version_token = "1792038676649360"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "VSGyJLiGVLNiG2PqmEyji"
+uri = "file://docs/website-client-content-questionnaire.md"
+type = "text"
+title = "GeniusPayHR Client Content Questionnaire"
+description = "23 client-ready questions and an approval table for collecting the website's missing content and assets."
+logical_id = "ed506d6e-a26f-4885-846d-93070e1b0384"
+content_hash = "sha256:2afb86fc18b916d1a1a7a9a6e9244531d0ea4dfd201494f057dda3450c19b076"
+size = 6817
+mtime_ms = 1792039027269
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:cf0a81da-0539-46fa-a731-50b0260301a1/ed506d6e-a26f-4885-846d-93070e1b0384/543ea550-f9d5-4dbf-91fc-da73a27aa3d8"
+storage_version_token = "1792039051635530"
+content_type = "text/markdown"
