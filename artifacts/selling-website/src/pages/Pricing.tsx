@@ -6,6 +6,8 @@ import { CheckCircle2, HelpCircle, Shield, Zap, Sparkles } from 'lucide-react';
 import { Link } from 'wouter';
 import { PackageRail } from '@/components/pricing/PackageRail';
 import { PackageFeatures } from '@/components/pricing/PackageFeatures';
+import { getWebsitePackages } from '@/components/pricing/websitePackages';
+import { PendingPackageCard } from '@/components/pricing/PendingPackageCard';
 import { cn } from '@/lib/utils';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
@@ -82,7 +84,8 @@ export default function Pricing() {
               {[1, 2, 3, 4].map(i => <div key={i} className="h-[600px] bg-slate-200 dark:bg-slate-800 animate-pulse rounded-3xl" />)}
             </div>
           ) : (
-            <PackageRail packages={(packages ?? []).filter(p => p.isPubliclyListed)} renderCard={(pkg, index) => {
+            <PackageRail packages={getWebsitePackages(packages ?? [])} renderCard={(pkg, index) => {
+                if (pkg.pendingDetails) return <PendingPackageCard pkg={pkg} />;
                 const price = pkg.prices?.[cycle] || 0;
                 const isCustom = pkg.tier.toLowerCase() === 'custom' || price === 0;
                 const isFeatured = pkg.tier.toLowerCase() === 'growth' || pkg.marketingBadges?.some(b => b.toLowerCase().includes('popular'));

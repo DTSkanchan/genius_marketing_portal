@@ -12,6 +12,8 @@ import { toast } from 'sonner';
 import { HOME_CONTENT, EXPLORE_MODULES, LOGOS, HERO_IMAGE } from '@/data/homeContent';
 import { PackageRail } from '@/components/pricing/PackageRail';
 import { PackageFeatures } from '@/components/pricing/PackageFeatures';
+import { getWebsitePackages } from '@/components/pricing/websitePackages';
+import { PendingPackageCard } from '@/components/pricing/PendingPackageCard';
 import { HomeMetrics } from '@/components/home/HomeMetrics';
 import { HomeTestimonials } from '@/components/home/HomeTestimonials';
 
@@ -269,9 +271,9 @@ export default function HomeHuman() {
 
           <div className="text-left">
             <PackageRail
-              packages={(packages ?? []).filter(p => p.isPubliclyListed)}
+              packages={getWebsitePackages(packages ?? [])}
               label="Pricing packages"
-              renderCard={(pkg, i) => (
+              renderCard={(pkg, i) => pkg.pendingDetails ? <PendingPackageCard pkg={pkg} /> : (
                 <div className={`w-full flex flex-col bg-card rounded-3xl p-8 border transition-all duration-500 ${i === 1 ? 'border-primary shadow-2xl relative' : 'border-border shadow-md hover:shadow-xl'}`}>
                   {i === 1 && (
                     <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-white text-xs font-bold uppercase tracking-widest py-1.5 px-4 rounded-full whitespace-nowrap">

@@ -26,3 +26,9 @@ The client intentionally defines the Dashboard's “Total Payable” display as 
 **Why:** The customer feedback explicitly requests that catalog value in a UI-only revamp while forbidding changes to checkout calculations and billing business logic. Reinterpreting the label as an invoice total would contradict that requirement.
 
 **How to apply:** Keep this dashboard display separate from invoice/order totals unless the client explicitly revises its meaning. Financial calculations remain server-authoritative and unchanged.
+
+The public demo login must remain usable after every mock API restart. Never publish credentials for an account created only by a one-off manual test.
+
+**Why:** The user repeatedly could not enter the prototype because the displayed account vanished with in-memory data, blocking client review.
+
+**How to apply:** Automatically recreate the dedicated demo fixture on startup, retain normal password checks and company scoping, and verify the displayed credentials against a restarted API. Explain that user-created test accounts and sessions still reset. This is prototype reliability, not approval for production authentication.

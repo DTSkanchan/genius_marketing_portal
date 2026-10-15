@@ -39,7 +39,7 @@ export default function Login() {
           <div>
             <h1 className="font-display text-3xl font-extrabold text-foreground">Customer Portal</h1>
             <p className="mt-2 text-sm text-muted-foreground">Sign in with the credentials you set at checkout, or the ones you were invited with.</p>
-            <p className="mt-2 text-xs text-muted-foreground">Prototype only: use test credentials. Accounts and sessions reset when the mock API restarts.</p>
+            <p className="mt-2 text-xs text-muted-foreground">Prototype only: use test credentials. Sessions and accounts you create reset when the mock API restarts; the demo account below is recreated automatically.</p>
           </div>
           <section aria-labelledby="demo-login-heading" className="space-y-3 rounded-2xl border border-border bg-muted/50 p-4" data-testid="panel-demo-credentials">
             <h2 id="demo-login-heading" className="text-sm font-bold text-foreground">Try the demo account</h2>
@@ -67,7 +67,7 @@ export default function Login() {
             >
               Use demo credentials
             </Button>
-            <p className="text-xs text-muted-foreground">Shared demo access only. This account must be recreated if the mock API restarts.</p>
+            <p className="text-xs text-muted-foreground">Shared demo access only. These credentials work after every mock API restart. If your session resets, sign in again.</p>
           </section>
           <div className="space-y-2">
             <Label htmlFor="portal-email">Email</Label>

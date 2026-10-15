@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
 import type { Request, Response, NextFunction } from "express";
 import type { Company, Invoice, PortalUser } from "@workspace/api-zod";
+import { packages } from "./mockData";
 
-// Prototype only: all records and sessions disappear when the API restarts.
+// Prototype only: user-created records and sessions disappear on restart.
+// A dedicated public demo account is seeded again on every process startup.
 // Passwords are stored internally for this mock; never serialize these records.
 export type PortalUserRecord = PortalUser & { password: string };
 export const companies = new Map<string, Company>();
@@ -80,3 +82,34 @@ export function requireCompanyAdmin(req: Request, res: Response, next: NextFunct
   }
   next();
 }
+
+/** Public prototype fixture, not a production credential or a login bypass. */
+export function seedDemoPortalAccount(): void {
+  const userId = "usr-public-demo";
+  const companyId = "co-public-demo";
+  if (portalUsers.has(userId) && companies.has(companyId)) return;
+  const pkg = packages.find(item => item.id === "pkg-starter");
+  if (!pkg) throw new Error("The prototype demo requires the Starter package.");
+  const startDate = new Date().toISOString();
+  const company: Company = {
+    companyId, name: "Portal Demo Company", industry: "Technology",
+    country: "India", state: "West Bengal", city: "Kolkata", employeeCount: 10,
+    packageId: pkg.id, packageName: pkg.name, billingCycle: "quarterly",
+    startDate, endDate: addBillingMonths(startDate, "quarterly"), status: "Active",
+    hrmsSetupStatus: "Under Review", hrmsPortalUrl: null,
+  };
+  companies.set(companyId, company);
+  portalUsers.set(userId, {
+    userId, companyId, name: "Demo Admin",
+    email: "portal.demo.1791925716@example.com", password: "PortalDemo@123",
+    role: "company_admin", status: "Active",
+  });
+  const gross = pkg.prices.quarterly * company.employeeCount * BILLING_MONTHS.quarterly;
+  const gst = Math.round(gross * 0.18);
+  invoices.set("inv-public-demo", {
+    invoiceId: "inv-public-demo", orderId: "order-public-demo", companyId,
+    gross, discount: 0, gst, total: gross + gst, status: "Paid", issuedAt: startDate,
+  });
+}
+
+seedDemoPortalAccount();

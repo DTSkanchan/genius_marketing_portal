@@ -6,6 +6,7 @@ import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { CSSProperties } from 'react';
+import { getWebsitePackages } from '@/components/pricing/websitePackages';
 
 export default function Compare() {
   const { data: packages, isLoading } = useGetPackages();
@@ -25,7 +26,7 @@ export function CompareView({ packages, isLoading }: { packages?: Package[]; isL
     );
   }
 
-  const publicPackages = packages?.filter(p => p.isPubliclyListed) || [];
+  const publicPackages = getWebsitePackages(packages ?? []);
 
   // Extract all unique highlights to form a matrix
   const allFeatures = Array.from(new Set(publicPackages.flatMap(p => p.comparisonHighlights)));
@@ -85,7 +86,7 @@ export function CompareView({ packages, isLoading }: { packages?: Package[]; isL
                         <h3 className="font-display text-2xl font-bold mb-2 text-foreground">{pkg.name}</h3>
                         <p className="text-sm text-muted-foreground font-medium mb-8 bg-muted py-1.5 px-3 rounded-full inline-block">{pkg.employeeLimits}</p>
 
-                        <Button asChild className={cn(
+                        {pkg.pendingDetails ? <p className="text-sm font-semibold text-muted-foreground">Details pending — not available for checkout</p> : <Button asChild className={cn(
                             "w-full rounded-2xl h-12 font-bold transition-all shadow-sm",
                             isHighlighted
                               ? "bg-[var(--color-payroll)] hover:bg-[var(--color-payroll)]/90 text-white border-0"
@@ -94,7 +95,7 @@ export function CompareView({ packages, isLoading }: { packages?: Package[]; isL
   <Link href={pkg.tier === 'custom' || !pkg.prices?.annual ? '/contact' : `/checkout?packageId=${pkg.id}&cycle=annual`}>
                             {pkg.tier === 'custom' || !pkg.prices?.annual ? 'Contact Sales' : 'Get Started'}
                           </Link>
-</Button>
+</Button>}
                       </th>
                     );
                   })}
