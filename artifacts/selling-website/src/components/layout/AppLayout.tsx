@@ -1,6 +1,6 @@
-import { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { Menu, X, CheckCircle, Mail, Linkedin, Facebook, Instagram, Send } from 'lucide-react';
+import { Menu, X, CheckCircle, Mail, Linkedin, Facebook, Instagram, Youtube, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useState } from 'react';
@@ -9,13 +9,13 @@ import { Chatbot } from './Chatbot';
 
 const BASE = import.meta.env.BASE_URL;
 const FULL_LOGO = `${BASE}assets/geniuspayhr-logo-full.png`;
-const MARK_LOGO = `${BASE}assets/genius-logo-mark.png`;
+const PARENT_LOGO = `${BASE}assets/genius-parent-logo.png`;
 
 function GeniusParentLogo({ className = '' }: { className?: string }) {
   return (
     <div className={`shrink-0 items-center justify-center bg-white ${className}`}>
       <img
-        src={MARK_LOGO}
+        src={PARENT_LOGO}
         alt="Genius parent company"
         width={90}
         height={90}
@@ -32,8 +32,7 @@ function Navbar() {
   const [location] = useLocation();
 
   const links = [
-    { href: '/modules', label: 'Products' },
-    { href: '/modules/hr', label: 'Modules' },
+    { href: '/modules', label: 'Modules' },
     { href: '/pricing', label: 'Pricing' },
     { href: '/modules#performance', label: 'Performance' },
     { href: '/compare', label: 'Compare' },
@@ -86,7 +85,6 @@ function Navbar() {
 
         {/* Mobile Toggle */}
         <div className="flex items-center gap-2 xl:hidden">
-        <GeniusParentLogo className="flex h-14 w-14 sm:h-16 sm:w-16" />
         <button
           type="button"
           aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -96,6 +94,7 @@ function Navbar() {
         >
           {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
+        <GeniusParentLogo className="flex h-14 w-14 sm:h-16 sm:w-16" />
         </div>
       </div>
 
@@ -122,6 +121,16 @@ function Navbar() {
     </header>
   );
 }
+
+/* Original brand colours (exempt from palette tokens). Official URLs not yet supplied: href null = pending. */
+const SOCIAL_BASE = 'w-10 h-10 rounded-full flex items-center justify-center hover:scale-110 transition-transform';
+const SOCIALS: { id: string; name: string; href: string | null; className: string; style?: CSSProperties; icon: ReactNode }[] = [
+  { id: 'linkedin', name: 'LinkedIn', href: null, className: `${SOCIAL_BASE} bg-white text-[#0A66C2]`, icon: <Linkedin className="w-5 h-5" fill="currentColor" strokeWidth={0} /> },
+  { id: 'facebook', name: 'Facebook', href: null, className: `${SOCIAL_BASE} bg-white text-[#1877F2]`, icon: <Facebook className="w-5 h-5" fill="currentColor" strokeWidth={0} /> },
+  { id: 'instagram', name: 'Instagram', href: null, className: `${SOCIAL_BASE} text-white`, style: { background: 'radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)' }, icon: <Instagram className="w-5 h-5" /> },
+  { id: 'x', name: 'X', href: null, className: `${SOCIAL_BASE} bg-white text-[#000000]`, icon: <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg> },
+  { id: 'youtube', name: 'YouTube', href: null, className: `${SOCIAL_BASE} bg-white text-[#FF0000]`, icon: <Youtube className="w-5 h-5" /> },
+];
 
 function Footer() {
   return (
@@ -151,8 +160,8 @@ function Footer() {
             <ul className="space-y-4 text-sm">
               <li><Link href="/modules" className="hover:text-primary transition-colors">Core HR</Link></li>
               <li><Link href="/modules" className="hover:text-primary transition-colors">Payroll Processing</Link></li>
-              <li><Link href="/modules" className="hover:text-primary transition-colors">Time & Attendance</Link></li>
-              <li><Link href="/modules" className="hover:text-primary transition-colors">Compliance (PF/ESI)</Link></li>
+              <li><a href={`${BASE}#module-attendance`} className="hover:text-primary transition-colors" data-testid="link-footer-attendance">Time & Attendance</a></li>
+              <li><a href={`${BASE}#module-leave`} className="hover:text-primary transition-colors" data-testid="link-footer-leave">Leave</a></li>
             </ul>
           </div>
           
@@ -179,20 +188,22 @@ function Footer() {
         
         <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-6 text-sm">
           <p>© {new Date().getFullYear()} Genius HRTech Limited. All rights reserved.</p>
-          <div className="flex gap-4">
-            <Link href="#" aria-label="GeniusPayHR on LinkedIn" className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#0A66C2] hover:scale-110 transition-transform">
-              <Linkedin className="w-5 h-5" />
-            </Link>
-            <Link href="#" aria-label="GeniusPayHR on Facebook" className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#1877F2] hover:scale-110 transition-transform">
-              <Facebook className="w-5 h-5" fill="currentColor" />
-            </Link>
-            <Link href="#" aria-label="GeniusPayHR on X" className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-black hover:scale-110 transition-transform">
-              <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
-            </Link>
-            <Link href="#" aria-label="GeniusPayHR on Instagram" className="w-10 h-10 rounded-full flex items-center justify-center text-white hover:scale-110 transition-transform" style={{ background: 'radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)' }}>
-              <Instagram className="w-5 h-5" />
-            </Link>
-          </div>
+          <ul className="flex gap-4" aria-label="Social media">
+            {SOCIALS.map((social) => (
+              <li key={social.name}>
+                {social.href ? (
+                  <a href={social.href} target="_blank" rel="noopener noreferrer" aria-label={`GeniusPayHR on ${social.name}`} className={social.className} style={social.style} data-testid={`link-social-${social.id}`}>
+                    {social.icon}
+                  </a>
+                ) : (
+                  /* PENDING: official profile URL not yet supplied by Genius. */
+                  <span role="img" aria-label={`GeniusPayHR on ${social.name} (link pending)`} title={`${social.name}: link pending`} data-pending="social-url" className={social.className} style={social.style} data-testid={`link-social-${social.id}`}>
+                    {social.icon}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </footer>

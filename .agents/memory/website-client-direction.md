@@ -26,3 +26,21 @@ Pricing feature grouping and final business content require Genius HRTech approv
 **Why:** The client requested the expandable structure before approving grouping or supplying final content.
 
 **How to apply:** Propose groupings for sign-off rather than embedding them as approved labels. Selling-website design reviews exclude onboarding/SOW and the separate Genius Admin bug list; do not change payment, lead, or analytics flows as part of them.
+
+The consolidated website review authorizes logo-sampled navy and navy-with-soft-warm-accent proposals alongside the existing softer-pink proposal. These are unlisted, noindex review URLs only; preserve the current default and do not introduce a chooser or switcher.
+
+**Why:** The client requested comparison previews before choosing branding, not a new default or user-selectable themes.
+
+**How to apply:** Keep proposals separate until explicit approval, then remove review-only previews after the client decides.
+
+Exact original Bloom mobile typography conflicts with the requested three-line tagline: the original wraps the last line at 375px. The client's explicit no-wrap requirement takes precedence at small widths; disclose the small-screen size difference rather than claiming pixel identity.
+
+**Why:** Actual reference screenshots showed a fourth “ERP.” line. Matching computed font properties alone also missed a different loaded Outfit font face.
+
+**How to apply:** Compare rendered references and loaded font weights, not only class names or computed weight. Preserve original desktop/tablet treatment and keep any required mobile adjustment explicit.
+
+The Industries KPI inherits an old country count and is not a confirmed industry count.
+
+**Why:** The client explicitly asked to retain the existing value but flag the change of meaning.
+
+**How to apply:** Keep the confirmation warning visible until Genius supplies or confirms an industries figure; do not treat that number as an approved business claim.

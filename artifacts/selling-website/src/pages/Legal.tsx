@@ -6,6 +6,7 @@ function LegalPage({ children }: { children: ReactNode }) {
     <AppLayout>
       <main className="min-h-[70vh] px-4 py-20 md:py-28 bg-muted">
         <article className="prose prose-slate mx-auto max-w-2xl text-foreground prose-p:text-muted-foreground prose-li:text-muted-foreground rounded-[2.5rem] border-0 bg-card px-7 py-12 shadow-xl shadow-primary/10 md:px-14 prose-headings:font-display prose-headings:font-normal">
+          <p role="note" className="not-prose mb-8 rounded-xl border border-border bg-muted p-4 text-sm text-muted-foreground">Placeholder policy — final approved legal content is pending from Genius HRTech. This draft is not a finalized policy.</p>
           {children}
         </article>
       </main>

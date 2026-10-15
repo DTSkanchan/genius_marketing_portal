@@ -1,5 +1,6 @@
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useGetModules } from '@workspace/api-client-react';
+import type { ModuleContent } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
 import { Link, useRoute } from 'wouter';
 import { CheckCircle2, Building, ShieldCheck, Users, LineChart, Banknote, ChevronRight, Zap, Star, ArrowRight, Activity, Clock } from 'lucide-react';
@@ -17,9 +18,25 @@ export default function Modules() {
     { id: 'compliance-officer', label: 'For Compliance Officers', icon: ShieldCheck },
   ];
 
-  const filteredModules = currentPersona && modules
-    ? modules.filter(m => m.personas.includes(currentPersona))
+  /* Client order (review D4/E1): Recruitment, Employee, Attendance, Payroll, Performance. Compliance removed.
+     The API has no Recruitment module yet, so a front-end card uses only the client-supplied description.
+     "Core HR" from the API is shown as "Employee". */
+  const ORDER = ['recruitment', 'core-hr', 'attendance', 'payroll', 'performance'];
+  const RECRUITMENT_FALLBACK: ModuleContent = {
+    id: 'recruitment', name: 'Recruitment', tagline: 'Recruitment',
+    description: 'Attract top talent, streamline pipelines, and cut down your time-to-hire.',
+    features: [], personas: ['hr'], isUsp: false,
+  };
+  const orderedModules = modules
+    ? [...(modules.some(m => m.id === 'recruitment') ? [] : [RECRUITMENT_FALLBACK]), ...modules]
+        .filter(m => ORDER.includes(m.id))
+        .map(m => (m.id === 'core-hr' ? { ...m, name: 'Employee' } : m))
+        .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id))
     : modules;
+
+  const filteredModules = currentPersona && orderedModules
+    ? orderedModules.filter(m => m.personas.includes(currentPersona))
+    : orderedModules;
 
   return (
     <AppLayout>
@@ -33,18 +50,13 @@ export default function Modules() {
         <div className="absolute top-0 left-0 w-1/3 h-full opacity-10 pointer-events-none mix-blend-multiply hidden lg:block" style={{ backgroundImage: "url('/assets/human-india-culture.webp')", backgroundSize: "cover", backgroundPosition: "center", maskImage: "linear-gradient(to right, black, transparent)", WebkitMaskImage: "linear-gradient(to right, black, transparent)" }} />
 
         <div className="container mx-auto px-4 md:px-6 relative z-10 flex flex-col items-center text-center max-w-[800px] gap-6">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-muted/50 border border-border mb-8">
-            <span className="flex h-2 w-2 rounded-full bg-[var(--color-core-hr)] animate-pulse" />
-            <span className="text-sm font-bold tracking-wide text-foreground uppercase">Modular HR Platform</span>
-          </div>
-
           <h1 className="font-display font-extrabold mb-8 text-foreground leading-[1.1] text-5xl md:text-7xl tracking-normal max-w-3xl mx-auto">
             Build your HR tech stack, <br/>
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] via-[var(--color-compliance)] to-[var(--color-payroll)]">exactly how you need it.</span>
           </h1>
 
           <p className="text-muted-foreground dark:text-slate-300 text-lg md:text-2xl max-w-3xl mb-12 leading-relaxed">
-            Start with the core, and seamlessly plug in payroll, compliance, and performance as you scale. GeniusPayHR adapts to your growth.
+            Establish your operational core today, then dynamically unlock payroll, attendance, and performance suites as your workforce expands. GeniusPayHR transforms how organizations grow.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 w-full max-w-md justify-center">
@@ -63,6 +75,7 @@ export default function Modules() {
           {/* Trust Signals */}
           <div className="mt-20 pt-10 border-t border-border w-full max-w-4xl flex flex-col items-center">
             <p className="text-sm font-semibold text-muted-foreground uppercase tracking-widest mb-6">Trusted by High-Growth Enterprises</p>
+            <p className="mb-6 text-sm text-muted-foreground">Placeholder client logos — approved logos pending from Genius HRTech.</p>
             <div className="flex flex-wrap justify-center gap-8 md:gap-16 opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
               {['Acme Corp', 'TechFlow', 'GlobalSys', 'Nexus', 'Pinnacle'].map((brand) => (
                 <div key={brand} className="text-xl font-display font-black text-foreground dark:text-slate-300">{brand}</div>
@@ -124,7 +137,7 @@ export default function Modules() {
 
                     <div className="p-8 flex-1 relative z-10">
                       <div className="flex justify-between items-start mb-8">
-                        <div className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform duration-300" style={{ backgroundColor: `${accentColor}15`, color: accentColor }}>
+                        <div className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform duration-300" style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 8%, transparent)`, color: accentColor }}>
                           {mod.isUsp ? <ShieldCheck className="w-8 h-8" /> : <Zap className="w-8 h-8" />}
                         </div>
                         {mod.isUsp && (

@@ -44,6 +44,7 @@ export default function Pricing() {
             Plans that scale with <br/>
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] via-[var(--color-payroll)] to-[var(--color-compliance)]">your ambition.</span>
           </h1>
+          <p className="mb-6 text-sm text-muted-foreground">Provisional pricing and features — final content pending client approval.</p>
           <p className="text-muted-foreground dark:text-slate-300 text-lg md:text-2xl mb-12 max-w-2xl mx-auto leading-relaxed">
             No hidden fees. No surprise charges. Just powerful HR software priced perfectly for your company size.
           </p>
@@ -88,8 +89,8 @@ export default function Pricing() {
 
                 const colors = [
                   { accent: 'var(--color-core-hr)', bg: 'bg-[var(--color-core-hr)]/10' },
-                  { accent: '#0ea5e9', bg: 'bg-sky-50/50 dark:bg-sky-900/10' },
-                  { accent: 'var(--color-payroll)', bg: 'bg-emerald-50/50 dark:bg-emerald-900/10' },
+                  { accent: 'var(--color-recruitment)', bg: 'bg-[var(--color-recruitment)]/10' },
+                  { accent: 'var(--color-payroll)', bg: 'bg-[var(--color-attendance)]/10' },
                   { accent: 'var(--color-compliance)', bg: 'bg-[var(--color-compliance)]/10' },
                 ];
                 const theme = colors[index % colors.length];
@@ -173,7 +174,7 @@ export default function Pricing() {
               <p className="text-muted-foreground">SOC2 Type II certified. 256-bit encryption for all employee data at rest and in transit.</p>
             </div>
             <div className="flex flex-col items-center">
-              <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-6">
+              <div className="w-16 h-16 rounded-2xl bg-[var(--color-attendance)]/10 text-[var(--color-attendance)] flex items-center justify-center mb-6">
                 <Zap className="w-8 h-8" />
               </div>
               <h4 className="font-display text-2xl font-bold mb-3">Guaranteed Uptime</h4>

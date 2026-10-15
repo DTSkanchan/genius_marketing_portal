@@ -35,3 +35,31 @@ mtime_ms = 1791145755236
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:cf0a81da-0539-46fa-a731-50b0260301a1/74dddbfa-68bb-47b2-bc63-07e3a457ee45/5095c182-09b7-4403-95b0-e49f0653c514"
 storage_version_token = "1791145809822926"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "YmJPoZAmQejL02Twsh6ds"
+uri = "file://generated-artifacts/client-review/geniuspayhr-client-review.html"
+type = "html"
+title = "Website Client Review — Screenshots & Full Checklist"
+description = "Self-contained report with original/before/after hero screenshots at375,768 and1440px, palette previews, measurements, all review items and verification results."
+logical_id = "ad3316e8-45ab-4ea4-90e5-50cec8b4fb9d"
+content_hash = "sha256:5d5e56c68c2b4035c6203da6db53eb9004cbfdac8efec0a2137ba3dd4aed2872"
+size = 5677034
+mtime_ms = 1792038647202
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:cf0a81da-0539-46fa-a731-50b0260301a1/ad3316e8-45ab-4ea4-90e5-50cec8b4fb9d/92392156-afac-411c-9fe1-23bf07f0bdb9"
+storage_version_token = "1792038675359873"
+content_type = "text/html"
+
+[[outputs]]
+id = "GXOQVn05MGHMAXBJlk2u6"
+uri = "file://docs/website-client-review-completion.md"
+type = "text"
+title = "Website Client Review — Markdown Report"
+description = "Full implementation checklist, file paths, hero measurements, palette values, proposed pricing groups and pending client confirmations."
+logical_id = "7182ed3f-0ef7-4bf4-9d40-25a6234c9219"
+content_hash = "sha256:1fa8921b612b14035b70de971a0f33de8993af1d385f2ade3df5eee0311395f4"
+size = 13839
+mtime_ms = 1792038583202
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:cf0a81da-0539-46fa-a731-50b0260301a1/7182ed3f-0ef7-4bf4-9d40-25a6234c9219/a3dae95d-d214-4f35-9514-fe825568a2e0"
+storage_version_token = "1792038676649360"
+content_type = "text/markdown"

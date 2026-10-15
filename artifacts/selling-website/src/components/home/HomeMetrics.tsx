@@ -1,6 +1,6 @@
 import { HOME_CONTENT } from '@/data/homeContent';
 
-// Only the two existing published values are retained. New metrics require verified counts.
+// Values follow the consolidated client review; do not infer additional counts.
 export function HomeMetrics() {
   return (
     <section aria-label="GeniusPayHR at a glance" className="py-16 bg-gradient-to-r from-[var(--color-core-hr)] via-[var(--color-payroll)] to-[var(--color-attendance)] text-white">

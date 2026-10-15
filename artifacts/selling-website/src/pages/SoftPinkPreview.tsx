@@ -1,9 +1,5 @@
-import HomeHuman from '@/pages/HomeHuman';
+import { PalettePreview } from '@/pages/PalettePreview';
 
 export default function SoftPinkPreview() {
-  return (
-    <div data-palette="soft-pink">
-      <HomeHuman />
-    </div>
-  );
+  return <PalettePreview palette="soft-pink" />;
 }

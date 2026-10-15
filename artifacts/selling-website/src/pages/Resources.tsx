@@ -42,7 +42,7 @@ const resources = [
     type: 'Toolkit',
     icon: Calculator,
     desc: 'A ready-to-use Excel template to calculate the exact ROI of implementing a modern HRMS in your organization.',
-    color: 'from-[var(--color-highlight)] to-orange-500',
+    color: 'from-[var(--color-highlight)] to-[var(--color-compliance)]',
     shadow: 'shadow-[var(--color-highlight)]'
   },
   {
@@ -97,7 +97,7 @@ export default function Resources() {
           </div>
           <h1 className="font-display font-extrabold mb-8 leading-[1.1] text-5xl md:text-7xl tracking-normal">
             Expert resources to <br/>
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-compliance)] via-[var(--color-core-hr)] to-pink-400">elevate your HR strategy</span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-compliance)] via-[var(--color-core-hr)] to-[var(--color-highlight)]">elevate your HR strategy</span>
           </h1>
           <p className="text-lg md:text-2xl leading-relaxed text-muted-foreground max-w-3xl mx-auto">
             Data-backed reports, practical templates, and deep-dive guides for modern Indian enterprises.
@@ -108,6 +108,7 @@ export default function Resources() {
       {/* Grid */}
       <div className="bg-muted dark:bg-background py-24 pb-32">
         <div className="container mx-auto px-4 max-w-7xl">
+          <p className="mb-8 text-center text-sm text-muted-foreground">Placeholder resources and case studies — final content and claims pending from Genius HRTech.</p>
           <div className="grid gap-8 lg:grid-cols-2 max-w-5xl mx-auto lg:gap-12">
             {resources.map(res => (
               <div key={res.id} className="bg-card p-6 sm:p-8 flex gap-8 transition-all duration-300 group hover:-translate-y-1 flex-col md:flex-row rounded-[2.5rem] border-0 bg-muted/40 backdrop-blur-md hover:shadow-xl">

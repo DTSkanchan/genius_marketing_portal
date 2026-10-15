@@ -1,13 +1,19 @@
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useGetPackages } from '@workspace/api-client-react';
+import type { Package } from '@workspace/api-client-react';
 import { Check, Minus, LayoutGrid } from 'lucide-react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import type { CSSProperties } from 'react';
 
 export default function Compare() {
-
   const { data: packages, isLoading } = useGetPackages();
+  return <CompareView packages={packages} isLoading={isLoading} />;
+}
+
+/* The table supports additional public packages without widening the page. */
+export function CompareView({ packages, isLoading }: { packages?: Package[]; isLoading: boolean }) {
 
   if (isLoading) {
     return (
@@ -48,13 +54,15 @@ export default function Compare() {
       </div>
 
       {/* Comparison Table Section */}
-      <div className="py-24 pb-32 overflow-x-auto relative bg-muted">
-        <div className="container mx-auto px-4 min-w-[1000px] max-w-7xl">
-          <div className="bg-card overflow-hidden relative z-10 rounded-[3rem] border-0 shadow-2xl">
-            <table className="w-full text-left border-collapse">
+      <div className="py-24 pb-32 relative bg-muted">
+        <div className="container mx-auto px-4 max-w-[1536px]">
+          <p className="mb-6 text-sm text-muted-foreground">Provisional pricing and features — final content pending client approval.</p>
+          <div role="region" aria-label="Package comparison, scrollable" tabIndex={0} className="bg-card overflow-x-auto relative z-10 rounded-[3rem] border-0 shadow-2xl" data-testid="comparison-scroll">
+            <table className="comparison-table text-left border-collapse" style={{ '--package-count': Math.max(1, publicPackages.length) } as CSSProperties}>
+              <colgroup><col style={{ width: '200px' }} />{publicPackages.map(pkg => <col key={pkg.id} />)}</colgroup>
               <thead>
                 <tr>
-                  <th className="p-8 md:p-10 bg-muted border-b border-border w-1/4 sticky left-0 z-20 shadow-[1px_0_0_0_var(--color-border)] align-bottom">
+                  <th className="p-4 md:p-5 bg-muted border-b border-border sticky left-0 z-20 shadow-[1px_0_0_0_var(--color-border)] align-bottom">
                     <h2 className="font-display text-3xl font-bold text-foreground mb-2">Features</h2>
                     <p className="text-sm text-muted-foreground font-normal">Compare what's included</p>
                   </th>
@@ -63,7 +71,7 @@ export default function Compare() {
                     const isHighlighted = pkg.marketingBadges?.length > 0;
                     return (
                       <th key={pkg.id} className={cn(
-                        "p-8 md:p-10 border-b border-border text-center relative align-top",
+                        "p-4 md:p-5 border-b border-border text-center relative align-top break-words",
                         isHighlighted ? "bg-[var(--color-attendance)]/10" : "bg-card"
                       )}>
                         {isHighlighted && (

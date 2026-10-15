@@ -16,7 +16,7 @@ const contactSchema = z.object({
   contactName: z.string().min(2, "Name is required"),
   email: z.string().email("Valid email required"),
   company: z.string().min(2, "Company name required"),
-  phone: z.string().min(10, "Valid phone required"),
+  phone: z.string().trim().min(1, "Phone number is required").refine(v => v.replace(/\D/g, "").length >= 10, "Enter a valid phone number (at least 10 digits)"),
   notes: z.string().min(10, "Please provide more details"),
 });
 
@@ -76,10 +76,10 @@ export default function Contact() {
               </div>
               <h1 className="font-display text-5xl md:text-7xl font-extrabold mb-8 leading-[1.1]">
                 Let's talk about <br/>
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] via-purple-400 to-pink-400">your future HR.</span>
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] via-[var(--color-payroll)] to-[var(--color-highlight)]">your future HR.</span>
               </h1>
               <p className="text-lg md:text-xl mb-16 leading-relaxed max-w-lg text-muted-foreground">
-                Complex payroll? Multi-state compliance? Custom integrations? Our enterprise specialists are ready to architect the perfect solution for your organization.
+                Complex workflows? Distributed teams? Custom integrations? Our enterprise specialists are ready to architect the perfect end-to-end solution for your organization.
               </p>
 
               <div className="grid gap-10">
@@ -136,7 +136,7 @@ export default function Contact() {
                     <FormField control={form.control} name="phone" render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-foreground font-semibold">Phone Number *</FormLabel>
-                        <FormControl><Input className="h-14 rounded-xl bg-muted border-border" placeholder="+91..." {...field} /></FormControl>
+                        <FormControl><Input className="h-14 rounded-xl bg-muted border-border" type="tel" inputMode="tel" aria-required="true" placeholder="+91..." {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )} />
