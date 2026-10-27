@@ -119,3 +119,10 @@ mtime_ms = 1793068385544
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:cf0a81da-0539-46fa-a731-50b0260301a1/0b39736b-5579-491b-8f96-7871baa7b7bf/128d014e-a0a1-4fe3-8221-68acc07f266a"
 storage_version_token = "1793068447624285"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "H6VLj9Sm9zrcPR1_GYAg2"
+uri = "file://generated-artifacts/html-client-prototype/GeniusPayHR-HTML-Prototype.zip"
+type = "unspecified"
+title = "GeniusPayHR — HTML/CSS/JavaScript Prototype"
+description = "614 KB editable website and customer portal. Extract the whole folder and double-click index.html. No Node.js, installation, server or internet required. Includes readable HTML templates, CSS, plain JavaScript, local images/fonts and editing instructions. Verified directly through file://, including demo login, pricing, invoices, simulated checkout and renewal."
