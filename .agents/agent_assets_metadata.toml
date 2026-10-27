@@ -105,3 +105,17 @@ mtime_ms = 1793067319968
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:cf0a81da-0539-46fa-a731-50b0260301a1/09fe9601-90bb-4158-8464-0cc492d49f2f/c93b1b6e-dbf2-4f27-8346-477aabbf2c9c"
 storage_version_token = "1793067520027933"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "lgqO86nqSIKC1McoihHQs"
+uri = "file://generated-artifacts/editable-client-prototype/GeniusPayHR-Editable-Prototype.zip"
+type = "unspecified"
+title = "GeniusPayHR — Editable Prototype Source"
+description = "477 KB minimal editable project: React website and customer portal source, CSS, images, content, mock API, required shared code, portable npm lockfile and startup/editing guide. Verified clean installation, typecheck/build, demo login and live CSS editing. Use this instead of the prebuilt-only ZIP."
+logical_id = "0b39736b-5579-491b-8f96-7871baa7b7bf"
+content_hash = "sha256:68b2687acc1e1475528af9a68bad3de32090cc2c89971fc23bc99c174f0973f9"
+size = 488101
+mtime_ms = 1793068385544
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:cf0a81da-0539-46fa-a731-50b0260301a1/0b39736b-5579-491b-8f96-7871baa7b7bf/128d014e-a0a1-4fe3-8221-68acc07f266a"
+storage_version_token = "1793068447624285"
+content_type = "application/octet-stream"
