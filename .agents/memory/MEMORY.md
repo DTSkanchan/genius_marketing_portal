@@ -1,3 +1,4 @@
 - [API codegen ESM paths](api-codegen-esm-paths.md) — Orval config must use ESM-native paths and type-only imports to avoid destructive input-resolution failures.
 - [Customer portal scope](customer-portal-scope.md) — self-registration is a bounded prototype; policy configuration and portal theme management are explicitly excluded.
 - [Website client direction](website-client-direction.md) — original Bloom hero type supersedes size reductions; brand assets and feature groups await client approval.
+- [Client prototype exports](client-prototype-exports.md) — client-review downloads should be minimal standalone runtimes, not the full development repository.

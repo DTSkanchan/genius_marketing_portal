@@ -91,3 +91,17 @@ mtime_ms = 1792039978646
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:cf0a81da-0539-46fa-a731-50b0260301a1/ab6217e6-10e6-47ac-8c8e-f242c221b886/c55efacd-8cc3-4df2-83b5-a8ac56d3977c"
 storage_version_token = "1792040005415066"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "1OXzLCeyHEbNpxQS4ZJcp"
+uri = "file://generated-artifacts/client-prototype/GeniusPayHR-Prototype.zip"
+type = "unspecified"
+title = "GeniusPayHR — Minimal Working Prototype"
+description = "0.81 MB ready-to-run client ZIP: built website and customer portal, bundled mock API, required assets, demo account, README and licence notices. Requires Node.js22+ only. No npm install, database, API keys or Replit account needed. Verified after clean extraction and restart."
+logical_id = "09fe9601-90bb-4158-8464-0cc492d49f2f"
+content_hash = "sha256:fcb79a1ae6e01ad7a65f7dfd97bbc081c4d4230d041ff64e79fe4c02547e9f5d"
+size = 845640
+mtime_ms = 1793067319968
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:cf0a81da-0539-46fa-a731-50b0260301a1/09fe9601-90bb-4158-8464-0cc492d49f2f/c93b1b6e-dbf2-4f27-8346-477aabbf2c9c"
+storage_version_token = "1793067520027933"
+content_type = "application/octet-stream"
