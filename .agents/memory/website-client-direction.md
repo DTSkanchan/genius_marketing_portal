@@ -49,10 +49,10 @@ The Industries KPI inherits an old country count and is not a confirmed industry
 
 **Why:** The client explicitly asked to retain the existing value but flag the change of meaning.
 
-**How to apply:** Keep the confirmation warning visible until Genius supplies or confirms an industries figure; do not treat that number as an approved business claim.
+**How to apply:** Do not treat 45+ as an approved business claim. The Home V3 prompt superseded the visible warning: on Home it stays a code-only marker (`data-pending="industries-value"`) and no pending/provisional/illustrative annotation text may render on the public page (only the two approved testimonial placeholders and dev-only client-logo tiles).
 
 The pricing presentation must contain six cards, with four or five visible on desktop and the remainder reachable by horizontal scrolling.
 
 **Why:** The user clarified that proving six-package support with browser fixtures was insufficient; six cards must actually appear in the prototype.
 
-**How to apply:** Preserve configured plan details. Until additional plan names/prices are supplied, show clearly labelled pending-detail slots rather than inventing purchasable products or unsupported prices.
+**How to apply:** Preserve configured plan details. Until additional plan names/prices are supplied, show clearly labelled pending-detail slots rather than inventing purchasable products or unsupported prices. Exception: the Home V3 pricing block shows only real API plans (three cards + slide-in drawer for the rest) with no pending slots or provisional notes.
