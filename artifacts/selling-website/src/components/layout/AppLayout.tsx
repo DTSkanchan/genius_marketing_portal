@@ -173,7 +173,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   useTracking(); // Initialize tracking for page views and conversion entry
   
   return (
-    <div className="v3 min-h-[100dvh] flex flex-col">
+    <div className="legacy-v3 min-h-[100dvh] flex flex-col">
       <Navbar />
       <main className="flex-1 flex flex-col">
         {children}

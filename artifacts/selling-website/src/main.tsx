@@ -3,8 +3,14 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 
 import './index.css';
-import './styles/v3/bootstrap-subset.css';
-import './styles/v3/shell.css';
-import './styles/v3/home-parity.css';
+import './styles/legacy/shell.css';
+// Genius V3 design CSS: each file scoped at build time by scripts/v3-scope.mjs (design <link> order).
+import 'bootstrap/dist/css/bootstrap.min.css';
+import 'bootstrap-icons/font/bootstrap-icons.css';
+import './styles/v3/original/style.css';
+import './styles/v3/original/modules.css';
+import './styles/v3/original/pricing.css';
+import './styles/v3/original/bookdemo.css';
+import './styles/v3/v3-reset.css';
 
 createRoot(document.getElementById('root')!).render(<App />);

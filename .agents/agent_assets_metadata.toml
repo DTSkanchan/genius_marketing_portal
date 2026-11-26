@@ -183,3 +183,31 @@ mtime_ms = 1795718439683
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/3234c02d-94aa-4986-b90e-2e704b5b91cc/e4829f21-23d1-4b74-96ca-17497bcea931"
 storage_version_token = "1795718650929426"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "91SAloBKKaYf41gjvG_oP"
+uri = "file://generated-artifacts/v3-visual-diff/Genius-V3-Acceptance-Report.html"
+type = "html"
+title = "Genius V3 — Acceptance Report"
+description = "Each checklist item, complete per-section tables at both widths, browser-test evidence, changed files and remaining pricing-data conflict."
+logical_id = "bb3a01e8-c24b-44f5-9744-e0dd07836fd4"
+content_hash = "sha256:0dda731c391474af40a442e5bc7e2418c25acafb3f33af974cb216fe3fe8a19c"
+size = 35569
+mtime_ms = 1795721582350
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/bb3a01e8-c24b-44f5-9744-e0dd07836fd4/df70bf68-e8a4-4de5-a13c-8892e2121ed8"
+storage_version_token = "1795721621371895"
+content_type = "text/html"
+
+[[outputs]]
+id = "c6R_iga4nVDwaYG6qkcad"
+uri = "file://generated-artifacts/Genius-V3-Comparison-Evidence.zip"
+type = "unspecified"
+title = "Genius V3 — Screenshots and Diffs"
+description = "All eight design/app comparisons, full-page screenshots, diff PNGs, measurement JSON and acceptance reports. 31 MB; evidence only, not a client website export."
+logical_id = "0d0c6155-7b70-4b82-afa3-94d224c244dd"
+content_hash = "sha256:ac198c4c109b6348579e21c383ebe0af4d39f402bd19d64cdc1fa27adba30dfa"
+size = 31694078
+mtime_ms = 1795721584246
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/0d0c6155-7b70-4b82-afa3-94d224c244dd/01ddf8f6-da10-4cfe-b6fe-637fc0baf5b3"
+storage_version_token = "1795721622886387"
+content_type = "application/octet-stream"

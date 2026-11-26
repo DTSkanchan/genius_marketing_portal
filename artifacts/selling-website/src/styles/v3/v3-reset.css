@@ -1,0 +1,11 @@
+/*
+ * Inside V3 page roots, undo the app's global Tailwind preflight/base layers so the
+ * design's Bootstrap + CSS cascade sees browser defaults, as on the design pages.
+ * `revert` in an author layer rolls back to the user-agent value; any unlayered
+ * (design/Bootstrap) declaration still wins over this layer.
+ */
+@layer v3-reset {
+  .v3 :where(*, *::before, *::after) {
+    all: revert;
+  }
+}

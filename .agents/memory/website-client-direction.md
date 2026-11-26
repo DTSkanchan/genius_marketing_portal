@@ -3,17 +3,17 @@ name: Website client direction
 description: Current Genius V3 visual direction and remaining client approval boundaries.
 ---
 
-The user supplied the Genius V3 HTML prototype and directed that it become the current live visual direction, replacing the earlier review-only palette proposals. Apply the redesign prompt-by-prompt; do not bundle later page redesigns into an earlier prompt. Treat V3 as the current authority for the palette, shared shell, and any page explicitly covered by a later prompt, while preserving existing behavior unless the prompt changes it.
+The user supplied the Genius V3 HTML prototype and directed that it become the current live visual direction, replacing the earlier review-only palette proposals. The latest brief replaces staged A/B/C rollout with a single mechanical port of Home, Modules, Pricing, and Demo. Preserve existing behavior except the explicitly requested integrations.
 
 **Why:** The client identified V3 as the latest design and supplied specific palette values, logos, routes, and staged implementation boundaries.
 
 **How to apply:** Follow the current prompt's exact file and feature scope, keep the V3 reference read-only, and preserve business/API behavior unless a prompt explicitly changes it.
 
-The user's later V3 parity brief requires porting reference CSS and markup rather than reinterpreting them into Tailwind tokens. Keep reference CSS scoped per page and add only the Bootstrap utilities actually used, without installing Bootstrap or its CDN.
+The latest V3 parity brief requires mechanical HTML-to-TSX generation, unchanged source CSS scoped at build time, and locally installed Bootstrap 5.3.8 / Bootstrap Icons 1.11.3. Do not hand-redraw the four pages or substitute icons, images, fonts, wording, or animation libraries.
 
 **Why:** An earlier visual reinterpretation failed the client's apples-to-apples comparison.
 
-**How to apply:** Preserve live API data, signed wording restrictions, pending client logos/testimonials, and the 50K+ payslip counter even where V3 contains fictional or different content. Measure rendered geometry and disclose differences; do not force section heights to imply fidelity. Run A (shell/Home), then B (Demo/Portal), then C (Pricing/Modules/rest), with a review ZIP after each. Do not advance to the next stage without the user's review.
+**How to apply:** Default the requested content flags to the design values, including the client marquee, four testimonials, payslips, Industries, and annotation lines. This supersedes earlier placeholder/50K/no-annotation instructions on these four pages. Keep API pricing, lead/demo handlers, checkout business logic and tracking; isolate CSS from other routes. Measure every top-level section at 1440px and 375px and disclose gaps rather than claiming identity from approximations.
 
 The older Bloom hero direction below is superseded by V3's current parity brief, including removal of Home hero CTAs. It remains historical context only.
 

@@ -43,7 +43,8 @@ export default function Checkout() {
   const qc = useQueryClient();
   const searchParams = new URLSearchParams(window.location.search);
   const packageId = searchParams.get('packageId');
-  const urlCycle = (searchParams.get('cycle') as Cycle) || 'annual';
+  const urlCycle = (searchParams.get('cycle') as Cycle) || 'monthly';
+  const [selectedCycle, setSelectedCycle] = useState<Cycle>(() => urlCycle in MONTHS ? urlCycle : 'monthly');
   const renewalOrderId = searchParams.get('renewal') === 'true' ? searchParams.get('orderId') : null;
   const isRenewal = !!renewalOrderId;
   const token = getToken();
@@ -97,7 +98,7 @@ export default function Checkout() {
   if (!selectedPackage) {
     return shell(<div data-testid="text-package-error"><p className="mb-4 font-semibold">We could not find that package.</p><Link href="/pricing" className="font-bold underline">Back to pricing</Link></div>);
   }
-  const cycle: Cycle = isRenewal ? ((renewalOrder!.billingCycle as Cycle) in MONTHS ? (renewalOrder!.billingCycle as Cycle) : 'annual') : (urlCycle in MONTHS ? urlCycle : 'annual');
+  const cycle: Cycle = isRenewal ? ((renewalOrder!.billingCycle as Cycle) in MONTHS ? (renewalOrder!.billingCycle as Cycle) : 'annual') : selectedCycle;
 
   const activeOrder = paidOrder ?? (isRenewal ? renewalOrder : createdOrder);
   const showOrder = step !== 'details' && !!activeOrder;
@@ -412,6 +413,34 @@ export default function Checkout() {
                   <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--color-core-hr)]/10 rounded-bl-[4rem] pointer-events-none" />
 
                   <h3 className="font-display text-2xl font-bold mb-8 text-foreground">Order Summary</h3>
+
+                  {!isRenewal && step === 'details' && (
+                    <div className="mb-6">
+                      <p id="billing-cycle-label" className="mb-2 text-sm font-semibold">Billing cycle</p>
+                      <div role="group" aria-labelledby="billing-cycle-label" className="grid grid-cols-3 gap-2">
+                        {(['monthly', 'quarterly', 'annual'] as const).map(option => (
+                          <Button
+                            key={option}
+                            type="button"
+                            variant={cycle === option ? 'default' : 'outline'}
+                            aria-pressed={cycle === option}
+                            disabled={createOrder.isPending || validateCoupon.isPending}
+                            data-testid={`button-billing-${option}`}
+                            onClick={() => {
+                              setSelectedCycle(option);
+                              setDiscountPct(0);
+                              setCouponMessage(null);
+                              const url = new URL(window.location.href);
+                              url.searchParams.set('cycle', option);
+                              window.history.replaceState(window.history.state, '', url);
+                            }}
+                          >
+                            {option[0].toUpperCase() + option.slice(1)}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   <div className="bg-muted p-6 rounded-2xl border border-border mb-8 flex justify-between items-center shadow-inner">
                     <div>
