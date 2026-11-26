@@ -9,7 +9,7 @@ import { Chatbot } from './Chatbot';
 
 const BASE = import.meta.env.BASE_URL;
 const FULL_LOGO = `${BASE}assets/geniuspayhr-v3-full-logo.png`;
-const BRAND_MARK = `${BASE}assets/genius-v3-brand-mark.png`;
+const HEADER_LOGO = `${BASE}assets/genius-logo.png`;
 
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -25,19 +25,19 @@ function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-900/5 bg-transparent">
-      <div className="mx-auto flex h-[82px] max-w-[1280px] items-center justify-between px-5 md:px-8">
+    <header className="v3-header relative z-40 w-full bg-transparent">
+      <div className="v3-header-inner">
         <Link href="/" aria-label="GeniusPayHR home" className="flex shrink-0 items-center" data-testid="logo-geniuspayhr">
-          <img src={BRAND_MARK} alt="GeniusPayHR" width={60} height={60} className="h-11 w-11 object-contain sm:h-12 sm:w-12" data-testid="logo-genius-parent" />
+          <img src={HEADER_LOGO} alt="GeniusPayHR" width={119} height={44} className="v3-header-logo" data-testid="logo-genius-parent" />
         </Link>
-        <nav className="hidden items-center gap-5 lg:flex" aria-label="Main navigation">
+        <nav className="v3-header-nav hidden items-center gap-5 lg:flex" aria-label="Main navigation">
           {links.map(link => (
             <Link key={link.label} href={link.href} className={`whitespace-nowrap text-[13px] font-medium transition-colors hover:text-[#2563eb] ${location === link.href ? 'text-[#2b2d8e]' : 'text-[#1f2937]'}`}>
               {link.label}
             </Link>
           ))}
         </nav>
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="v3-header-actions hidden items-center gap-3 lg:flex">
           <Button asChild className="h-10 rounded-[10px] bg-[#8bc34a] px-3.5 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(139,195,74,.28)] hover:bg-[#7cb342]">
             <Link href="/demo" className="inline-flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/25"><Phone className="h-3.5 w-3.5" /></span>Book Demo</Link>
           </Button>
@@ -52,14 +52,14 @@ function Navbar() {
           type="button"
           aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={isOpen}
-          className="rounded-lg p-2 text-[#111827] transition-colors hover:bg-white/60 lg:hidden"
+          className="v3-header-toggle rounded-lg p-2 text-[#111827] transition-colors hover:bg-white/60 lg:hidden"
           onClick={() => setIsOpen(!isOpen)}
         >
           {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </div>
       {isOpen && (
-        <div className="absolute left-0 top-full flex w-full flex-col gap-1 border-b border-white/70 bg-white/85 px-5 py-4 shadow-lg backdrop-blur-xl lg:hidden">
+        <div className="v3-mobile-nav absolute left-0 top-full flex w-full flex-col gap-1 border-b border-white/70 bg-white/85 px-5 py-4 shadow-lg backdrop-blur-xl lg:hidden">
           {links.map(link => (
             <Link key={link.label} href={link.href} onClick={() => setIsOpen(false)} className={`rounded-lg px-3 py-2.5 text-sm font-medium ${location === link.href ? 'bg-[#eef1fd] text-[#2b2d8e]' : 'text-[#1f2937]'}`}>
               {link.label}
@@ -93,61 +93,61 @@ const SOCIALS: { id: string; name: string; href: string | null; className: strin
 
 function Footer() {
   return (
-    <footer className="bg-black pt-16 pb-8 text-white">
-      <div className="mx-auto max-w-[1280px] px-5 md:px-8">
-        <div className="mb-14 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-12">
-          <div>
-            <div className="mb-5 inline-flex rounded-md bg-white p-1.5">
+    <footer className="v3-footer ft">
+      <div className="ft-inner">
+        <div className="ft-top">
+          <div className="ft-brand">
+            <div className="ft-logo">
               <img src={FULL_LOGO} width={251} height={71} alt="GeniusPayHR" className="h-12 w-auto object-contain sm:h-14" data-testid="logo-geniuspayhr-footer" />
             </div>
-            <p className="mb-6 max-w-sm text-sm leading-6 text-slate-400">
+            <p>
               Streamline • Simplify • Succeed. The definitive HRMS & Payroll solution for modern Indian enterprises.
             </p>
-            <form className="flex max-w-sm gap-2" onSubmit={(e) => e.preventDefault()}>
-              <div className="relative flex-1">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <Input type="email" placeholder="Enter your email" className="pl-9 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-400 focus-visible:ring-primary rounded-full h-10" />
-              </div>
-              <Button size="icon" type="submit" className="rounded-full h-10 w-10 shrink-0">
+            <form className="ft-form" onSubmit={(e) => e.preventDefault()}>
+              <label className="ft-field">
+                <Mail aria-hidden="true" />
+                <Input type="email" placeholder="Enter your email" aria-label="Email address" />
+              </label>
+              <Button size="icon" type="submit" aria-label="Subscribe" className="ft-send">
                 <Send className="w-4 h-4" />
               </Button>
             </form>
           </div>
           
-          <div>
-            <h4 className="mb-5 font-display font-semibold text-white">Product</h4>
-            <ul className="space-y-3.5 text-sm text-slate-400">
-              <li><Link href="/modules" className="hover:text-primary transition-colors">Core HR</Link></li>
-              <li><Link href="/modules" className="hover:text-primary transition-colors">Payroll Processing</Link></li>
-              <li><a href={`${BASE}#module-attendance`} className="hover:text-primary transition-colors" data-testid="link-footer-attendance">Time & Attendance</a></li>
-              <li><a href={`${BASE}#module-leave`} className="hover:text-primary transition-colors" data-testid="link-footer-leave">Leave</a></li>
+          <nav className="ft-col" aria-label="Product">
+            <h6>Product</h6>
+            <ul>
+              <li><Link href="/modules">Core HR</Link></li>
+              <li><Link href="/modules">Payroll Processing</Link></li>
+              <li><a href={`${BASE}#module-attendance`} data-testid="link-footer-attendance">Time & Attendance</a></li>
+              <li><a href={`${BASE}#module-leave`} data-testid="link-footer-leave">Leave</a></li>
             </ul>
-          </div>
+          </nav>
           
-          <div>
-            <h4 className="mb-5 font-display font-semibold text-white">Solutions/Company</h4>
-            <ul className="space-y-3.5 text-sm text-slate-400">
-              <li><Link href="/modules/hr" className="hover:text-primary transition-colors">For HR Leaders</Link></li>
-              <li><Link href="/modules/cfo" className="hover:text-primary transition-colors">For CFOs</Link></li>
-              <li><Link href="/contact" className="hover:text-primary transition-colors">About Us</Link></li>
-              <li><Link href="/contact" className="hover:text-primary transition-colors">Contact Sales</Link></li>
+          <nav className="ft-col" aria-label="Solutions and company">
+            <h6>Solutions/Company</h6>
+            <ul>
+              <li><Link href="/modules/hr">For HR Leaders</Link></li>
+              <li><Link href="/modules/cfo">For CFOs</Link></li>
+              <li><Link href="/contact">About Us</Link></li>
+              <li><Link href="/contact">Contact Sales</Link></li>
             </ul>
-          </div>
+          </nav>
           
-          <div>
-            <h4 className="mb-5 font-display font-semibold text-white">Resources & Legal</h4>
-            <ul className="space-y-3.5 text-sm text-slate-400">
-              <li><Link href="/resources" className="hover:text-primary transition-colors">Case Studies</Link></li>
-              <li><Link href="/resources" className="hover:text-primary transition-colors">HR Guides</Link></li>
-              <li><Link href="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
-              <li><Link href="/terms" className="hover:text-primary transition-colors">Terms of Service</Link></li>
+          <nav className="ft-col" aria-label="Resources and legal">
+            <h6>Resources & Legal</h6>
+            <ul>
+              <li><Link href="/resources">Case Studies</Link></li>
+              <li><Link href="/resources">HR Guides</Link></li>
+              <li><Link href="/privacy">Privacy Policy</Link></li>
+              <li><Link href="/terms">Terms of Service</Link></li>
             </ul>
-          </div>
+          </nav>
         </div>
         
-        <div className="flex flex-col items-center justify-between gap-6 border-t border-white/15 pt-8 text-sm text-slate-400 md:flex-row">
+        <div className="ft-bottom">
           <p>© {new Date().getFullYear()} Genius HRTech Limited. All rights reserved.</p>
-          <ul className="flex gap-4" aria-label="Social media">
+          <ul className="ft-social" aria-label="Social media">
             {SOCIALS.map((social) => (
               <li key={social.name}>
                 {social.href ? (
@@ -173,7 +173,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   useTracking(); // Initialize tracking for page views and conversion entry
   
   return (
-    <div className="min-h-[100dvh] flex flex-col">
+    <div className="v3 min-h-[100dvh] flex flex-col">
       <Navbar />
       <main className="flex-1 flex flex-col">
         {children}

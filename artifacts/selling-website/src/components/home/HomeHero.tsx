@@ -1,5 +1,3 @@
-import { Link } from 'wouter';
-import { ArrowRight, PlayCircle } from 'lucide-react';
 import { HERO_IMAGE, HERO_MARK, HOME_HERO } from '@/data/homeContent';
 
 const NAME_PARTS = [
@@ -33,31 +31,18 @@ function HeroLogo() {
 }
 
 export function HomeHero() {
-  let d = 0;
-  const word = (w: string) => (
-    <span key={w} className="hv3-w" style={{ '--d': d++ } as React.CSSProperties}>{w}</span>
-  );
-  const join = (words: string[]) => words.flatMap((w, i) => (i ? [' ', word(w)] : [word(w)]));
-
   return (
     <section className="hv3-hero" aria-labelledby="home-hero-title">
       <div className="hv3-hero-grid">
         <div className="hv3-hero-copy">
           <HeroLogo />
           <h1 id="home-hero-title" className="hv3-hero-title" data-testid="text-hero-title">
-            {join(HOME_HERO.titleBefore)}{' '}
-            <span className="hv3-hero-grad">{join(HOME_HERO.titleHighlight)}</span>{' '}
-            {join(HOME_HERO.titleAfter)}
+            <span className="hv3-title-line">Transform Your</span>{' '}
+            <span className="hv3-title-line hv3-hero-grad">HR Operations</span>{' '}
+            <span className="hv3-title-line">with AI-Powered</span>{' '}
+            <span className="hv3-title-line">ERP.</span>
           </h1>
           <p className="hv3-hero-lead">{HOME_HERO.subtitle}</p>
-          <div className="hv3-hero-ctas">
-            <Link href="/trial" className="hv3-btn-primary" data-testid="button-hero-trial">
-              Start Free Trial <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link href="/demo" className="hv3-btn-outline" data-testid="button-hero-demo">
-              <PlayCircle className="h-4 w-4" aria-hidden="true" /> Book a Demo
-            </Link>
-          </div>
         </div>
         <div className="hv3-hero-media">
           <div className="hv3-frame">

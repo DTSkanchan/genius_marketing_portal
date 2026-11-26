@@ -23,7 +23,7 @@ export default function HomeHuman() {
 
   return (
     <AppLayout>
-      <div className="hv3-home">
+      <div className="v3-home hv3-home">
         <HomeHero />
         <HomeClients />
         <HomeFeatures />

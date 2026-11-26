@@ -126,3 +126,60 @@ uri = "file://generated-artifacts/html-client-prototype/GeniusPayHR-HTML-Prototy
 type = "unspecified"
 title = "GeniusPayHR — HTML/CSS/JavaScript Prototype"
 description = "614 KB editable website and customer portal. Extract the whole folder and double-click index.html. No Node.js, installation, server or internet required. Includes readable HTML templates, CSS, plain JavaScript, local images/fonts and editing instructions. Verified directly through file://, including demo login, pricing, invoices, simulated checkout and renewal."
+logical_id = "5ed51393-9149-4f9c-b31a-35461fca3238"
+
+[[outputs]]
+id = "Kzf69dIJTT6pvevyd_g0y"
+uri = "file://generated-artifacts/v3-prompt-a/GeniusPayHR-Prompt-A-Review.zip"
+type = "unspecified"
+title = "Prompt A — Editable Home Review ZIP"
+description = "Home, header and footer only. Extract and open index.html; local fonts/images and plain JavaScript. Other routes and live submissions are not included."
+logical_id = "f4bcec1a-aef9-404b-9860-81d153e32b79"
+content_hash = "sha256:ad5ea7197e3a1154904cd19b279da5da36f12f3901e2ebd4377b968decf4fc30"
+size = 542853
+mtime_ms = 1795718591939
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/f4bcec1a-aef9-404b-9860-81d153e32b79/9af86528-781e-4ea6-bd5b-bf580605cbed"
+storage_version_token = "1795718647058799"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "tTN4AhriYRFUH5hXSDRio"
+uri = "file://generated-artifacts/v3-prompt-a/Prompt-A-Parity-Report.html"
+type = "html"
+title = "Prompt A — Acceptance and Measurement Report"
+description = "Done, partial and unmet criteria; V3 versus app section heights at 1440px and 375px, changed files and exact test coverage."
+logical_id = "2c80f7a4-680d-499c-9c17-12d7ef65676c"
+content_hash = "sha256:86b383e655d686db579af8e775b49d6727ae9705771ea969d7d03da52af3a9ce"
+size = 9791
+mtime_ms = 1795718616527
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/2c80f7a4-680d-499c-9c17-12d7ef65676c/9c06548a-4180-4b2e-b70b-a136a1bfaac8"
+storage_version_token = "1795718648418049"
+content_type = "text/html"
+
+[[outputs]]
+id = "te0Fg5Z4zzY1zYsxEYy3g"
+uri = "file://generated-artifacts/v3-prompt-a/home-desktop.jpg"
+type = "image"
+title = "Home — Desktop 1440px"
+description = "Updated Home header and hero at a 1440px viewport."
+logical_id = "dd50deab-eba2-4af9-acc6-d6f83a375182"
+content_hash = "sha256:b97b17bec97d63e5f539cb909ba37da582f810f6cb9fea731dd8612b68dd7c03"
+size = 115851
+mtime_ms = 1795718437939
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/dd50deab-eba2-4af9-acc6-d6f83a375182/ccf99174-1c06-4fe7-bfcb-ea55bbaa6dbe"
+storage_version_token = "1795718649682116"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "5fFcdYHHIdBGi0alpORaT"
+uri = "file://generated-artifacts/v3-prompt-a/home-mobile.jpg"
+type = "image"
+title = "Home — Mobile 375px"
+description = "Updated Home header and hero at a 375px viewport."
+logical_id = "3234c02d-94aa-4986-b90e-2e704b5b91cc"
+content_hash = "sha256:55914ce460bc7d0248ad235318b697bb39685666c3fd6bc5b4519a64f59b9ad0"
+size = 48306
+mtime_ms = 1795718439683
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/3234c02d-94aa-4986-b90e-2e704b5b91cc/e4829f21-23d1-4b74-96ca-17497bcea931"
+storage_version_token = "1795718650929426"
+content_type = "image/jpeg"

@@ -53,7 +53,7 @@ export const HOME_FEATURES = {
   titleHighlight: 'Manage Your Workforce',
   lead: 'A unified platform built for speed, accuracy, and employee satisfaction.',
   more: 'And many more features designed to simplify your HR operations.',
-  cta: { label: 'Explore Features', href: '/modules' },
+  cta: { label: 'Explore All Modules', href: '/modules' },
   cards: [
     { title: 'Recruitment', icon: Users, tone: 'blue', border: 'blue', desc: 'Attract top talent, streamline pipelines, and cut down your time-to-hire.' },
     { title: 'Employee Management', icon: IdCard, tone: 'green', border: 'green', desc: 'Centralize workforce records securely and empower teams with intuitive self-service tools.' },

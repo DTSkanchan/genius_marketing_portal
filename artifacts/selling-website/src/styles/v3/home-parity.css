@@ -1,0 +1,147 @@
+.hv3-home .hv3-hero {
+  padding: 23px 0 30px;
+}
+.hv3-home .hv3-hero-grid {
+  width: min(1296px, calc(100% - 40px));
+  max-width: none;
+  padding: 0;
+  grid-template-columns: minmax(0, 604px) minmax(0, 636px);
+  gap: 56px;
+}
+.hv3-home .hv3-logo { margin-bottom: 24px; }
+.hv3-home .hv3-hero-title {
+  width: 604px;
+  max-width: 100%;
+  font-size: 66.24px;
+  line-height: 1.05;
+  letter-spacing: -.035em !important;
+}
+.hv3-home .hv3-title-line { display: block; white-space: nowrap; }
+.hv3-home .hv3-hero-grad {
+  display: block;
+  width: fit-content;
+  background: linear-gradient(90deg, #2563eb 0%, #310fdc 35%, #4c2dbb 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hv3-home .hv3-hero-lead {
+  max-width: 34rem;
+  margin: 1.5rem 0 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.hv3-home .hv3-hero-media { animation: none; }
+.hv3-home .hv3-frame {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 20px;
+}
+.hv3-home .hv3-frame img { object-fit: cover; }
+.hv3-home .hv3-float-badge {
+  top: 24px;
+  bottom: auto;
+  left: 18px;
+}
+
+@media (max-width: 1279.98px) and (min-width: 900px) {
+  .hv3-home .hv3-hero-grid {
+    width: calc(100% - 64px);
+    grid-template-columns: minmax(0, .96fr) minmax(0, 1fr);
+    gap: 38px;
+  }
+  .hv3-home .hv3-hero-title { font-size: clamp(48px, 4.6vw, 62px); }
+}
+@media (max-width: 899px) {
+  .hv3-home .hv3-hero { padding: 30px 0 28px; }
+  .hv3-home .hv3-hero-grid {
+    width: min(680px, calc(100% - 40px));
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .hv3-home .hv3-hero-title { width: 100%; font-size: clamp(52px, 8vw, 66.24px); }
+  .hv3-home .hv3-hero-media { width: 100%; }
+  .hv3-home .hv3-frame { aspect-ratio: 1000 / 780; }
+}
+@media (max-width: 575.98px) {
+  .hv3-home .hv3-hero { padding: 26px 0 24px; }
+  .hv3-home .hv3-hero-grid { width: calc(100% - 40px); gap: 24px; }
+  .hv3-home .hv3-logo { margin-bottom: 22px; }
+  .hv3-home .hv3-hero-title { font-size: 52px; line-height: 1.06; }
+  .hv3-home .hv3-title-line { white-space: normal; }
+  .hv3-home .hv3-hero-lead { margin-top: 1rem; font-size: .96rem; }
+  .hv3-home .hv3-frame { border-radius: 16px; }
+  .hv3-home .hv3-float-badge { top: 14px; left: 12px; bottom: auto; }
+}
+
+/* V3 declarations below retain their source values; only selectors are scoped
+   to existing React components. Do not force measured heights: content must
+   determine layout, especially API plans and approved placeholder quotations. */
+.hv3-home .hv3-clients { padding: clamp(32px, 6vw, 64px) 0; margin-top: 48px; }
+.hv3-home .hv3-marquee { --gap: 96px; }
+.hv3-home .hv3-stats { margin-top: 24px; }
+.hv3-home .hv3-features { padding: 3rem 1.25rem 3.5rem; }
+.hv3-home .hv3-feature-card p { font-size: .78rem; line-height: 1.55; }
+.hv3-home .hv3-more { font-size: .85rem; }
+.hv3-home .hv3-explore { font-size: .85rem; }
+.hv3-home .hv3-story-btn { width: 47%; }
+.hv3-home .hv3-story-media { max-height: none; }
+.hv3-home .hv3-wcu { padding: 0; }
+.hv3-home .hv3-wcu-eyebrow { display: inline-block; }
+.hv3-home .hv3-wcu-card { padding: 40px 40px 36px; }
+.hv3-home .hv3-int { padding: 25px; }
+.hv3-home .hv3-int-grid { margin: 0 0 2.6rem; }
+.hv3-home .hv3-int-card { min-height: 190px; justify-content: flex-start; }
+.hv3-home .hv3-news { padding: 1.5rem 0; }
+.hv3-home .hv3-news .hv3-section-head { margin-bottom: 3rem; }
+.hv3-home .hv3-news .hv3-h2 {
+  margin: 1.1rem 0 .9rem;
+  font-size: clamp(1.9rem, 4.5vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+.hv3-home .hv3-view-all { font-size: .72rem; }
+.hv3-home .hv3-edition-top {
+  padding: .9rem .9rem .8rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.hv3-home .hv3-tag { padding: .18rem .55rem; font-size: .58rem; }
+.hv3-home .hv3-edition-body h3 { font-size: .88rem; }
+.hv3-home .hv3-news .hv3-edition-body p {
+  font-size: .7rem;
+  line-height: 1.6;
+  color: #b3b8c9;
+  margin: 0;
+}
+.hv3-home .hv3-edition-foot { font-size: .66rem; }
+.hv3-home .hv3-read-more { font-size: inherit; }
+.hv3-home .hv3-contact { padding: 48px 12px 0; margin-top: 48px; }
+.hv3-home .hv3-contact-grid { gap: 48px; }
+.hv3-home .hv3-contact-title { font-size: clamp(2.2rem, 5vw, 3rem); }
+.hv3-home .hv3-contact-text { font-size: .9rem; }
+.hv3-home .hv3-info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.hv3-home .hv3-info-main { font-size: .7rem; }
+.hv3-home .hv3-form-card { padding: 1.6rem 1.5rem; margin-bottom: 12%; }
+.hv3-home .hv3-form-card h3 { font-size: 1rem; margin-bottom: .2rem; }
+.hv3-home .hv3-form-card form { gap: 1rem; }
+.hv3-home .hv3-field label { font-size: .72rem; }
+.hv3-home .hv3-input { font-size: .78rem; padding: .6rem .75rem; }
+.hv3-home .hv3-input-icon .hv3-input { padding-left: 2.1rem; }
+.hv3-home .hv3-btn-send { font-size: .8rem; padding: .7rem; }
+@media (min-width: 1280px) {
+  .hv3-home .hv3-hero { padding-top: 0; }
+  .hv3-home .hv3-hero-grid { grid-template-columns: minmax(0, 636px) minmax(0, 636px); gap: 24px; align-items: start; }
+  .hv3-home .hv3-hero-copy { padding: 56px 16px; }
+  .hv3-home .hv3-logo { margin-bottom: 36px; }
+  .hv3-home .hv3-hero-media { margin-top: 23px; }
+  .hv3-home .hv3-hero-lead { margin-top: 6%; margin-bottom: 24px; }
+}
+@media (max-width: 899px) {
+  .hv3-home .hv3-story-media img { aspect-ratio: 1000 / 676; height: auto; }
+}
+@media (max-width: 480px) {
+  .hv3-home .hv3-wcu-card { padding: 32px 26px 28px; }
+  .hv3-home .hv3-stats-grid { row-gap: 24px; }
+}

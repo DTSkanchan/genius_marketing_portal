@@ -9,7 +9,15 @@ The user supplied the Genius V3 HTML prototype and directed that it become the c
 
 **How to apply:** Follow the current prompt's exact file and feature scope, keep the V3 reference read-only, and preserve business/API behavior unless a prompt explicitly changes it.
 
-The client's 2026-10-02 review requires the original Bloom hero typography and alignment recovered from git history. This supersedes the earlier instruction to reduce hero sizes by 15–20%; it does not authorize restoring Bloom's colours or replacing the Human Stories photograph.
+The user's later V3 parity brief requires porting reference CSS and markup rather than reinterpreting them into Tailwind tokens. Keep reference CSS scoped per page and add only the Bootstrap utilities actually used, without installing Bootstrap or its CDN.
+
+**Why:** An earlier visual reinterpretation failed the client's apples-to-apples comparison.
+
+**How to apply:** Preserve live API data, signed wording restrictions, pending client logos/testimonials, and the 50K+ payslip counter even where V3 contains fictional or different content. Measure rendered geometry and disclose differences; do not force section heights to imply fidelity. Run A (shell/Home), then B (Demo/Portal), then C (Pricing/Modules/rest), with a review ZIP after each. Do not advance to the next stage without the user's review.
+
+The older Bloom hero direction below is superseded by V3's current parity brief, including removal of Home hero CTAs. It remains historical context only.
+
+The client's 2026-10-02 review required the original Bloom hero typography and alignment recovered from git history. It did not authorize restoring Bloom's colours or replacing the Human Stories photograph.
 
 **Why:** The client requested Bloom's original type treatment, rather than a new approximation or a reduced version.
 
