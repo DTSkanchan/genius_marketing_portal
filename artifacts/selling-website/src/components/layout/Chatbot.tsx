@@ -99,8 +99,10 @@ export function Chatbot() {
       )}
 
       <button 
+        type="button"
+        aria-label={isOpen ? 'Close Genius Assistant' : 'Open Genius Assistant'}
         onClick={() => setIsOpen(!isOpen)}
-        className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-full w-14 h-14 flex items-center justify-center shadow-lg transition-transform hover:scale-105 active:scale-95"
+        className="flex h-14 w-14 items-center justify-center rounded-full bg-[#1c0f85] text-white shadow-lg transition-transform hover:scale-105 active:scale-95"
       >
         {isOpen ? <X className="w-6 h-6" /> : <MessageCircle className="w-6 h-6" />}
       </button>

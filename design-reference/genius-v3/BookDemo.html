@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a Demo | GeniusPayHR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/bookdemo.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <nav class="navbar navbar-expand-lg py-3">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 me-lg-4" href="index.html">
+          <img src="assets/img/logo.png" class="brand_logo" alt="GeniusPayHR">
+        </a>
+
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+          data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse mt-3" id="mainNav">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item"><a class="nav-link" href="index.html#modules">Modules</a></li>
+            <li class="nav-item"><a class="nav-link active" href="pricing.html">Pricing</a></li>
+            <li class="nav-item"><a class="nav-link" href="index.html#testimonials">Testimonials</a></li>
+            <li class="nav-item"><a class="nav-link" href="index.html#contact">Contact</a></li>
+          </ul>
+
+          <div class="header-actions d-flex align-items-center gap-3">
+            <a href="index.html#contact" class="btn btn-support">
+              <span class="phone-circle"><i class="bi bi-telephone"></i></span>
+              <span><strong>Book Demo</strong></span>
+            </a>
+            <a href="#" class="btn btn-signin d-inline-flex align-items-center gap-1">
+              <i class="bi bi-box-arrow-in-right"></i> Customer Login
+            </a>
+            <a href="#" class="btn btn-signup">Sign Up</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+<main>
+  <section class="hero">
+    <h1>See how top HR teams <em>work faster.</em></h1>
+    <p class="lead">In this 30-minute tailored walkthrough, our experts will show you exactly how GeniusPayHR solves your specific challenges.</p>
+
+    <div class="feats">
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <div><h3>Tailored to your setup</h3><p>We skip the fluff and show you the workflows relevant to your industry and scale.</p></div>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
+        <div><h3>Live Q&amp;A</h3><p>Bring your toughest compliance questions and data migration concerns.</p></div>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 010 6.6M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg></div>
+        <div><h3>Invite your team</h3><p>Add colleagues to the invite so stakeholders can evaluate the platform together.</p></div>
+      </div>
+    </div>
+
+    <div class="proof">
+      <div class="avatars"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+      <span>Join 500+ HR leaders who upgraded this year.</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="card">
+      <div class="steps" id="steps"><i class="on"></i><i></i><i></i></div>
+
+    
+      <form class="step show" id="s1" novalidate>
+        <h2>Let's get introduced</h2>
+        <p class="sub">Tell us a bit about yourself so we can prepare the right demo environment.</p>
+        <div class="row">
+          <div class="field"><label>Full Name <span>*</span></label><input id="name" placeholder="John Doe" required></div>
+          <div class="field"><label>Company Name <span>*</span></label><input id="company" placeholder="Acme Corp" required></div>
+        </div>
+        <div class="field"><label>Work Email <span>*</span></label><input id="email" type="email" placeholder="john@company.com" required></div>
+        <div class="field"><label>Phone Number <span>*</span></label><input id="phone" type="tel" placeholder="+91..." required></div>
+        <div class="field"><label>Preferred Demo Mode</label>
+          <select id="mode"><option>Online (Zoom / Google Meet)</option><option>On-site at your office</option><option>Phone call</option></select>
+        </div>
+        <button class="btn btn-grad" type="submit">Continue to Calendar →</button>
+      </form>
+
+      
+      <div class="step" id="s2">
+        <button class="back" id="back">← Back</button>
+        <h2>Pick a time</h2>
+        <p class="sub">Choose a day and slot that suits you (IST).</p>
+        <div class="days" id="days"></div>
+        <div class="slots" id="slots"></div>
+        <button class="btn btn-grad" id="confirm">Confirm Demo →</button>
+        <p class="note" id="pickerr" style="color:#e0357a"></p>
+      </div>
+
+     
+      <div class="step" id="s3">
+        <div class="done">
+          <div class="tick"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+          <h2>You're booked!</h2>
+          <p class="sub">A calendar invite is on its way. Forward it to colleagues who should join.</p>
+          <div class="summary" id="summary"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+ <footer class="ft">
+    <div class="ft-inner">
+      <div class="ft-top">
+        <div class="ft-brand">
+          <a href="index.html" class="ft-logo" aria-label="GeniusPayHR home">
+            <img src="assets/img/geniuspayhr-logo-full.png" alt="GeniusPayHR">
+          </a>
+          <p>Streamline • Simplify • Succeed. The definitive HRMS &amp; Payroll solution for modern Indian enterprises.</p>
+          <form class="ft-form" id="newsletterForm" novalidate>
+            <label class="ft-field">
+              <i class="bi bi-envelope"></i>
+              <input type="email" id="newsletterEmail" placeholder="Enter your email" aria-label="Email address" required>
+            </label>
+            <button type="submit" class="ft-send" aria-label="Subscribe"><i class="bi bi-send"></i></button>
+          </form>
+        </div>
+
+        <nav class="ft-col" aria-label="Product">
+          <h6>Product</h6>
+          <ul>
+            <li><a href="index.html#modules">Core HR</a></li>
+            <li><a href="index.html#modules">Payroll Processing</a></li>
+            <li><a href="index.html#modules">Time &amp; Attendance</a></li>
+            <li><a href="index.html#modules">Leave</a></li>
+          </ul>
+        </nav>
+
+        <nav class="ft-col" aria-label="Solutions and company">
+          <h6>Solutions/Company</h6>
+          <ul>
+            <li><a href="#">For HR Leaders</a></li>
+            <li><a href="#">For CFOs</a></li>
+            <li><a href="#">About Us</a></li>
+            <li><a href="index.html#contact">Contact Sales</a></li>
+          </ul>
+        </nav>
+
+        <nav class="ft-col" aria-label="Resources and legal">
+          <h6>Resources &amp; Legal</h6>
+          <ul>
+            <li><a href="#">Case Studies</a></li>
+            <li><a href="#">HR Guides</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="ft-bottom">
+        <span>© 2026 Genius HRTech Limited. All rights reserved.</span>
+        <div class="ft-social">
+          <a href="#" class="in" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+          <a href="#" class="fb" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+          <a href="#" class="ig" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+          <a href="#" class="x" aria-label="X"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" class="yt" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const bars=[...document.querySelectorAll('#steps i')];
+function go(n){
+  ['s1','s2','s3'].forEach((s,i)=>$(s).classList.toggle('show',i===n));
+  bars.forEach((b,i)=>b.classList.toggle('on',i<=n));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+let day=null, slot=null;
+
+$('s1').addEventListener('submit',e=>{
+  e.preventDefault();
+  let ok=true;
+  ['name','company','email','phone'].forEach(id=>{
+    const el=$(id), bad=!el.value.trim()||(id==='email'&&!/^\S+@\S+\.\S+$/.test(el.value));
+    el.classList.toggle('err',bad); if(bad) ok=false;
+  });
+  if(ok) go(1);
+});
+['name','company','email','phone'].forEach(id=>$(id).addEventListener('input',e=>e.target.classList.remove('err')));
+
+
+const dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let d=new Date(), n=0;
+while(n<5){
+  d=new Date(d.getTime()+864e5);
+  if(d.getDay()%6===0) continue;
+  const label=`${dn[d.getDay()]}, ${d.getDate()} ${mn[d.getMonth()]}`, dd=new Date(d);
+  const b=document.createElement('button'); b.type='button'; b.className='day';
+  b.innerHTML=`${dn[d.getDay()]}<small>${d.getDate()} ${mn[d.getMonth()]}</small>`;
+  b.onclick=()=>{day=label;[...$('days').children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel')};
+  $('days').appendChild(b); n++;
+}
+['10:00 AM','11:30 AM','12:30 PM','2:00 PM','3:30 PM','5:00 PM'].forEach(t=>{
+  const b=document.createElement('button'); b.type='button'; b.className='slot'; b.textContent=t;
+  b.onclick=()=>{slot=t;[...$('slots').children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel')};
+  $('slots').appendChild(b);
+});
+$('back').onclick=()=>go(0);
+$('confirm').onclick=()=>{
+  if(!day||!slot){$('pickerr').textContent='Please choose a day and a time slot.';return}
+  $('pickerr').textContent='';
+  $('summary').innerHTML=`<div><span>Name</span><b>${$('name').value}</b></div><div><span>Company</span><b>${$('company').value}</b></div><div><span>When</span><b>${day} · ${slot}</b></div><div><span>Mode</span><b>${$('mode').value}</b></div>`;
+  go(2);
+};
+</script>
+</body>
+</html>

@@ -1,7 +1,13 @@
 ---
 name: Website client direction
-description: Client-approved boundaries and superseded decisions from the October 2026 selling-website review.
+description: Current Genius V3 visual direction and remaining client approval boundaries.
 ---
+
+The user supplied the Genius V3 HTML prototype and directed that it become the current live visual direction, replacing the earlier review-only palette proposals. Apply the redesign prompt-by-prompt; do not bundle later page redesigns into an earlier prompt. Treat V3 as the current authority for the palette, shared shell, and any page explicitly covered by a later prompt, while preserving existing behavior unless the prompt changes it.
+
+**Why:** The client identified V3 as the latest design and supplied specific palette values, logos, routes, and staged implementation boundaries.
+
+**How to apply:** Follow the current prompt's exact file and feature scope, keep the V3 reference read-only, and preserve business/API behavior unless a prompt explicitly changes it.
 
 The client's 2026-10-02 review requires the original Bloom hero typography and alignment recovered from git history. This supersedes the earlier instruction to reduce hero sizes by 15–20%; it does not authorize restoring Bloom's colours or replacing the Human Stories photograph.
 

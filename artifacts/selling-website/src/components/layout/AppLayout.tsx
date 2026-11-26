@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { Menu, X, CheckCircle, Mail, Linkedin, Facebook, Instagram, Youtube, Send } from 'lucide-react';
+import { Menu, X, Mail, Linkedin, Facebook, Instagram, Youtube, Send, Phone, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useState } from 'react';
@@ -8,24 +8,8 @@ import { useTracking } from '@/lib/tracking';
 import { Chatbot } from './Chatbot';
 
 const BASE = import.meta.env.BASE_URL;
-const FULL_LOGO = `${BASE}assets/geniuspayhr-logo-full.png`;
-const PARENT_LOGO = `${BASE}assets/genius-parent-logo.png`;
-
-function GeniusParentLogo({ className = '' }: { className?: string }) {
-  return (
-    <div className={`shrink-0 items-center justify-center bg-white ${className}`}>
-      <img
-        src={PARENT_LOGO}
-        alt="Genius parent company"
-        width={90}
-        height={90}
-        className="h-full w-full object-contain"
-        style={{ borderRadius: 0 }}
-        data-testid="logo-genius-parent"
-      />
-    </div>
-  );
-}
+const FULL_LOGO = `${BASE}assets/geniuspayhr-v3-full-logo.png`;
+const BRAND_MARK = `${BASE}assets/genius-v3-brand-mark.png`;
 
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -35,85 +19,60 @@ function Navbar() {
     { href: '/modules', label: 'Modules' },
     { href: '/pricing', label: 'Pricing' },
     { href: '/modules#performance', label: 'Performance' },
+    { href: '/#testimonials', label: 'Testimonials' },
     { href: '/compare', label: 'Compare' },
     { href: '/contact', label: 'Contact' },
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full transition-all duration-300 border-b border-border bg-background/95 shadow-sm backdrop-blur-lg">
-      <div className="container mx-auto flex items-center justify-between px-4 md:px-6 h-20">
-        <div className="flex items-center gap-4 min-w-0">
-          <Link href="/" aria-label="GeniusPayHR home" className="flex shrink-0 items-center bg-white">
-            <img
-              src={FULL_LOGO}
-              alt="GeniusPayHR — Streamline • Simplify • Succeed"
-              width={251}
-              height={71}
-              className="h-auto w-44 sm:w-52 object-contain"
-              style={{ borderRadius: 0 }}
-              data-testid="logo-geniuspayhr"
-            />
-          </Link>
-          <div className="hidden 2xl:flex items-center gap-1.5 px-3 py-1 text-xs font-medium bg-primary/10 text-primary rounded-xl">
-            <CheckCircle className="w-3.5 h-3.5" />
-            Trusted by 500+ HR Leaders
-          </div>
-        </div>
-
-        {/* Desktop Nav */}
-        <nav className="hidden xl:flex items-center gap-4">
+    <header className="sticky top-0 z-40 w-full border-b border-slate-900/5 bg-transparent">
+      <div className="mx-auto flex h-[82px] max-w-[1280px] items-center justify-between px-5 md:px-8">
+        <Link href="/" aria-label="GeniusPayHR home" className="flex shrink-0 items-center" data-testid="logo-geniuspayhr">
+          <img src={BRAND_MARK} alt="GeniusPayHR" width={60} height={60} className="h-11 w-11 object-contain sm:h-12 sm:w-12" data-testid="logo-genius-parent" />
+        </Link>
+        <nav className="hidden items-center gap-5 lg:flex" aria-label="Main navigation">
           {links.map(link => (
-            <Link key={link.label} href={link.href} className={`text-sm font-medium transition-colors hover:text-primary ${location === link.href ? 'text-primary' : 'text-muted-foreground'}`}>
+            <Link key={link.label} href={link.href} className={`whitespace-nowrap text-[13px] font-medium transition-colors hover:text-[#2563eb] ${location === link.href ? 'text-[#2b2d8e]' : 'text-[#1f2937]'}`}>
               {link.label}
             </Link>
           ))}
         </nav>
-
-        <div className="hidden xl:flex items-center gap-4">
-          <Link href="/portal/login" className="whitespace-nowrap text-sm font-medium text-muted-foreground transition-colors hover:text-primary" data-testid="link-customer-login-desktop">
-            Customer Login
+        <div className="hidden items-center gap-3 lg:flex">
+          <Button asChild className="h-10 rounded-[10px] bg-[#8bc34a] px-3.5 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(139,195,74,.28)] hover:bg-[#7cb342]">
+            <Link href="/demo" className="inline-flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/25"><Phone className="h-3.5 w-3.5" /></span>Book Demo</Link>
+          </Button>
+          <Link href="/portal/login" className="inline-flex items-center gap-1.5 whitespace-nowrap px-1 text-[13px] font-medium text-[#1f2937] transition-colors hover:text-[#2563eb]" data-testid="link-customer-login-desktop">
+            <LogIn className="h-4 w-4" />Customer Login
           </Link>
-          <Button asChild variant="outline" className="text-primary hover:bg-primary/5 rounded-xl border-primary">
-  <Link href="/demo">Book Demo</Link>
-</Button>
-          <Button asChild className="rounded-xl">
-  <Link href="/pricing">Sign Up</Link>
-</Button>
+          <Button asChild className="h-10 rounded-[10px] bg-[#1c0f85] px-5 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(37,99,235,.25)] hover:bg-[#25169a]">
+            <Link href="/pricing">Sign Up</Link>
+          </Button>
         </div>
-
-        <GeniusParentLogo className="hidden xl:flex h-16 w-16" />
-
-        {/* Mobile Toggle */}
-        <div className="flex items-center gap-2 xl:hidden">
         <button
           type="button"
           aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={isOpen}
-          className="xl:hidden p-2 text-foreground"
+          className="rounded-lg p-2 text-[#111827] transition-colors hover:bg-white/60 lg:hidden"
           onClick={() => setIsOpen(!isOpen)}
         >
-          {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
-        <GeniusParentLogo className="flex h-14 w-14 sm:h-16 sm:w-16" />
-        </div>
       </div>
-
-      {/* Mobile Nav */}
       {isOpen && (
-        <div className="xl:hidden absolute left-0 w-full bg-background border-b border-border shadow-lg py-4 px-4 flex flex-col gap-4 top-20">
+        <div className="absolute left-0 top-full flex w-full flex-col gap-1 border-b border-white/70 bg-white/85 px-5 py-4 shadow-lg backdrop-blur-xl lg:hidden">
           {links.map(link => (
-            <Link key={link.label} href={link.href} onClick={() => setIsOpen(false)} className={`text-base font-medium p-2 rounded-md ${location === link.href ? 'bg-primary/5 text-primary' : 'text-foreground'}`}>
+            <Link key={link.label} href={link.href} onClick={() => setIsOpen(false)} className={`rounded-lg px-3 py-2.5 text-sm font-medium ${location === link.href ? 'bg-[#eef1fd] text-[#2b2d8e]' : 'text-[#1f2937]'}`}>
               {link.label}
             </Link>
           ))}
-          <hr className="my-2 border-border" />
-          <Link href="/portal/login" onClick={() => setIsOpen(false)} className="p-2 text-base font-medium text-muted-foreground hover:text-primary" data-testid="link-customer-login-mobile">
-            Customer Login
-          </Link>
-          <Button asChild variant="outline" className="w-full justify-center text-primary rounded-xl">
-            <Link href="/demo" onClick={() => setIsOpen(false)}>Book Demo</Link>
+          <div className="my-2 h-px bg-slate-900/10" />
+          <Button asChild className="h-11 justify-center rounded-[10px] bg-[#8bc34a] font-semibold text-white hover:bg-[#7cb342]">
+            <Link href="/demo" onClick={() => setIsOpen(false)} className="inline-flex items-center gap-2"><Phone className="h-4 w-4" />Book Demo</Link>
           </Button>
-          <Button asChild className="w-full justify-center rounded-xl">
+          <Link href="/portal/login" onClick={() => setIsOpen(false)} className="flex h-11 items-center justify-center gap-2 rounded-[10px] text-sm font-medium text-[#1f2937]" data-testid="link-customer-login-mobile">
+            <LogIn className="h-4 w-4" />Customer Login
+          </Link>
+          <Button asChild className="h-11 justify-center rounded-[10px] bg-[#1c0f85] font-semibold text-white hover:bg-[#25169a]">
             <Link href="/pricing" onClick={() => setIsOpen(false)}>Sign Up</Link>
           </Button>
         </div>
@@ -134,17 +93,17 @@ const SOCIALS: { id: string; name: string; href: string | null; className: strin
 
 function Footer() {
   return (
-    <footer className="pt-20 pb-8 text-slate-300 bg-[var(--color-navy)]">
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
-          <div className="lg:col-span-2">
-            <div className="mb-4">
-              <img src={FULL_LOGO} width={251} height={71} alt="GeniusPayHR" className="h-14 w-auto rounded-md bg-white p-1" />
+    <footer className="bg-black pt-16 pb-8 text-white">
+      <div className="mx-auto max-w-[1280px] px-5 md:px-8">
+        <div className="mb-14 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-12">
+          <div>
+            <div className="mb-5 inline-flex rounded-md bg-white p-1.5">
+              <img src={FULL_LOGO} width={251} height={71} alt="GeniusPayHR" className="h-12 w-auto object-contain sm:h-14" data-testid="logo-geniuspayhr-footer" />
             </div>
-            <p className="text-slate-400 text-sm mb-6 max-w-sm">
+            <p className="mb-6 max-w-sm text-sm leading-6 text-slate-400">
               Streamline • Simplify • Succeed. The definitive HRMS & Payroll solution for modern Indian enterprises.
             </p>
-            <form className="flex gap-2 max-w-sm" onSubmit={(e) => e.preventDefault()}>
+            <form className="flex max-w-sm gap-2" onSubmit={(e) => e.preventDefault()}>
               <div className="relative flex-1">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <Input type="email" placeholder="Enter your email" className="pl-9 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-400 focus-visible:ring-primary rounded-full h-10" />
@@ -156,8 +115,8 @@ function Footer() {
           </div>
           
           <div>
-            <h4 className="font-display font-semibold text-white mb-6">Product</h4>
-            <ul className="space-y-4 text-sm">
+            <h4 className="mb-5 font-display font-semibold text-white">Product</h4>
+            <ul className="space-y-3.5 text-sm text-slate-400">
               <li><Link href="/modules" className="hover:text-primary transition-colors">Core HR</Link></li>
               <li><Link href="/modules" className="hover:text-primary transition-colors">Payroll Processing</Link></li>
               <li><a href={`${BASE}#module-attendance`} className="hover:text-primary transition-colors" data-testid="link-footer-attendance">Time & Attendance</a></li>
@@ -166,8 +125,8 @@ function Footer() {
           </div>
           
           <div>
-            <h4 className="font-display font-semibold text-white mb-6">Solutions/Company</h4>
-            <ul className="space-y-4 text-sm">
+            <h4 className="mb-5 font-display font-semibold text-white">Solutions/Company</h4>
+            <ul className="space-y-3.5 text-sm text-slate-400">
               <li><Link href="/modules/hr" className="hover:text-primary transition-colors">For HR Leaders</Link></li>
               <li><Link href="/modules/cfo" className="hover:text-primary transition-colors">For CFOs</Link></li>
               <li><Link href="/contact" className="hover:text-primary transition-colors">About Us</Link></li>
@@ -176,8 +135,8 @@ function Footer() {
           </div>
           
           <div>
-            <h4 className="font-display font-semibold text-white mb-6">Resources & Legal</h4>
-            <ul className="space-y-4 text-sm">
+            <h4 className="mb-5 font-display font-semibold text-white">Resources & Legal</h4>
+            <ul className="space-y-3.5 text-sm text-slate-400">
               <li><Link href="/resources" className="hover:text-primary transition-colors">Case Studies</Link></li>
               <li><Link href="/resources" className="hover:text-primary transition-colors">HR Guides</Link></li>
               <li><Link href="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
@@ -186,7 +145,7 @@ function Footer() {
           </div>
         </div>
         
-        <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-6 text-sm">
+        <div className="flex flex-col items-center justify-between gap-6 border-t border-white/15 pt-8 text-sm text-slate-400 md:flex-row">
           <p>© {new Date().getFullYear()} Genius HRTech Limited. All rights reserved.</p>
           <ul className="flex gap-4" aria-label="Social media">
             {SOCIALS.map((social) => (

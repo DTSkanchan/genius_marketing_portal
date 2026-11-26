@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
@@ -46,8 +46,8 @@
   --color-warning: hsl(var(--warning));
   --color-warning-foreground: hsl(var(--warning-foreground));
 
-  --font-sans: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
-  --font-display: var(--font-display, 'Outfit', sans-serif);
+  --font-sans: 'Inter', sans-serif;
+  --font-display: 'Fraunces', serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -71,9 +71,9 @@
   /* Palette tokens live in the PALETTE TOKENS block below. */
 
   /* Typography */
-  --font-sans: 'Plus Jakarta Sans', sans-serif;
+  --font-sans: 'Inter', sans-serif;
   --font-display: 'Fraunces', serif;
-  --font-hero: 'Outfit', sans-serif;
+  --font-hero: 'Inter', sans-serif;
 
   /* Radius */
   --radius: 0.75rem;
@@ -94,11 +94,15 @@
   --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 }
 
-.font-hero { font-family: var(--font-hero); }
+.font-hero {
+  font-family: var(--font-hero);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
 
 html body {
-  background-image: radial-gradient(circle at top right, var(--c-glow-1), transparent 40%),
-                    radial-gradient(circle at bottom left, var(--c-glow-2), transparent 40%);
+  min-height: 100vh;
+  background: linear-gradient(120deg, #e6f4f1 0%, #e4e9f4 45%, #f3e3ea 70%, #e3e0f3 100%);
   background-attachment: fixed;
 }
 
@@ -110,40 +114,42 @@ html button:hover:not(:disabled):not(.variant-ghost) {
   box-shadow: 0 10px 25px -5px var(--c-button-shadow);
 }
 
-html img {
-  border-radius: var(--radius-xl);
+button.bg-primary,
+a.bg-primary {
+  border-radius: 10px;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
 }
 
 .dark {
-  --background: 222 47% 11%;
-  --foreground: 210 40% 98%;
+  --background: 220 14% 98%;
+  --foreground: 220.91 39.29% 10.98%;
   
-  --card: 215 25% 15%;
-  --card-foreground: 210 40% 98%;
-  --card-border: 215 25% 20%;
+  --card: 0 0% 100%;
+  --card-foreground: 220.91 39.29% 10.98%;
+  --card-border: 220 13% 91%;
   
-  --popover: 215 25% 15%;
-  --popover-foreground: 210 40% 98%;
-  --popover-border: 215 25% 20%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220.91 39.29% 10.98%;
+  --popover-border: 220 13% 91%;
   
-  --primary: 221 83% 53%;
+  --primary: 238.79 53.51% 36.27%;
   --primary-foreground: 210 40% 98%;
   
-  --secondary: 215 25% 27%;
+  --secondary: 225 78% 55%;
   --secondary-foreground: 210 40% 98%;
   
-  --muted: 215 25% 20%;
-  --muted-foreground: 215 16% 65%;
+  --muted: 220 14% 95%;
+  --muted-foreground: 215 13.79% 34.12%;
   
-  --accent: 215 25% 20%;
-  --accent-foreground: 210 40% 98%;
+  --accent: 228 68% 94%;
+  --accent-foreground: 221 39% 11%;
   
   --destructive: 22 90% 51%;
   --destructive-foreground: 210 40% 98%;
   
-  --border: 215 25% 20%;
-  --input: 215 25% 20%;
-  --ring: 221 83% 53%;
+  --border: 220 13% 91%;
+  --input: 220 13% 91%;
+  --ring: 238.79 53.51% 36.27%;
   
   --opaque-button-border-intensity: 9;
 }
@@ -188,169 +194,55 @@ html img {
   .package-rail-list { --package-visible-count: min(5, var(--package-count)); }
 }
 
-/* =====================================================================
-   PALETTE TOKENS — the ONLY place marketing colours are defined.
-   Every marketing colour utility reads these tokens (KPI strip, hero
-   gradient text, buttons, badges, chart motif, footer). Swapping one
-   block re-themes the site. Social brand colours are exempt.
-   Preview palettes are scoped to [data-palette] wrappers used only by
-   unlisted, noindex review routes, so nothing leaks into the portal.
-   ===================================================================== */
-
-/* DEFAULT (live) palette — unchanged values. */
+/* Genius V3 live palette */
 :root {
-  --background: 0 0% 100%;
-  --foreground: 240 10% 3.9%;
+  --background: 220 14% 98%;
+  --foreground: 221 39% 11%;
   --card: 0 0% 100%;
-  --card-foreground: 240 10% 3.9%;
-  --card-border: 240 5% 96%;
+  --card-foreground: 221 39% 11%;
+  --card-border: 220 13% 91%;
   --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 3.9%;
-  --popover-border: 240 5% 96%;
-  --primary: 326 100% 54%;
+  --popover-foreground: 221 39% 11%;
+  --popover-border: 220 13% 91%;
+  --primary: 239 53% 36%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 255 92% 60%;
+  --secondary: 225 78% 55%;
   --secondary-foreground: 0 0% 100%;
-  --muted: 240 5% 96%;
-  --muted-foreground: 240 4% 46%;
-  --accent: 240 5% 96%;
-  --accent-foreground: 240 10% 3.9%;
+  --muted: 220 14% 95%;
+  --muted-foreground: 217 12% 34%;
+  --accent: 228 68% 94%;
+  --accent-foreground: 221 39% 11%;
   --destructive: 22 90% 51%;
   --destructive-foreground: 210 40% 98%;
   --success: 142 76% 36%;
   --success-foreground: 210 40% 98%;
   --warning: 38 92% 50%;
   --warning-foreground: 222 47% 11%;
-  --border: 240 5% 96%;
-  --input: 240 5% 96%;
-  --ring: 326 100% 54%;
-  --c-core-hr: #EC4899;
-  --c-payroll: #8B5CF6;
-  --c-attendance: #14B8A6;
-  --c-compliance: #F59E0B;
-  --c-performance: #EF4444;
-  --c-recruitment: #3B82F6;
-  --c-highlight: #F43F5E;
-  --c-navy: #18181B;
-  --c-glow-1: rgba(236, 72, 153, 0.05);
-  --c-glow-2: rgba(139, 92, 246, 0.05);
-  --c-button-shadow: rgba(236, 72, 153, 0.2);
-}
-
-/* Each preview rebinds the inherited Tailwind aliases so custom colour
-   utilities and explicit var(--color-*) references follow the palette. */
-[data-palette],
-body:has([data-palette]) {
-  --color-core-hr: var(--c-core-hr);
-  --color-payroll: var(--c-payroll);
-  --color-attendance: var(--c-attendance);
-  --color-compliance: var(--c-compliance);
-  --color-performance: var(--c-performance);
-  --color-recruitment: var(--c-recruitment);
-  --color-highlight: var(--c-highlight);
-  --color-navy: var(--c-navy);
-  --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-}
-
-/* OPTION A — Genius Navy (/preview/genius-navy). Sampled from logo PNGs:
-   navy #2C3186 + green #29B14F (geniuspayhr-logo-full.png),
-   parent blue #00009D (genius-parent-logo.png). Neutral greys, no pink. */
-[data-palette="genius-navy"],
-body:has([data-palette="genius-navy"]) {
-  --background: 220 14% 98%;
-  --foreground: 237 40% 14%;
-  --card: 220 14% 99%;
-  --card-foreground: 237 40% 14%;
-  --card-border: 220 13% 91%;
-  --popover: 220 14% 99%;
-  --popover-foreground: 237 40% 14%;
-  --muted: 220 14% 95%;
-  --muted-foreground: 220 9% 42%;
-  --accent: 137 62% 43%;            /* #29B14F */
-  --accent-foreground: 220 14% 99%;
-  --primary: 236.666667 50.561798% 34.901961%; /* exact #2C3186 */
-  --primary-foreground: 220 14% 99%;
-  --secondary: 240 100% 30.784314%;  /* exact #00009D */
-  --secondary-foreground: 220 14% 99%;
   --border: 220 13% 91%;
   --input: 220 13% 91%;
-  --ring: 236.666667 50.561798% 34.901961%;
-  --c-core-hr: #2C3186;
-  --c-payroll: #00009D;
-  --c-attendance: #29B14F;
-  --c-compliance: #6B7280;
-  --c-performance: #4A4F9E;
-  --c-recruitment: #29B14F;
-  --c-highlight: #29B14F;
-  --c-navy: #1E2160;
-  --c-glow-1: rgba(44, 49, 134, 0.06);
-  --c-glow-2: rgba(41, 177, 79, 0.04);
-  --c-button-shadow: rgba(44, 49, 134, 0.22);
+  --ring: 239 53% 36%;
+  --c-core-hr: #2563eb;
+  --c-payroll: #3352dd;
+  --c-attendance: #8bc34a;
+  --c-compliance: #4c2dbb;
+  --c-performance: #4c2dbb;
+  --c-recruitment: #2563eb;
+  --c-highlight: #8bc34a;
+  --c-navy: #000000;
+  --c-button-shadow: rgba(37, 99, 235, 0.35);
+  --soft-tint: #eef1fd;
+  --bright-blue: #2563eb;
+  --accent-blue: #3352dd;
+  --lime: #8bc34a;
+  --lime-hover: #7cb342;
+  --signup-navy: #1c0f85;
+  --hero-ink: #0f172a;
+  --gradient-text: linear-gradient(90deg, #2563eb 0%, #310fdc 35%, #4c2dbb 70%);
 }
 
-/* OPTION B — Navy + soft warm accent (/preview/navy-warm). Logo navy
-   primary; dusty rose #B45873 from the soft-pink preview as SMALL accent only. */
-[data-palette="navy-warm"],
-body:has([data-palette="navy-warm"]) {
-  --background: 30 20% 98%;
-  --foreground: 237 40% 14%;
-  --card: 30 20% 99%;
-  --card-foreground: 237 40% 14%;
-  --card-border: 30 12% 91%;
-  --popover: 30 20% 99%;
-  --popover-foreground: 237 40% 14%;
-  --muted: 30 14% 95%;
-  --muted-foreground: 230 9% 42%;
-  --accent: 30 14% 94%;
-  --accent-foreground: 237 40% 14%;
-  --primary: 236.666667 50.561798% 34.901961%; /* exact #2C3186 */
-  --primary-foreground: 30 20% 99%;
-  --secondary: 240 100% 30.784314%;  /* exact #00009D */
-  --secondary-foreground: 30 20% 99%;
-  --border: 30 12% 91%;
-  --input: 30 12% 91%;
-  --ring: 236.666667 50.561798% 34.901961%;
-  --c-core-hr: #2C3186;
-  --c-payroll: #00009D;
-  --c-attendance: #29B14F;
-  --c-compliance: #6B7280;
-  --c-performance: #4A4F9E;
-  --c-recruitment: #00009D;
-  --c-highlight: #B45873;           /* accent only */
-  --c-navy: #1E2160;
-  --c-glow-1: rgba(180, 88, 115, 0.05);
-  --c-glow-2: rgba(44, 49, 134, 0.05);
-  --c-button-shadow: rgba(44, 49, 134, 0.22);
+.gradient-text {
+  background: var(--gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
-
-/* OPTION C — existing soft-pink proposal (/soft-pink, /preview/soft-pink). */
-[data-palette="soft-pink"],
-body:has([data-palette="soft-pink"]) {
-  --background: 340 40% 99%;
-  --card: 340 45% 98%;
-  --card-border: 340 25% 92%;
-  --muted: 340 28% 95%;
-  --muted-foreground: 238 12% 40%;
-  --accent: 340 30% 94%;
-  --foreground: 238 40% 14%;
-  --card-foreground: 238 40% 14%;
-  --primary: 343 38% 51%;           /* dusty rose #B45873 */
-  --primary-foreground: 0 0% 100%;
-  --secondary: 238 50% 36%;         /* logo-like navy-indigo #2E2F8A */
-  --border: 340 25% 91%;
-  --input: 340 25% 91%;
-  --ring: 343 38% 51%;
-  --c-core-hr: #C4607C;
-  --c-payroll: #2E2F8A;
-  --c-attendance: #5FA33A;
-  --c-compliance: #C99A5B;
-  --c-performance: #B45873;
-  --c-recruitment: #5A5FB0;
-  --c-highlight: #F0B6C6;
-  --c-navy: #1F2160;
-  --c-glow-1: rgba(214, 140, 160, 0.10);
-  --c-glow-2: rgba(46, 47, 138, 0.05);
-  --c-button-shadow: rgba(180, 88, 115, 0.22);
-}
-/* ===================== END PALETTE TOKENS ===================== */
