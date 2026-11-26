@@ -41,6 +41,12 @@ Pricing feature grouping and final business content require Genius HRTech approv
 
 **How to apply:** Propose groupings for sign-off rather than embedding them as approved labels. Selling-website design reviews exclude onboarding/SOW and the separate Genius Admin bug list; do not change payment, lead, or analytics flows as part of them.
 
+For the mechanical V3 prototype port, the user explicitly approved matching shared mock feature lists to V3, including the resulting feature-text changes on Compare.
+
+**Why:** The existing mock wording conflicted with source parity; the user chose V3 wording over preserving the older shared prototype text. This does not establish final business-content approval.
+
+**How to apply:** Use the approved V3 feature wording for prototype parity while retaining its provisional business-content status.
+
 The consolidated website review authorizes logo-sampled navy and navy-with-soft-warm-accent proposals alongside the existing softer-pink proposal. These are unlisted, noindex review URLs only; preserve the current default and do not introduce a chooser or switcher.
 
 **Why:** The client requested comparison previews before choosing branding, not a new default or user-selectable themes.
