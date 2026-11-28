@@ -114,6 +114,33 @@ export function useV3Page(rootRef: RefObject<HTMLElement | null>, script: V3Scri
 
   useEffect(() => {
     const root = rootRef.current;
+    if (!root?.classList.contains('v3-home')) return;
+    // A native body's background paints the document canvas, including the
+    // reference's mobile overflow strip. A scoped div cannot do that. Mirror
+    // only its resolved background while Home is mounted; restore all previous
+    // inline background declarations on navigation, without touching other CSS.
+    const style = document.body.style;
+    const saved = Array.from(style)
+      .filter(name => name === 'background' || name.startsWith('background-'))
+      .map(name => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const);
+    const rootBackground = root.style.getPropertyValue('background');
+    const rootPriority = root.style.getPropertyPriority('background');
+    style.background = getComputedStyle(root).background;
+    // Paint once on the canvas, just as a native body does. Painting the
+    // wrapper too gives a gradient a different width in an overflowing page.
+    root.style.background = 'transparent';
+    return () => {
+      if (rootBackground) root.style.setProperty('background', rootBackground, rootPriority);
+      else root.style.removeProperty('background');
+      Array.from(style)
+        .filter(name => name === 'background' || name.startsWith('background-'))
+        .forEach(name => style.removeProperty(name));
+      saved.forEach(([name, value, priority]) => style.setProperty(name, value, priority));
+    };
+  }, [rootRef]);
+
+  useEffect(() => {
+    const root = rootRef.current;
     if (!script || !ready || !root) return;
     let cleanup: (() => void) | null = null;
     const id = window.setTimeout(() => {

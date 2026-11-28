@@ -118,7 +118,17 @@ try {
     const values = [];
     for (const route of unaffected) {
       const page = await context.newPage();
-      await page.goto(base + route, { waitUntil: 'networkidle' });
+      if (!baselineMode && route === '/compare') {
+        // Exercise actual SPA unmount cleanup, not only independent page loads.
+        await page.goto(base + '/', { waitUntil: 'networkidle' });
+        await page.locator('.site-header a[href="/compare"]').click();
+        await page.waitForURL(url => url.pathname === route);
+        await page.waitForLoadState('networkidle');
+        const canvasRestored = await page.evaluate(() => document.body.style.background === '');
+        if (!canvasRestored) throw new Error('Home canvas background leaked after navigation to Compare');
+      } else {
+        await page.goto(base + route, { waitUntil: 'networkidle' });
+      }
       if (baselineMode && process.argv.includes('--from-git-shell')) {
         // Reconstruct the pre-port shell on the unchanged page bodies. Only the
         // root scope token changes; descendant class names must remain intact.
@@ -151,8 +161,13 @@ try {
       const comparison = values.map((item, i) => ({
         route: item.route,
         // Checkout deliberately gains the selector; no claim of pixel identity there.
-        expectedChange: item.route.startsWith('/checkout'),
+        expectedChange: item.route.startsWith('/checkout') || item.route === '/compare',
+        changeReason: item.route === '/compare' ? 'User-approved shared V3 feature text can change content height, not CSS' : item.route.startsWith('/checkout') ? 'Billing-cycle selector' : null,
         sameComputedStyles: JSON.stringify(item.fingerprint) === JSON.stringify(before[i].fingerprint),
+        sameNonGeometricStyles: Object.keys(item.fingerprint).every(selector => {
+          const withoutSize = value => value && Object.fromEntries(Object.entries(value).filter(([key]) => !['width', 'height'].includes(key)));
+          return JSON.stringify(withoutSize(item.fingerprint[selector])) === JSON.stringify(withoutSize(before[i].fingerprint[selector]));
+        }),
         before: before[i].fingerprint, after: item.fingerprint,
       }));
       await fs.writeFile(path.join(out, 'unaffected-comparison.json'), JSON.stringify(comparison, null, 2));

@@ -47,6 +47,12 @@ For the mechanical V3 prototype port, the user explicitly approved matching shar
 
 **How to apply:** Use the approved V3 feature wording for prototype parity while retaining its provisional business-content status.
 
+The user confirmed that the footer newsletter stays email-only. Mandatory phone validation applies to Home contact and Demo, not the newsletter.
+
+**Why:** The reference has no newsletter phone field; the user chose to preserve that markup when asked about the conflicting phone requirement.
+
+**How to apply:** Do not add a newsletter phone field as part of the V3 port.
+
 The consolidated website review authorizes logo-sampled navy and navy-with-soft-warm-accent proposals alongside the existing softer-pink proposal. These are unlisted, noindex review URLs only; preserve the current default and do not introduce a chooser or switcher.
 
 **Why:** The client requested comparison previews before choosing branding, not a new default or user-selectable themes.
