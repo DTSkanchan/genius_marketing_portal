@@ -2,3 +2,4 @@
 - [Customer portal scope](customer-portal-scope.md) — self-registration is a bounded prototype; policy configuration and portal theme management are explicitly excluded.
 - [Website client direction](website-client-direction.md) — Genius V3 is the current visual authority; page-specific rollouts and unresolved content approvals remain scoped.
 - [Client prototype exports](client-prototype-exports.md) — client handovers must be editable HTML/CSS/plain JS, opening directly from index.html without Node.js or a server.
+- [Mechanical port parity](mechanical-port-parity.md) — SVG resets, per-document font manifests, inherited root defaults and generated refresh boundaries need rendered checks.

@@ -6,6 +6,7 @@
  *   src/pages/v3/HomeV3.tsx, ModulesV3.tsx, PricingV3.tsx, DemoV3.tsx
  *   src/components/v3/HeaderV3.tsx, FooterV3.tsx   (from index.html)
  *   src/pages/v3/scripts/<page>.script.ts           (inline <script> blocks, verbatim)
+ * Also invokes portal-generator.mjs for CustomerPortal.html / CustomerPortalDashboard.html.
  *
  * Conversion: class->className, for->htmlFor, style="" -> objects, void tags self-closed,
  * comments/<script>/<link> dropped, inline on* handlers dropped, SVG attrs camelCased,
@@ -19,6 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'parse5';
+import { generatePortal } from './portal-generator.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.resolve(ROOT, '../../design-reference/genius-v3');
@@ -256,8 +258,11 @@ const MODULES = {
 const DEMO = {
   // The design's step script is replaced by an API-bound port (src/lib/v3/demo-runtime.ts).
   dropScripts: true,
-  imports: ["import { useDemoV3Runtime } from '@/lib/v3/demo-runtime';"],
-  hookLines: ['useDemoV3Runtime(rootRef);'],
+  // Keep API runtime hooks in their own React boundary. Regenerating the page
+  // must not insert their query hooks ahead of useV3Page's router/tracking hooks.
+  imports: ["import { DemoRuntime } from '@/components/v3/DemoRuntime';"],
+  hookLines: [],
+  runtime: '<DemoRuntime rootRef={rootRef} />',
   ready: 'true',
 };
 
@@ -278,7 +283,7 @@ function genPage({ file, comp, cfg, scriptName, pageClass }) {
   const page = load(file);
   const ctx = { file, ids: page.ids, integrations: cfg, shared: false };
   const children = page.body.childNodes.map((c) => {
-    if (c === page.header) return `<HeaderV3 active=${JSON.stringify(page.active)} />`;
+    if (c === page.header) return `<HeaderV3 variant=${JSON.stringify(scriptName)} active=${JSON.stringify(page.active)} />`;
     if (c === page.footer) return '<FooterV3 />';
     return convert(c, ctx);
   }).join('');
@@ -286,6 +291,7 @@ function genPage({ file, comp, cfg, scriptName, pageClass }) {
   if (hasScript) writeScript(scriptName, page.scripts);
   const lines = [
     BANNER(file),
+    '// @refresh reset',
     "import type { CSSProperties } from 'react';",
     "import { useRef } from 'react';",
     ctx.usesLink ? "import { Link } from 'wouter';" : '',
@@ -302,6 +308,7 @@ function genPage({ file, comp, cfg, scriptName, pageClass }) {
     `  useV3Page(rootRef, ${hasScript ? 'runPageScript' : 'null'}, ${cfg.ready});`,
     '  return (',
     `    <div className="v3 ${pageClass}" ref={rootRef}>`,
+    cfg.runtime ? `      ${cfg.runtime}` : '',
     `      ${children}`,
     '    </div>',
     '  );',
@@ -311,8 +318,8 @@ function genPage({ file, comp, cfg, scriptName, pageClass }) {
   fs.writeFileSync(path.join(OUT_PAGES, `${comp}.tsx`), lines.join('\n'));
 }
 
-function genHeader() {
-  const page = load('index.html');
+function headerMarkup(file) {
+  const page = load(file);
   const ctx = { file: 'index.html (header)', ids: new Set(), shared: true, integrations: {} };
   const withHref = (n, href) => convert({ ...n, attrs: n.attrs.map((a) => (a.name === 'href' ? { ...a, value: href } : a)) }, ctx);
   // Header link routing per brief.
@@ -346,15 +353,32 @@ function genHeader() {
       ],
     },
   });
+  return jsx;
+}
+
+function genHeader() {
+  const variants = { home: 'index.html', modules: 'modules.html', pricing: 'pricing.html', demo: 'BookDemo.html' };
+  const markup = Object.entries(variants).map(([name, file]) => `    case ${JSON.stringify(name)}: return (${headerMarkup(file)});`).join('\n');
   const out = [
     BANNER('index.html (<header class="site-header">)'),
     "import { Link } from 'wouter';",
     "import { v3img } from '@/lib/v3/assets';",
-    "import 'bootstrap/js/dist/collapse';",
+    "import { useEffect, useRef } from 'react';",
+    "import { useLocation } from 'wouter';",
+    "import Collapse from 'bootstrap/js/dist/collapse';",
     '',
     '/** Shared design header. `active` = nav-link text marked active in each design file. */',
-    'export default function HeaderV3({ active = "" }: { active?: string }) {',
-    `  return (${jsx});`,
+    'export default function HeaderV3({ active = "", variant = "home" }: { active?: string; variant?: "home" | "modules" | "pricing" | "demo" }) {',
+    '  const ref = useRef<HTMLDivElement>(null);',
+    '  const [location] = useLocation();',
+    '  useEffect(() => { const el = ref.current?.querySelector(".navbar-collapse"); if (el) Collapse.getInstance(el)?.hide(); }, [location]);',
+    '  return <div ref={ref} className="v3-header-boundary">{renderHeader(variant, active)}</div>;',
+    '}',
+    'function renderHeader(variant: string, active: string) {',
+    '  switch (variant) {',
+    markup,
+    '  }',
+    '  return null;',
     '}',
     '',
   ].join('\n');
@@ -388,5 +412,6 @@ genPage({ file: 'index.html', comp: 'HomeV3', cfg: HOME, scriptName: 'home', pag
 genPage({ file: 'modules.html', comp: 'ModulesV3', cfg: MODULES, scriptName: 'modules', pageClass: 'v3-modules' });
 genPage({ file: 'pricing.html', comp: 'PricingV3', cfg: PRICING, scriptName: 'pricing', pageClass: 'v3-pricing' });
 genPage({ file: 'BookDemo.html', comp: 'DemoV3', cfg: DEMO, scriptName: 'demo', pageClass: 'v3-demo' });
+generatePortal();
 if (unmapped.length) console.log('Links left as href="#" (no route in design):\n  ' + [...new Set(unmapped)].join('\n  '));
-console.log('port-v3: generated 4 pages, header, footer.');
+console.log('port-v3: generated 4 marketing pages, 2 portal documents, header variants and footer.');

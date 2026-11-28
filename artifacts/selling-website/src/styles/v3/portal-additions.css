@@ -1,0 +1,44 @@
+/*
+ * Portal additions (not part of the design CSS). The original portal stylesheets stay
+ * byte-identical in ./original and are scoped at build time by scripts/v3-scope.mjs.
+ */
+
+/* The dashboard root is not a `.v3` root (no Bootstrap), so undo Tailwind preflight here too. */
+.v3-portal-dash { line-height: normal; }
+@layer v3-reset {
+  .v3-portal-dash :where(*:not(svg, svg *), *::before, *::after) {
+    all: revert;
+  }
+}
+
+/* Styled addition: invite form (CustomerPortalDashboard.html has no invite UI). */
+.v3-portal-dash .invite {
+  display: grid;
+  grid-template-columns: 1fr 1fr 180px;
+  gap: 12px;
+  align-items: end;
+}
+.v3-portal-dash .invite label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4A4E66;
+}
+.v3-portal-dash .invite input,
+.v3-portal-dash .invite select {
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #D4D8EC;
+  background: #F4F5FB;
+  font: inherit;
+  font-size: 14px;
+  color: #14162B;
+}
+.v3-portal-dash .invite .row { grid-column: 1 / -1; }
+.v3-portal-dash .portal-loading { opacity: .55; }
+@media (max-width: 720px) {
+  .v3-portal-dash .invite { grid-template-columns: 1fr; }
+}

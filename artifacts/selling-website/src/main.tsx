@@ -11,6 +11,10 @@ import './styles/v3/original/style.css';
 import './styles/v3/original/modules.css';
 import './styles/v3/original/pricing.css';
 import './styles/v3/original/bookdemo.css';
+import './styles/v3/original/customerportal.css';
+import './styles/v3/original/CustomerPortalDashboard.css';
+import './styles/v3/portal-additions.css';
 import './styles/v3/v3-reset.css';
+import './styles/v3/corrections.css';
 
 createRoot(document.getElementById('root')!).render(<App />);

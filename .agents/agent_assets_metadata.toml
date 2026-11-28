@@ -225,3 +225,17 @@ mtime_ms = 1795848895142
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/b6508b49-6ecf-4e32-a645-4c4c925db829/0d044a73-8645-46c2-a3e8-a31c21ee4cf1"
 storage_version_token = "1795848921739042"
 content_type = "text/html"
+
+[[outputs]]
+id = "Lfcf9hEIRDLAqyJdkVo2v"
+uri = "file://generated-artifacts/v3-visual-diff/p2-q-acceptance-report.html"
+type = "html"
+title = "P2/Q implementation and visual verification report"
+description = "Embedded source-versus-app comparisons, all section measurements, exact Demo parity, portal exceptions, API statuses and verification limits."
+logical_id = "801fecb5-0baf-452e-8ca6-1a658f5e0265"
+content_hash = "sha256:9a389b49c4af6af96adc1c61eccbc913051193816f0f8d4a475b427b18a29cb9"
+size = 8028987
+mtime_ms = 1795862304516
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/801fecb5-0baf-452e-8ca6-1a658f5e0265/4e5195de-a0c5-409a-8cb9-5b709b927d6d"
+storage_version_token = "1795862359204791"
+content_type = "text/html"

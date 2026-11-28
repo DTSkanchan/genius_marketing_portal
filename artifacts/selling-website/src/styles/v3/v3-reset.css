@@ -5,7 +5,7 @@
  * (design/Bootstrap) declaration still wins over this layer.
  */
 @layer v3-reset {
-  .v3 :where(*, *::before, *::after) {
+  .v3 :where(*:not(svg, svg *), *::before, *::after) {
     all: revert;
   }
 }

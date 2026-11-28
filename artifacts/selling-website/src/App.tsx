@@ -14,10 +14,6 @@ import Trial from '@/pages/Trial';
 import Checkout from '@/pages/Checkout';
 import PortalLayout from '@/pages/portal/PortalLayout';
 import PortalLogin from '@/pages/portal/Login';
-import PortalDashboard from '@/pages/portal/Dashboard';
-import PortalInvoices from '@/pages/portal/Invoices';
-import PortalSubscription from '@/pages/portal/Subscription';
-import PortalUsers from '@/pages/portal/Users';
 import { Privacy, Terms } from '@/pages/Legal';
 
 const queryClient = new QueryClient();
@@ -38,10 +34,10 @@ function RootRouter() {
       <Route path="/privacy" component={Privacy} />
       <Route path="/terms" component={Terms} />
       <Route path="/portal/login" component={PortalLogin} />
-      <Route path="/portal/dashboard">{() => <PortalLayout><PortalDashboard /></PortalLayout>}</Route>
-      <Route path="/portal/invoices">{() => <PortalLayout><PortalInvoices /></PortalLayout>}</Route>
-      <Route path="/portal/subscription">{() => <PortalLayout><PortalSubscription /></PortalLayout>}</Route>
-      <Route path="/portal/users">{() => <PortalLayout><PortalUsers /></PortalLayout>}</Route>
+      <Route path="/portal/dashboard">{() => <PortalLayout view="dashboard" />}</Route>
+      <Route path="/portal/invoices">{() => <PortalLayout view="invoices" />}</Route>
+      <Route path="/portal/subscription">{() => <PortalLayout view="subscription" />}</Route>
+      <Route path="/portal/users">{() => <PortalLayout view="users" />}</Route>
       <Route component={NotFound} />
     </Switch>
   );

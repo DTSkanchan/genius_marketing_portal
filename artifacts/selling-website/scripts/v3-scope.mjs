@@ -8,11 +8,13 @@ import prefixer from 'postcss-prefix-selector';
 
 const SCOPES = [
   { test: /[\\/]bootstrap[\\/]dist[\\/]css[\\/]bootstrap(\.min)?\.css$/, prefix: '.v3' },
-  { test: /[\\/]bootstrap-icons[\\/]font[\\/]bootstrap-icons(\.min)?\.css$/, prefix: '.v3' },
+  { test: /[\\/]bootstrap-icons[\\/]font[\\/]bootstrap-icons(\.min)?\.css$/, prefix: ':is(.v3, .v3-portal-dash)' },
   { test: /[\\/]styles[\\/]v3[\\/]original[\\/]style\.css$/, prefix: '.v3' },
   { test: /[\\/]styles[\\/]v3[\\/]original[\\/]pricing\.css$/, prefix: '.v3-pricing' },
   { test: /[\\/]styles[\\/]v3[\\/]original[\\/]modules\.css$/, prefix: '.v3-modules' },
   { test: /[\\/]styles[\\/]v3[\\/]original[\\/]bookdemo\.css$/, prefix: '.v3-demo' },
+  { test: /[\\/]styles[\\/]v3[\\/]original[\\/]customerportal\.css$/, prefix: '.v3-portal-login' },
+  { test: /[\\/]styles[\\/]v3[\\/]original[\\/]CustomerPortalDashboard\.css$/, prefix: '.v3-portal-dash' },
 ];
 
 function transform(prefix, selector) {
@@ -54,7 +56,20 @@ export function v3ScopePlugins() {
       });
     },
   };
-  return [keyframes, ...SCOPES.map(({ test, prefix }) =>
+  // BookDemo.html loads Plus Jakarta Sans 400-700 only; the app loads 300-800. Point the
+  // (unchanged) bookdemo.css family declarations at an alias whose faces are declared in
+  // corrections.css, so Demo resolves the same weights as the design.
+  const demoFont = {
+    postcssPlugin: 'v3-demo-font-alias',
+    Once(root, { result }) {
+      if (!/[\\/]styles[\\/]v3[\\/]original[\\/]bookdemo\.css$/.test(result.opts.from || '')) return;
+      root.walkDecls(/^font(-family)?$/, decl => {
+        decl.value = decl.value.replace(/(['"]?)Plus Jakarta Sans\1/g, "'V3 Demo Jakarta'");
+        decl.value = decl.value.replace(/(['"]?)Fraunces\1/g, "'V3 Demo Fraunces'");
+      });
+    },
+  };
+  return [keyframes, demoFont, ...SCOPES.map(({ test, prefix }) =>
     prefixer({
       prefix,
       includeFiles: [test],
