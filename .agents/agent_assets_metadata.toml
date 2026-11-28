@@ -239,3 +239,17 @@ mtime_ms = 1795862304516
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/801fecb5-0baf-452e-8ca6-1a658f5e0265/4e5195de-a0c5-409a-8cb9-5b709b927d6d"
 storage_version_token = "1795862359204791"
 content_type = "text/html"
+
+[[outputs]]
+id = "FgF2aL1gx_5Cc201jg0Al"
+uri = "file://generated-artifacts/Genius-Prompt-R-Report.html"
+type = "html"
+title = "Prompt R — Before/After Report"
+description = "All seven routes at 1440 and 375: heights, top screenshots, shell checks, blocked-Google font comparisons, changed files and the remaining pixel-parity limitation."
+logical_id = "d808f8b5-2fa5-4e13-91ba-289243f5bd84"
+content_hash = "sha256:4b590ee5d5a101ec752b16331985323056aaf4b0abcd9bb5bb1ac040c94edb97"
+size = 8494438
+mtime_ms = 1795887570867
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/d808f8b5-2fa5-4e13-91ba-289243f5bd84/138ff5c6-4e81-44b9-87d0-35c8adfca7a1"
+storage_version_token = "1795887597446825"
+content_type = "text/html"

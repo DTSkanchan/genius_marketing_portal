@@ -2,31 +2,33 @@
    loads 400–700 Jakarta and 600/800 Fraunces, unlike the Home font manifest. */
 @font-face {
   font-family: "V3 Demo Jakarta"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url("https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2") format("woff2");
+  src: url("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
 }
 @font-face {
   font-family: "V3 Demo Jakarta"; font-style: normal; font-weight: 500; font-display: swap;
-  src: url("https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2") format("woff2");
+  src: url("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
 }
 @font-face {
   font-family: "V3 Demo Jakarta"; font-style: normal; font-weight: 600; font-display: swap;
-  src: url("https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2") format("woff2");
+  src: url("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
 }
 @font-face {
   font-family: "V3 Demo Jakarta"; font-style: normal; font-weight: 700; font-display: swap;
-  src: url("https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2") format("woff2");
+  src: url("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
 }
 @font-face {
   font-family: "V3 Demo Fraunces"; font-style: normal; font-weight: 600; font-display: swap;
-  src: url("https://fonts.gstatic.com/s/fraunces/v38/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxC9TeA.woff2") format("woff2");
+  src: url("@fontsource-variable/fraunces/files/fraunces-latin-standard-normal.woff2") format("woff2");
 }
 @font-face {
   font-family: "V3 Demo Fraunces"; font-style: normal; font-weight: 800; font-display: swap;
-  src: url("https://fonts.gstatic.com/s/fraunces/v38/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxC9TeA.woff2") format("woff2");
+  src: url("@fontsource-variable/fraunces/files/fraunces-latin-standard-normal.woff2") format("woff2");
 }
 .v3-demo .ft-col h6 { font-family: "V3 Demo Fraunces", Georgia, serif; }
 /* The source's Bootstrap .lead requests 300, unavailable in BookDemo's manifest. */
 .v3-demo .hero .lead { font-family: "V3 Demo Jakarta", system-ui, sans-serif; }
+/* These are header/footer scopes, not full-page design roots. */
+.v3-site-chrome { min-height: 0 !important; }
 @media (max-width: 575px) {
   /* Keep the complete brand visible, not clipped by the hero's decorative mask. */
   .v3-home .gp-logo { max-width: 100%; }

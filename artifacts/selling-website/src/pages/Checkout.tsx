@@ -10,7 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { CheckCircle, ShieldCheck, Download, Lock, Building, User, Mail, Phone, CreditCard } from 'lucide-react';
+import { CheckCircle, Download, Lock, Building, User, Mail, Phone, CreditCard } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
 import { InvoiceSheet } from '@/pages/portal/InvoiceSheet';
@@ -208,7 +208,7 @@ export default function Checkout() {
                   <Lock className="w-6 h-6 text-[var(--color-compliance)]" /> Secure Checkout
                 </h1>
               </div>
-              <div className="flex items-center gap-3 text-sm font-bold">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-sm font-bold">
                 <span className={cn("px-4 py-2 rounded-full", step === 'details' ? "bg-slate-900 text-white dark:bg-white dark:text-foreground" : "text-muted-foreground bg-muted")}>1. Details</span>
                 <div className="w-6 h-px bg-slate-300 dark:bg-slate-700" />
                 <span className={cn("px-4 py-2 rounded-full", step === 'payment' ? "bg-slate-900 text-white dark:bg-white dark:text-foreground" : "text-muted-foreground bg-muted")}>2. Payment</span>
@@ -227,7 +227,7 @@ export default function Checkout() {
                 <CheckCircle className="w-16 h-16 text-[var(--color-attendance)] relative z-10" />
               </div>
               <h2 className="font-display text-5xl font-extrabold mb-6 text-foreground">Welcome aboard!</h2>
-              <p className="text-muted-foreground mb-12 text-xl leading-relaxed">Your subscription to <strong className="text-foreground">{selectedPackage.name}</strong> is active. This is a prototype: no email or receipt is sent. Your invoice is available as a printable view below and in the customer portal.</p>
+              <p className="text-muted-foreground mb-12 text-xl leading-relaxed">Your subscription to <strong className="text-foreground">{selectedPackage.name}</strong> is active. Your invoice is available as a printable view below and in the customer portal.</p>
 
               {paidOrder && (
                 <div className="bg-muted p-8 rounded-3xl text-left mb-12 border border-border shadow-inner">
@@ -260,7 +260,7 @@ export default function Checkout() {
             <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
 
               {/* Left Column - Form */}
-              <div className="lg:col-span-7 space-y-8">
+              <div className="lg:col-span-7 min-w-0 space-y-8">
                 {step === 'details' && (
                   <div className="bg-card border border-border p-8 md:p-12 rounded-3xl shadow-xl">
                     <h3 className="font-display text-3xl font-bold mb-8 text-foreground">Organization Details</h3>
@@ -361,7 +361,7 @@ export default function Checkout() {
 
                         <div className="border-t border-border pt-8">
                           <h4 className="font-display text-2xl font-bold mb-2 text-foreground">Portal Password</h4>
-                          <p className="text-sm text-muted-foreground mb-6">Used with your billing email to sign in to the Customer Portal. Prototype only: use a test password. Accounts reset when the mock API restarts.</p>
+                          <p className="text-sm text-muted-foreground mb-6">Use this password to sign in to the Customer Portal with your billing email.</p>
                           <div className="grid md:grid-cols-2 gap-6">
                             <FormField control={form.control} name="password" render={({ field }) => (
                               <FormItem>
@@ -408,7 +408,7 @@ export default function Checkout() {
               </div>
 
               {/* Right Column - Order Summary */}
-              <div className="lg:col-span-5">
+              <div className="lg:col-span-5 min-w-0">
                 <div className="bg-card border border-border p-8 md:p-10 rounded-3xl shadow-2xl shadow-slate-200/50 dark:shadow-none sticky top-40 relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--color-core-hr)]/10 rounded-bl-[4rem] pointer-events-none" />
 
@@ -442,7 +442,7 @@ export default function Checkout() {
                     </div>
                   )}
 
-                  <div className="bg-muted p-6 rounded-2xl border border-border mb-8 flex justify-between items-center shadow-inner">
+                  <div className="bg-muted p-6 rounded-2xl border border-border mb-8 flex flex-wrap gap-3 justify-between items-center shadow-inner">
                     <div>
                       <div className="font-bold text-xl text-foreground mb-1">{selectedPackage.name}</div>
                       <div className="text-sm font-semibold text-[var(--color-core-hr)] uppercase tracking-wider">{cycle} billing{!showOrder ? ` · ${count} employees` : ''}</div>
@@ -454,7 +454,7 @@ export default function Checkout() {
 
                   {step === 'details' && (
                     <div className="flex gap-3 mb-8 pb-8 border-b border-border">
-                      <Input className="h-14 rounded-xl bg-muted border-border text-lg" placeholder="Promo code" value={coupon} onChange={(e) => { setCoupon(e.target.value); setDiscountPct(0); }} />
+                      <Input className="min-w-0 h-14 rounded-xl bg-muted border-border text-lg" placeholder="Promo code" value={coupon} onChange={(e) => { setCoupon(e.target.value); setDiscountPct(0); }} />
                       <Button className="h-14 px-8 rounded-xl font-bold bg-muted text-foreground hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" onClick={handleApplyCoupon}>Apply</Button>
                     </div>
                   )}
@@ -479,7 +479,7 @@ export default function Checkout() {
                     </div>
                   </div>
 
-                  <div className="flex justify-between items-end mb-10">
+                  <div className="flex flex-wrap gap-3 justify-between items-end mb-10">
                     <span className="text-lg font-bold text-foreground">Total due today</span>
                     <span className="text-5xl font-display font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] to-[var(--color-payroll)]">{formatPrice(totalAmt)}</span>
                   </div>
@@ -495,9 +495,6 @@ export default function Checkout() {
                     </p>
                   )}
 
-                  <div className="mt-8 flex items-center justify-center gap-2 text-xs font-bold text-muted-foreground bg-muted/50 py-4 rounded-xl border border-border">
-                    <ShieldCheck className="w-5 h-5 text-[var(--color-attendance)]" /> Prototype checkout · No real charges
-                  </div>
                 </div>
               </div>
             </div>
