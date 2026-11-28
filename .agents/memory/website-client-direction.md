@@ -9,11 +9,11 @@ The user supplied the Genius V3 HTML prototype and directed that it become the c
 
 **How to apply:** Follow the current prompt's exact file and feature scope, keep the V3 reference read-only, and preserve business/API behavior unless a prompt explicitly changes it.
 
-P2 accepts Home, Modules and Pricing except its specifically listed fixes, and replaces the earlier identical-header rule with each marketing page's own source navigation. For portal routes, the user chose “Home header and footer everywhere.”
+P2 accepts Home, Modules and Pricing except its specifically listed fixes, and replaces the earlier identical-header rule with each marketing page's own source navigation. Shared V3 header/footer components apply to website pages; portal login has the shared header only, with no footer. Authenticated portal views have neither site header nor footer.
 
-**Why:** The user resolved the conflict between P2's global shell and Q's standalone portal reference in favour of the Home wrapper.
+**Why:** The user explicitly corrected the earlier “Home header and footer everywhere” choice so each portal page matches its own design file.
 
-**How to apply:** Preserve accepted page bodies outside explicit corrections. Port the portal's inner content/sidebar mechanically inside the Home wrapper, and disclose that outer-shell difference in reference comparisons.
+**How to apply:** Match portal login directly to CustomerPortal.html. Dashboard, invoices, subscription and users must render only CustomerPortalDashboard.html's sidebar/content layout, preserving guards and roles. Compare against each source at 1440px and 375px without adding a marketing wrapper to the reference.
 
 The latest V3 parity brief requires mechanical HTML-to-TSX generation, unchanged source CSS scoped at build time, and locally installed Bootstrap 5.3.8 / Bootstrap Icons 1.11.3. Do not hand-redraw the four pages or substitute icons, images, fonts, wording, or animation libraries.
 
