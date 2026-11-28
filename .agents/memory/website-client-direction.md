@@ -9,6 +9,12 @@ The user supplied the Genius V3 HTML prototype and directed that it become the c
 
 **How to apply:** Follow the current prompt's exact file and feature scope, keep the V3 reference read-only, and preserve business/API behavior unless a prompt explicitly changes it.
 
+P2 accepts Home, Modules and Pricing except its specifically listed fixes, and replaces the earlier identical-header rule with each marketing page's own source navigation. For portal routes, the user chose “Home header and footer everywhere.”
+
+**Why:** The user resolved the conflict between P2's global shell and Q's standalone portal reference in favour of the Home wrapper.
+
+**How to apply:** Preserve accepted page bodies outside explicit corrections. Port the portal's inner content/sidebar mechanically inside the Home wrapper, and disclose that outer-shell difference in reference comparisons.
+
 The latest V3 parity brief requires mechanical HTML-to-TSX generation, unchanged source CSS scoped at build time, and locally installed Bootstrap 5.3.8 / Bootstrap Icons 1.11.3. Do not hand-redraw the four pages or substitute icons, images, fonts, wording, or animation libraries.
 
 **Why:** An earlier visual reinterpretation failed the client's apples-to-apples comparison.
