@@ -21,6 +21,12 @@ The latest V3 parity brief requires mechanical HTML-to-TSX generation, unchanged
 
 **How to apply:** Default the requested content flags to the design values, including the client marquee, four testimonials, payslips, Industries, and annotation lines. This supersedes earlier placeholder/50K/no-annotation instructions on these four pages. Keep API pricing, lead/demo handlers, checkout business logic and tracking; isolate CSS from other routes. Measure every top-level section at 1440px and 375px and disclose gaps rather than claiming identity from approximations.
 
+V3 comparison reports must show screenshots of each page's own header, the Demo icon cards, and section-by-section comparisons, not only a percentage.
+
+**Why:** The user explicitly requested visible evidence after identifying empty Demo SVG tiles and incorrect shared navigation lists.
+
+**How to apply:** Embed reference-versus-app screenshots alongside section measurements; verify the original SVGs actually render rather than checking markup alone.
+
 The older Bloom hero direction below is superseded by V3's current parity brief, including removal of Home hero CTAs. It remains historical context only.
 
 The client's 2026-10-02 review required the original Bloom hero typography and alignment recovered from git history. It did not authorize restoring Bloom's colours or replacing the Human Stories photograph.
