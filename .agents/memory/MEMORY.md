@@ -3,3 +3,4 @@
 - [Website client direction](website-client-direction.md) — Genius V3 is the current visual authority; page-specific rollouts and unresolved content approvals remain scoped.
 - [Client prototype exports](client-prototype-exports.md) — client handovers must be editable HTML/CSS/plain JS, opening directly from index.html without Node.js or a server.
 - [Mechanical port parity](mechanical-port-parity.md) — SVG resets, per-document font manifests, inherited root defaults and generated refresh boundaries need rendered checks.
+- [Admin API transition](admin-api-transition.md) — S1 preserves browser contracts with marked gateway shims; S2–S4 remove their own shims as pages migrate.
