@@ -21,11 +21,11 @@ HRMS tenant setup is owned by Genius HRTech's BD team in the separate Genius Adm
 
 **How to apply:** Preserve the sequence package selection → checkout → successful payment → automatic Customer Portal sign-in. Do not redirect Sign Up back into the free-trial flow or silently provision portal accounts from trial requests.
 
-The Dashboard's “Total Payable” means the recurring subscription subtotal: the selected cycle's catalog rate multiplied by employee count and cycle months (monthly 1, quarterly 3, annual 12). It excludes GST and coupon discounts, and must say so.
+The real Admin API migration supersedes the prototype's per-employee pricing formula. Pricing uses the employee band's total for the selected cycle, not rate × employees × months. The Admin portal's `totalPayable` is the stored subscription amount before GST (net of any discount).
 
-**Why:** The client's later correction explicitly superseded the flat catalog-rate interpretation: showing only the per-employee rate understated the company's subscription amount. The dashboard subtotal remains distinct from the GST-inclusive, discount-applied invoice total.
+**Why:** The user explicitly added the band-total pricing exception to S1 and supplied the real Admin contract. The older prototype instruction to multiply the catalogue rate is historical and must not be carried into the real integration.
 
-**How to apply:** Match the server's gross subscription formula without changing checkout, invoice calculations, or other portal fields. Preserve the value's loading/error/retry states and verify each billing cycle.
+**How to apply:** S1 returns authoritative Admin amounts through the gateway without page edits. S2 and S3 migrate the existing checkout/dashboard display formulas to the new contract; preserve loading/error/retry states. Do not recompute Admin totals using the old per-employee formula.
 
 The public demo login must remain usable after every mock API restart. Never publish credentials for an account created only by a one-off manual test.
 

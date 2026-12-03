@@ -1,0 +1,599 @@
+openapi: 3.1.0
+info:
+  title: AdminContract
+  version: 1.0.0
+  description: Server-to-server contract from docs/admin-api-reference.md. Tokens in these schemas are never browser responses.
+servers:
+  - url: /api/WebsiteCustomerPortal
+security:
+  - adminWebsiteKey: []
+paths:
+  /public/packages:
+    get:
+      operationId: adminPackages
+      responses:
+        "200": { description: Catalogue, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AdminPackage" } } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /public/modules:
+    get:
+      operationId: adminModules
+      responses:
+        "200": { description: Modules, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AdminModule" } } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /public/demo-availability:
+    get:
+      operationId: adminDemoAvailability
+      parameters:
+        - { name: days, in: query, schema: { type: integer, default: 14 }, description: Clamped to 1–31 }
+      responses:
+        "200": { description: Availability, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AdminAvailability" } } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /public/coupons/validate:
+    post:
+      operationId: adminCoupon
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AdminCouponInput" } } } }
+      responses:
+        "200": { description: Valid or invalid coupon, content: { application/json: { schema: { $ref: "#/components/schemas/AdminCouponResult" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /public/lookups:
+    get:
+      operationId: adminLookups
+      responses:
+        "200": { description: Industries and countries, content: { application/json: { schema: { $ref: "#/components/schemas/AdminLookups" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /public/lookups/states:
+    get:
+      operationId: adminStates
+      parameters:
+        - { name: countryId, in: query, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: States, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AdminNamedId" } } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /public/lookups/cities:
+    get:
+      operationId: adminCities
+      parameters:
+        - { name: stateId, in: query, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Cities, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AdminNamedId" } } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /leads:
+    post:
+      operationId: adminLead
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AdminLeadInput" } } } }
+      responses:
+        "200": { description: Created or existing lead, content: { application/json: { schema: { $ref: "#/components/schemas/AdminLeadResult" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /demo-requests:
+    post:
+      operationId: adminDemo
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AdminDemoInput" } } } }
+      responses:
+        "200": { description: Pending confirmation, content: { application/json: { schema: { $ref: "#/components/schemas/AdminDemoResult" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /trial-requests:
+    post:
+      operationId: adminTrial
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AdminTrialInput" } } } }
+      responses:
+        "200": { description: OTP sent, content: { application/json: { schema: { $ref: "#/components/schemas/AdminTrialResult" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /trial-requests/verify-otp:
+    post:
+      operationId: adminOtp
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AdminOtpInput" } } } }
+      responses:
+        "200": { description: Pending BD review, content: { application/json: { schema: { $ref: "#/components/schemas/AdminOtpResult" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /trial-requests/{trialRequestId}/resend-otp:
+    post:
+      operationId: adminResendOtp
+      parameters: [{ name: trialRequestId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        "200": { description: OTP sent, content: { application/json: { schema: { $ref: "#/components/schemas/AdminTrialResult" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /orders:
+    post:
+      operationId: adminCreateOrder
+      parameters: [{ $ref: "#/components/parameters/AdminIdempotency" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AdminOrderInput" } } } }
+      responses:
+        "200": { description: Razorpay order, content: { application/json: { schema: { $ref: "#/components/schemas/AdminCreatedOrder" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /orders/{orderId}/payment/verify:
+    post:
+      operationId: adminVerifyPayment
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: "#/components/parameters/AdminIdempotency" }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AdminPaymentInput" } } } }
+      responses:
+        "200": { description: Completion or UnderReview, content: { application/json: { schema: { $ref: "#/components/schemas/AdminPaymentResult" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /orders/{orderId}:
+    get:
+      operationId: adminOrderStatus
+      parameters: [{ name: orderId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        "200": { description: No session ever returned, content: { application/json: { schema: { $ref: "#/components/schemas/AdminOrderStatus" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /portal/login:
+    post:
+      operationId: adminLogin
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AdminLoginInput" } } } }
+      responses:
+        "200": { description: Server-only credentials, content: { application/json: { schema: { $ref: "#/components/schemas/AdminSession" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /portal/refresh-token:
+    post:
+      operationId: adminRefresh
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AdminRefreshInput" } } } }
+      responses:
+        "200": { description: Rotated server-only credentials, content: { application/json: { schema: { $ref: "#/components/schemas/AdminSession" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /portal/logout:
+    post:
+      operationId: adminLogout
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AdminRefreshInput" } } } }
+      responses:
+        "200": { description: Revoked, content: { application/json: { schema: { $ref: "#/components/schemas/AdminOk" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /portal/me:
+    get:
+      operationId: adminMe
+      security: [{ adminPortalBearer: [] }]
+      responses:
+        "200": { description: Account, content: { application/json: { schema: { $ref: "#/components/schemas/AdminAccount" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /portal/invoices:
+    get:
+      operationId: adminInvoices
+      security: [{ adminPortalBearer: [] }]
+      responses:
+        "200": { description: Company-scoped receipts, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AdminInvoice" } } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /portal/invoices/{invoiceId}/pdf:
+    get:
+      operationId: adminReceipt
+      security: [{ adminPortalBearer: [] }]
+      parameters: [{ name: invoiceId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        "200": { description: Printable Payment receipt, content: { text/html: { schema: { type: string } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /portal/subscription:
+    get:
+      operationId: adminSubscription
+      security: [{ adminPortalBearer: [] }]
+      responses:
+        "200": { description: Subscription, content: { application/json: { schema: { $ref: "#/components/schemas/AdminSubscription" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /portal/hrms-status:
+    get:
+      operationId: adminHrms
+      security: [{ adminPortalBearer: [] }]
+      responses:
+        "200": { description: Setup status, content: { application/json: { schema: { $ref: "#/components/schemas/AdminHrms" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /portal/subscription/renew:
+    post:
+      operationId: adminRenew
+      security: [{ adminPortalBearer: [] }]
+      responses:
+        "200": { description: Renewal order, content: { application/json: { schema: { $ref: "#/components/schemas/AdminCreatedOrder" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /portal/users:
+    get:
+      operationId: adminUsers
+      security: [{ adminPortalBearer: [] }]
+      responses:
+        "200": { description: Company users, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AdminPortalUser" } } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /portal/users/invite:
+    post:
+      operationId: adminInvite
+      security: [{ adminPortalBearer: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AdminInviteInput" } } } }
+      responses:
+        "200": { description: Invited; activation unavailable, content: { application/json: { schema: { $ref: "#/components/schemas/AdminPortalUser" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /track/events:
+    post:
+      operationId: adminTrack
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AdminTrackInput" } } } }
+      responses:
+        "202": { description: Accepted, content: { application/json: { schema: { $ref: "#/components/schemas/AdminTrackResult" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /healthz:
+    get:
+      operationId: adminHealth
+      responses:
+        "200": { description: Healthy, content: { application/json: { schema: { $ref: "#/components/schemas/HealthStatus" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+components:
+  securitySchemes:
+    adminWebsiteKey: { type: apiKey, in: header, name: X-API-Key }
+    adminPortalBearer: { type: http, scheme: bearer }
+  parameters:
+    AdminIdempotency: { name: Idempotency-Key, in: header, schema: { type: string, maxLength: 100 } }
+  responses:
+    AdminFailure:
+      description: Standard Admin error; field messages preserved, server internals redacted
+      headers:
+        Retry-After: { schema: { type: string } }
+        X-Request-Id: { schema: { type: string } }
+      content:
+        application/json: { schema: { $ref: "#/components/schemas/AdminError" } }
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties: { status: { type: string } }
+    AdminError:
+      type: object
+      required: [error, code, fields]
+      properties:
+        error: { type: string }
+        code: { type: string, enum: [VALIDATION, NOT_PURCHASABLE, OTP_INVALID, OTP_EXPIRED, PAYMENT_INVALID, UNAUTHORIZED, AUTH_FAILED, FORBIDDEN, NOT_FOUND, EMAIL_EXISTS, SLOT_TAKEN, RATE_LIMIT, SERVER_ERROR] }
+        fields: { type: object, additionalProperties: { type: string } }
+    AdminCycle: { type: integer, enum: [0, 1, 3] }
+    AdminCycleName: { type: string, enum: [monthly, quarterly, annual] }
+    AdminPrices:
+      type: object
+      required: [monthly, quarterly, annual]
+      properties:
+        monthly: { type: [integer, "null"], minimum: 1 }
+        quarterly: { type: [integer, "null"], minimum: 1 }
+        annual: { type: [integer, "null"], minimum: 1 }
+    AdminPricingTier:
+      type: object
+      required: [tierId, minUsers, maxUsers, prices]
+      properties:
+        tierId: { type: integer }
+        minUsers: { type: integer, minimum: 1 }
+        maxUsers: { type: integer, minimum: 1 }
+        prices: { $ref: "#/components/schemas/AdminPrices" }
+    AdminFeature:
+      type: object
+      required: [id, name, moduleId]
+      properties: { id: { type: integer }, name: { type: string }, moduleId: { type: integer } }
+    AdminPackage:
+      type: object
+      required: [id, name, tagline, isPopular, isFreeTrial, trialDays, isCustom, maxUsers, themeColor, supportLevel, prices, pricingTiers, features]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        tagline: { type: [string, "null"] }
+        isPopular: { type: boolean }
+        isFreeTrial: { type: boolean }
+        trialDays: { type: integer }
+        isCustom: { type: boolean }
+        maxUsers: { type: [integer, "null"] }
+        themeColor: { type: [string, "null"] }
+        supportLevel: { type: [string, "null"] }
+        prices: { $ref: "#/components/schemas/AdminPrices" }
+        pricingTiers: { type: array, items: { $ref: "#/components/schemas/AdminPricingTier" } }
+        features: { type: array, items: { $ref: "#/components/schemas/AdminFeature" } }
+    AdminModule:
+      type: object
+      required: [id, name, icon, description, packageIds]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        icon: { type: [string, "null"] }
+        description: { type: [string, "null"] }
+        packageIds: { type: array, items: { type: integer } }
+    AdminSlot:
+      type: object
+      required: [start, end]
+      properties: { start: { type: string }, end: { type: string } }
+    AdminSlotInput:
+      type: object
+      required: [start]
+      properties:
+        start: { type: string, pattern: '(Z|[+-]\d{2}:\d{2})$' }
+        end: { type: string, pattern: '(Z|[+-]\d{2}:\d{2})$' }
+        bdUserId: { type: string, format: uuid }
+    AdminAvailability:
+      type: object
+      required: [bdUserId, bdName, slots]
+      properties:
+        bdUserId: { type: string, format: uuid }
+        bdName: { type: string }
+        slots: { type: array, items: { $ref: "#/components/schemas/AdminSlot" } }
+    AdminCouponInput:
+      type: object
+      required: [code, packageId, billingCycle]
+      properties:
+        code: { type: string, minLength: 1, maxLength: 50 }
+        packageId: { type: integer }
+        billingCycle: { $ref: "#/components/schemas/AdminCycle" }
+    AdminCouponResult:
+      type: object
+      required: [valid, discountPercent, message]
+      properties: { valid: { type: boolean }, discountPercent: { type: number }, message: { type: string } }
+    AdminNamedId:
+      type: object
+      required: [id, name]
+      properties: { id: { type: integer }, name: { type: string } }
+    AdminCountry:
+      type: object
+      required: [id, name, code, phoneCode]
+      properties: { id: { type: integer }, name: { type: string }, code: { type: string }, phoneCode: { type: string } }
+    AdminLookups:
+      type: object
+      required: [industries, countries]
+      properties:
+        industries: { type: array, items: { $ref: "#/components/schemas/AdminNamedId" } }
+        countries: { type: array, items: { $ref: "#/components/schemas/AdminCountry" } }
+    AdminLeadInput:
+      type: object
+      required: [company, contactName, email, phone]
+      properties:
+        company: { type: string, minLength: 1, maxLength: 200 }
+        contactName: { type: string, minLength: 1, maxLength: 100 }
+        email: { type: string, pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$', maxLength: 100 }
+        phone: { type: string, minLength: 1, maxLength: 30 }
+        entryPoint: { type: [string, "null"], maxLength: 100 }
+        countryId: { type: [integer, "null"] }
+        stateId: { type: [integer, "null"] }
+        cityId: { type: [integer, "null"] }
+        industryId: { type: [integer, "null"] }
+        employeeCount: { type: [integer, "null"], minimum: 1, maximum: 1000000 }
+        interest: { type: [string, "null"], maxLength: 300 }
+        notes: { type: [string, "null"], maxLength: 4000 }
+        utmSource: { type: [string, "null"], maxLength: 200 }
+        utmMedium: { type: [string, "null"], maxLength: 200 }
+        utmCampaign: { type: [string, "null"], maxLength: 200 }
+        utmTerm: { type: [string, "null"], maxLength: 200 }
+        utmContent: { type: [string, "null"], maxLength: 200 }
+        referrer: { type: [string, "null"], maxLength: 500 }
+        packageInterest: { type: [string, "null"], maxLength: 100 }
+    AdminLeadResult:
+      type: object
+      required: [leadId, status, createdAt, isExisting]
+      properties:
+        leadId: { type: string, format: uuid }
+        status: { type: string, enum: [New, Contacted, Scheduled] }
+        createdAt: { type: string }
+        isExisting: { type: boolean }
+    AdminDemoInput:
+      type: object
+      required: [leadId, mode, preferredSlots]
+      properties:
+        leadId: { type: string, format: uuid }
+        mode: { type: string, pattern: '^([Oo][Nn][Ll][Ii][Nn][Ee]|[Oo][Nn][Ss][Ii][Tt][Ee])$' }
+        preferredSlots: { type: array, minItems: 2, maxItems: 3, items: { $ref: "#/components/schemas/AdminSlotInput" } }
+    AdminDemoResult:
+      type: object
+      required: [demoRequestId, status, mode, slots]
+      properties:
+        demoRequestId: { type: string, format: uuid }
+        status: { type: string, enum: ["Pending Confirmation"] }
+        mode: { type: string }
+        slots: { type: array, items: { $ref: "#/components/schemas/AdminSlot" } }
+    AdminTrialInput:
+      type: object
+      required: [leadId, email, mobile, companyName, trialDays]
+      properties:
+        leadId: { type: string, format: uuid }
+        email: { type: string, pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$', maxLength: 100 }
+        mobile: { type: string, minLength: 1, maxLength: 30 }
+        companyName: { type: string, minLength: 1, maxLength: 200 }
+        companySize: { type: [integer, "null"], minimum: 1, maximum: 1000000 }
+        industryId: { type: [integer, "null"] }
+        modulesRequested: { type: [string, "null"], maxLength: 1000 }
+        trialDays: { type: integer, minimum: 1, maximum: 90 }
+    AdminTrialResult:
+      type: object
+      required: [trialRequestId, otpVerified, provisioningStatus]
+      properties:
+        trialRequestId: { type: string, format: uuid }
+        otpVerified: { type: boolean }
+        provisioningStatus: { type: string }
+    AdminOtpInput:
+      type: object
+      required: [trialRequestId, otp]
+      properties:
+        trialRequestId: { type: string, format: uuid }
+        otp: { type: string, minLength: 4, maxLength: 10 }
+    AdminOtpResult:
+      type: object
+      required: [trialRequestId, verified, provisioningStatus]
+      properties:
+        trialRequestId: { type: string, format: uuid }
+        verified: { type: boolean }
+        provisioningStatus: { type: string }
+    AdminOrderInput:
+      type: object
+      required: [packageId, billingCycle, employeeCount, companyName, contactName, email, password]
+      properties:
+        packageId: { type: integer }
+        billingCycle: { $ref: "#/components/schemas/AdminCycle" }
+        employeeCount: { type: integer, minimum: 1, maximum: 1000000 }
+        couponCode: { type: [string, "null"], maxLength: 50 }
+        companyName: { type: string, minLength: 1, maxLength: 300 }
+        contactName: { type: string, minLength: 1, maxLength: 200 }
+        email: { type: string, pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$', maxLength: 256 }
+        phone: { type: [string, "null"], maxLength: 50 }
+        gstin: { type: [string, "null"], maxLength: 20 }
+        industryId: { type: [integer, "null"] }
+        countryId: { type: [integer, "null"] }
+        stateId: { type: [integer, "null"] }
+        cityId: { type: [integer, "null"] }
+        password: { type: string, minLength: 8, maxLength: 128, pattern: '^(?=.*[A-Za-z])(?=.*\d).+$', writeOnly: true }
+    AdminCreatedOrder:
+      type: object
+      required: [orderId, status, gatewayOrderId, gatewayKeyId, gross, discount, gst, total, amountPaise, currency, expiresAt]
+      properties:
+        orderId: { type: string, format: uuid }
+        status: { type: string, enum: [Created] }
+        gatewayOrderId: { type: string }
+        gatewayKeyId: { type: string }
+        gross: { type: integer }
+        discount: { type: integer }
+        gst: { type: integer }
+        total: { type: integer }
+        amountPaise: { type: integer }
+        currency: { type: string, enum: [INR] }
+        expiresAt: { type: string }
+    AdminPaymentInput:
+      type: object
+      required: [razorpayOrderId, razorpayPaymentId, razorpaySignature]
+      properties:
+        razorpayOrderId: { type: string, minLength: 1, maxLength: 100 }
+        razorpayPaymentId: { type: string, minLength: 1, maxLength: 100 }
+        razorpaySignature: { type: string, minLength: 1, maxLength: 200 }
+    AdminOrderStatus:
+      type: object
+      required: [orderId, status, gross, discount, gst, total, currency, companyId, invoiceNumber, invoiceUrl]
+      properties:
+        orderId: { type: string, format: uuid }
+        status: { type: string, enum: [Created, Paid, Failed, Expired, UnderReview] }
+        gross: { type: integer }
+        discount: { type: integer }
+        gst: { type: integer }
+        total: { type: integer }
+        currency: { type: string, enum: [INR] }
+        companyId: { type: [string, "null"] }
+        invoiceNumber: { type: [string, "null"] }
+        invoiceUrl: { type: [string, "null"] }
+    AdminPaymentResult:
+      type: object
+      required: [orderId, status, alreadyProcessed, companyId, invoiceNumber, invoiceUrl, session]
+      properties:
+        orderId: { type: string, format: uuid }
+        status: { type: string, enum: [Paid, UnderReview] }
+        alreadyProcessed: { type: boolean }
+        companyId: { type: [string, "null"] }
+        invoiceNumber: { type: [string, "null"] }
+        invoiceUrl: { type: [string, "null"] }
+        session: { anyOf: [{ $ref: "#/components/schemas/AdminSession" }, { type: "null" }] }
+    AdminLoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, minLength: 1 }
+        password: { type: string, minLength: 1, writeOnly: true }
+    AdminRefreshInput:
+      type: object
+      required: [refreshToken]
+      properties: { refreshToken: { type: string, minLength: 1, writeOnly: true } }
+    AdminSessionUser:
+      type: object
+      required: [id, companyId, companyName, name, email, role]
+      properties:
+        id: { type: string, format: uuid }
+        companyId: { type: string, format: uuid }
+        companyName: { type: string }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [company_admin, billing_only] }
+    AdminSession:
+      type: object
+      required: [accessToken, refreshToken, accessTokenExpiresAt, expiresIn, user]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        accessTokenExpiresAt: { type: string }
+        expiresIn: { type: integer }
+        user: { $ref: "#/components/schemas/AdminSessionUser" }
+    AdminPortalUser:
+      type: object
+      required: [id, name, email, role, status]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [company_admin, billing_only] }
+        status: { type: string }
+        lastLoginAt: { type: [string, "null"] }
+    AdminLocation:
+      type: object
+      required: [city, state, country]
+      properties:
+        city: { type: [string, "null"] }
+        state: { type: [string, "null"] }
+        country: { type: [string, "null"] }
+    AdminCompany:
+      type: object
+      required: [id, name, industry, location, employeeCount, package, billingCycle, startDate, endDate, status, hrmsSetupStatus, modulesTaken, paymentDoneDate, totalPayable]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        industry: { type: [string, "null"] }
+        location: { $ref: "#/components/schemas/AdminLocation" }
+        employeeCount: { type: integer }
+        package: { type: [string, "null"] }
+        billingCycle: { anyOf: [{ $ref: "#/components/schemas/AdminCycleName" }, { type: "null" }] }
+        startDate: { type: [string, "null"] }
+        endDate: { type: [string, "null"] }
+        status: { type: [string, "null"] }
+        hrmsSetupStatus: { type: string, enum: ["Under Review", "In Progress", Ready] }
+        modulesTaken: { type: array, items: { $ref: "#/components/schemas/AdminNamedId" } }
+        paymentDoneDate: { type: [string, "null"] }
+        totalPayable: { type: [integer, "null"] }
+    AdminAccount:
+      type: object
+      required: [user, company]
+      properties:
+        user: { $ref: "#/components/schemas/AdminPortalUser" }
+        company: { $ref: "#/components/schemas/AdminCompany" }
+    AdminInvoice:
+      type: object
+      required: [invoiceId, invoiceNumber, orderId, gross, discount, gst, total, status, issuedAt, pdfUrl]
+      properties:
+        invoiceId: { type: string, format: uuid }
+        invoiceNumber: { type: string }
+        orderId: { type: string, format: uuid }
+        gross: { type: integer }
+        discount: { type: integer }
+        gst: { type: integer }
+        total: { type: integer }
+        status: { type: string }
+        issuedAt: { type: string }
+        pdfUrl: { type: string }
+    AdminHrms:
+      type: object
+      required: [hrmsSetupStatus, hrmsPortalUrl]
+      properties:
+        hrmsSetupStatus: { type: string, enum: ["Under Review", "In Progress", Ready] }
+        hrmsPortalUrl: { type: [string, "null"] }
+    AdminSubscription:
+      type: object
+      required: [subscriptionId, package, billingCycle, startDate, endDate, status, hrmsSetupStatus, hrmsPortalUrl]
+      properties:
+        subscriptionId: { type: string, format: uuid }
+        package: { type: string }
+        billingCycle: { $ref: "#/components/schemas/AdminCycleName" }
+        startDate: { type: string }
+        endDate: { type: string }
+        status: { type: string }
+        hrmsSetupStatus: { type: string, enum: ["Under Review", "In Progress", Ready] }
+        hrmsPortalUrl: { type: [string, "null"] }
+    AdminInviteInput:
+      type: object
+      required: [name, email, role]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        email: { type: string, pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$', maxLength: 256 }
+        role: { type: string, enum: [company_admin, billing_only] }
+    AdminTrackInput:
+      type: object
+      required: [sessionId, eventType]
+      properties:
+        sessionId: { type: string, minLength: 1, maxLength: 100 }
+        eventType: { type: string, minLength: 1, maxLength: 60 }
+        page: { type: [string, "null"], maxLength: 300 }
+        utmSource: { type: [string, "null"], maxLength: 200 }
+        utmMedium: { type: [string, "null"], maxLength: 200 }
+        utmCampaign: { type: [string, "null"], maxLength: 200 }
+        packageId: { type: [integer, "null"] }
+        billingCycle: { type: [string, "null"], maxLength: 20 }
+    AdminTrackResult:
+      type: object
+      required: [accepted]
+      properties: { accepted: { type: boolean } }
+    AdminOk:
+      type: object
+      required: [ok]
+      properties: { ok: { type: boolean } }

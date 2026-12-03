@@ -8,3 +8,15 @@ S1 must keep the browser-facing `/api/*` routes and response shapes backward-com
 **Why:** The user explicitly added this rule to resolve the conflict between adopting the Admin contract and keeping the existing pages unchanged during S1.
 
 **How to apply:** In S2, S3 and S4, remove the COMPAT shims belonging to that step and switch the corresponding pages to the new contract. Do not remove shims needed by pages scheduled for a later step.
+
+Removing compatibility shims must never expose Admin access or refresh tokens to browser JavaScript, including through login or first-payment JSON.
+
+**Why:** The user's S1 security boundary remains in force while later steps migrate browser contracts. An upstream token-bearing session schema is not permission to return it unchanged from a gateway route.
+
+**How to apply:** Keep cookie-backed server credentials when migrating S2/S3. Give browser code only safe session/account metadata.
+
+The public development preview has been observed to return `SameSite=None` for a cookie emitted as `SameSite=Lax` through the local proxy. `HttpOnly` and `Secure` remained present.
+
+**Why:** The difference was independently observed in response attributes for the same login through the local and public preview paths, and in the testing browser. Treat preview cookie behavior separately from application cookie settings.
+
+**How to apply:** Preserve the application's Secure/HttpOnly/Lax settings and origin checks. Report the preview distinction honestly; verify production cookie attributes separately rather than changing application settings to match the preview.

@@ -1,14 +1,9 @@
 import { Router, type IRouter } from "express";
-import healthRouter from "./health";
-import publicRouter from "./public";
-import conversionsRouter from "./conversions";
-import portalRouter from "./portal";
+import { createGateway } from "./gateway";
+import { createAdminAdapter } from "../admin";
 
 const router: IRouter = Router();
 
-router.use(healthRouter);
-router.use(publicRouter);
-router.use(conversionsRouter);
-router.use(portalRouter);
+router.use(createGateway(createAdminAdapter()));
 
 export default router;

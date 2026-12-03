@@ -14,3 +14,9 @@ Generated validation must also match the API package's installed Zod major versi
 **Why:** Orval 8 emitted Zod 4 email-format helpers while this workspace's API validation package resolved Zod 3. Generation succeeded, but the chained library typecheck failed. Also, an operation-derived response schema can collide with a same-named component type in the barrel exports.
 
 **How to apply:** Check generated validators with the codegen pipeline's typecheck, keep operation-derived names distinct from component type names, and resolve compatibility in the contract or generator configuration—never by hand-editing generated output.
+
+Pin Orval's Zod output major explicitly when auto-detection disagrees with the library's installed runtime. Also verify integer rejection behavior: this generator/runtime combination can emit `number()` for OpenAPI `integer` without rejecting fractions.
+
+**Why:** UUID formats triggered Zod 4-only helpers while the validation library used Zod 3, and integer amount/count declarations alone did not enforce whole-number inputs.
+
+**How to apply:** Keep generator/runtime versions aligned and test fractional counts, ids and amounts at the adapter boundary. Do not rely on generated TypeScript `number` types as runtime validation.

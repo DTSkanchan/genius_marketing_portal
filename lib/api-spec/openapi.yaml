@@ -3,7 +3,7 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: GeniusPayHR Selling Website public API (prototype, mock Admin integration)
+  description: Browser compatibility contract plus upstream-only Genius Admin contract. WebsiteCustomerPortal paths describe server-to-server calls, not browser proxy routes.
 servers:
   - url: /api
     description: Base API path
@@ -17,6 +17,172 @@ tags:
   - name: tracking
   - name: portal
 paths:
+  /health:
+    get:
+      operationId: gatewayHealth
+      responses:
+        "200":
+          description: Gateway mode and upstream reachability
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [mode, adminReachable]
+                properties:
+                  mode: { type: string, enum: [mock, real] }
+                  adminReachable: { type: [boolean, "null"] }
+  /public/lookups:
+    get:
+      operationId: getFormLookups
+      responses:
+        "200":
+          description: Industries and countries
+          content:
+            application/json:
+              schema: { $ref: "./admin-contract.yaml#/components/schemas/AdminLookups" }
+  /public/lookups/states:
+    get:
+      operationId: getFormStates
+      parameters: [{ name: countryId, in: query, required: true, schema: { type: integer } }]
+      responses:
+        "200":
+          description: States
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "./admin-contract.yaml#/components/schemas/AdminNamedId" } }
+  /public/lookups/cities:
+    get:
+      operationId: getFormCities
+      parameters: [{ name: stateId, in: query, required: true, schema: { type: integer } }]
+      responses:
+        "200":
+          description: Cities
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "./admin-contract.yaml#/components/schemas/AdminNamedId" } }
+  /trial-requests/{trialRequestId}/resend-otp:
+    post:
+      operationId: resendTrialOtp
+      parameters: [{ name: trialRequestId, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: Replacement OTP sent
+          content:
+            application/json:
+              schema: { $ref: "./admin-contract.yaml#/components/schemas/AdminTrialResult" }
+  /orders/{orderId}/payment/verify:
+    post:
+      operationId: verifyGatewayPayment
+      parameters: [{ name: orderId, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "./admin-contract.yaml#/components/schemas/AdminPaymentInput" }
+      responses:
+        "200":
+          description: Verified order with browser-safe first-payment session
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OnlineOrder" }
+  /portal/refresh-token:
+    post:
+      operationId: refreshGatewaySession
+      security: [{ portalBearer: [] }]
+      responses:
+        "200":
+          description: Refreshed server-side; no tokens returned
+          content:
+            application/json:
+              schema: { $ref: "./admin-contract.yaml#/components/schemas/AdminOk" }
+  /portal/logout:
+    post:
+      operationId: logoutGatewaySession
+      security: [{ portalBearer: [] }]
+      responses:
+        "200":
+          description: Session cleared
+          content:
+            application/json:
+              schema: { $ref: "./admin-contract.yaml#/components/schemas/AdminOk" }
+  /portal/hrms-status:
+    get:
+      operationId: getGatewayHrmsStatus
+      security: [{ portalBearer: [] }]
+      responses:
+        "200":
+          description: HRMS setup status
+          content:
+            application/json:
+              schema: { $ref: "./admin-contract.yaml#/components/schemas/AdminHrms" }
+  /portal/invoices/{invoiceId}/pdf:
+    get:
+      operationId: getGatewayReceipt
+      security: [{ portalBearer: [] }]
+      parameters: [{ name: invoiceId, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: Printable HTML payment receipt
+          content:
+            text/html:
+              schema: { type: string }
+  # Upstream-only operations. Browser compatibility operations below remain unchanged in S1.
+  /WebsiteCustomerPortal/public/packages:
+    $ref: "./admin-contract.yaml#/paths/~1public~1packages"
+  /WebsiteCustomerPortal/public/modules:
+    $ref: "./admin-contract.yaml#/paths/~1public~1modules"
+  /WebsiteCustomerPortal/public/demo-availability:
+    $ref: "./admin-contract.yaml#/paths/~1public~1demo-availability"
+  /WebsiteCustomerPortal/public/coupons/validate:
+    $ref: "./admin-contract.yaml#/paths/~1public~1coupons~1validate"
+  /WebsiteCustomerPortal/public/lookups:
+    $ref: "./admin-contract.yaml#/paths/~1public~1lookups"
+  /WebsiteCustomerPortal/public/lookups/states:
+    $ref: "./admin-contract.yaml#/paths/~1public~1lookups~1states"
+  /WebsiteCustomerPortal/public/lookups/cities:
+    $ref: "./admin-contract.yaml#/paths/~1public~1lookups~1cities"
+  /WebsiteCustomerPortal/leads:
+    $ref: "./admin-contract.yaml#/paths/~1leads"
+  /WebsiteCustomerPortal/demo-requests:
+    $ref: "./admin-contract.yaml#/paths/~1demo-requests"
+  /WebsiteCustomerPortal/trial-requests:
+    $ref: "./admin-contract.yaml#/paths/~1trial-requests"
+  /WebsiteCustomerPortal/trial-requests/verify-otp:
+    $ref: "./admin-contract.yaml#/paths/~1trial-requests~1verify-otp"
+  /WebsiteCustomerPortal/trial-requests/{trialRequestId}/resend-otp:
+    $ref: "./admin-contract.yaml#/paths/~1trial-requests~1{trialRequestId}~1resend-otp"
+  /WebsiteCustomerPortal/orders:
+    $ref: "./admin-contract.yaml#/paths/~1orders"
+  /WebsiteCustomerPortal/orders/{orderId}/payment/verify:
+    $ref: "./admin-contract.yaml#/paths/~1orders~1{orderId}~1payment~1verify"
+  /WebsiteCustomerPortal/orders/{orderId}:
+    $ref: "./admin-contract.yaml#/paths/~1orders~1{orderId}"
+  /WebsiteCustomerPortal/portal/login:
+    $ref: "./admin-contract.yaml#/paths/~1portal~1login"
+  /WebsiteCustomerPortal/portal/refresh-token:
+    $ref: "./admin-contract.yaml#/paths/~1portal~1refresh-token"
+  /WebsiteCustomerPortal/portal/logout:
+    $ref: "./admin-contract.yaml#/paths/~1portal~1logout"
+  /WebsiteCustomerPortal/portal/me:
+    $ref: "./admin-contract.yaml#/paths/~1portal~1me"
+  /WebsiteCustomerPortal/portal/invoices:
+    $ref: "./admin-contract.yaml#/paths/~1portal~1invoices"
+  /WebsiteCustomerPortal/portal/invoices/{invoiceId}/pdf:
+    $ref: "./admin-contract.yaml#/paths/~1portal~1invoices~1{invoiceId}~1pdf"
+  /WebsiteCustomerPortal/portal/subscription:
+    $ref: "./admin-contract.yaml#/paths/~1portal~1subscription"
+  /WebsiteCustomerPortal/portal/hrms-status:
+    $ref: "./admin-contract.yaml#/paths/~1portal~1hrms-status"
+  /WebsiteCustomerPortal/portal/subscription/renew:
+    $ref: "./admin-contract.yaml#/paths/~1portal~1subscription~1renew"
+  /WebsiteCustomerPortal/portal/users:
+    $ref: "./admin-contract.yaml#/paths/~1portal~1users"
+  /WebsiteCustomerPortal/portal/users/invite:
+    $ref: "./admin-contract.yaml#/paths/~1portal~1users~1invite"
+  /WebsiteCustomerPortal/track/events:
+    $ref: "./admin-contract.yaml#/paths/~1track~1events"
+  /WebsiteCustomerPortal/healthz:
+    $ref: "./admin-contract.yaml#/paths/~1healthz"
   /healthz:
     get:
       operationId: healthCheck
@@ -355,9 +521,19 @@ paths:
 components:
   securitySchemes:
     portalBearer:
+      type: apiKey
+      in: cookie
+      name: __Host-genius_portal
+      description: HttpOnly Secure gateway session cookie; legacy JS token fields contain only a non-secret UI marker.
+    adminWebsiteKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Server-to-server only; never a browser credential.
+    adminPortalBearer:
       type: http
       scheme: bearer
-      description: Prototype-only mock token, not production authentication
+      description: Server-to-server only; held inside gateway sessions.
   schemas:
     HealthStatus:
       type: object
@@ -369,9 +545,9 @@ components:
       type: object
       required: [monthly, quarterly, annual]
       properties:
-        monthly: { type: number }
-        quarterly: { type: number }
-        annual: { type: number }
+        monthly: { type: integer }
+        quarterly: { type: integer }
+        annual: { type: integer }
     Package:
       type: object
       required: [id, name, tier, prices, modules, employeeLimits, trialDays, supportLevel, isPubliclyListed, publicDescription, comparisonHighlights, marketingBadges]
@@ -394,6 +570,11 @@ components:
         marketingBadges:
           type: array
           items: { type: string }
+        adminId: { type: integer }
+        isCustom: { type: boolean }
+        pricingTiers:
+          type: array
+          items: { $ref: "./admin-contract.yaml#/components/schemas/AdminPricingTier" }
     ModuleFeature:
       type: object
       required: [title, description]
@@ -565,10 +746,10 @@ components:
         packageName: { type: string }
         billingCycle: { type: string }
         couponCode: { type: ["string", "null"] }
-        gross: { type: number }
-        gst: { type: number }
-        discount: { type: number }
-        total: { type: number }
+        gross: { type: integer }
+        gst: { type: integer }
+        discount: { type: integer }
+        total: { type: integer }
         gateway: { type: string, enum: [razorpay] }
         gatewayTxnId: { type: ["string", "null"] }
         status: { type: string }
@@ -578,6 +759,13 @@ components:
         createdAt: { type: string }
         companyId: { type: ["string", "null"] }
         employeeCount: { type: integer }
+        gatewayOrderId: { type: string }
+        gatewayKeyId: { type: string }
+        amountPaise: { type: integer }
+        currency: { type: string }
+        expiresAt: { type: string }
+        alreadyProcessed: { type: boolean }
+        invoiceNumber: { type: [string, "null"] }
         portalSession:
           description: Returned only by the first successful registration payment; null for renewals, repeat payments, and order reads.
           anyOf:
@@ -615,6 +803,11 @@ components:
         status: { type: string, enum: [Active, "Expiring Soon", Expired] }
         hrmsSetupStatus: { type: string, enum: ["Under Review", "In Progress", Ready] }
         hrmsPortalUrl: { type: ["string", "null"] }
+        totalPayable: { type: integer }
+        paymentDoneDate: { type: ["string", "null"] }
+        modulesTaken:
+          type: array
+          items: { $ref: "./admin-contract.yaml#/components/schemas/AdminNamedId" }
     Invoice:
       type: object
       required: [invoiceId, orderId, companyId, gross, discount, gst, total, status, issuedAt]

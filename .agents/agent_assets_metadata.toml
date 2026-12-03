@@ -253,3 +253,17 @@ mtime_ms = 1795887570867
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/d808f8b5-2fa5-4e13-91ba-289243f5bd84/138ff5c6-4e81-44b9-87d0-35c8adfca7a1"
 storage_version_token = "1795887597446825"
 content_type = "text/html"
+
+[[outputs]]
+id = "IqqJOiHUIsKcmhq54tnPp"
+uri = "file://generated-artifacts/S1-Gateway-Report.html"
+type = "html"
+title = "S1 gateway implementation report"
+description = "Per-item verification, all 31 COMPAT locations, changed files, browser evidence and blocked real-API configuration."
+logical_id = "fdb02af7-70f1-4b3d-ab40-37ea8651118a"
+content_hash = "sha256:438aeb8e44fa460e7bf8cd2060159b43f4b00cb73f2353f60d841398931f3857"
+size = 196168
+mtime_ms = 1796322422130
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/fdb02af7-70f1-4b3d-ab40-37ea8651118a/cb68198c-514f-4b34-9e5b-d5cb4ee28da5"
+storage_version_token = "1796322440528055"
+content_type = "text/html"
