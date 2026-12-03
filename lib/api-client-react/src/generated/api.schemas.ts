@@ -5,6 +5,172 @@
  * Browser compatibility contract plus upstream-only Genius Admin contract. WebsiteCustomerPortal paths describe server-to-server calls, not browser proxy routes.
  * OpenAPI spec version: 0.1.0
  */
+export interface CheckoutPrefill {
+  name: string;
+  email: string;
+  contact: string;
+}
+
+export type AdminCreatedOrderStatus = typeof AdminCreatedOrderStatus[keyof typeof AdminCreatedOrderStatus];
+
+
+export const AdminCreatedOrderStatus = {
+  Created: 'Created',
+} as const;
+
+export type AdminCreatedOrderCurrency = typeof AdminCreatedOrderCurrency[keyof typeof AdminCreatedOrderCurrency];
+
+
+export const AdminCreatedOrderCurrency = {
+  INR: 'INR',
+} as const;
+
+export interface AdminCreatedOrder {
+  orderId: string;
+  status: AdminCreatedOrderStatus;
+  gatewayOrderId: string;
+  gatewayKeyId: string;
+  gross: number;
+  discount: number;
+  gst: number;
+  total: number;
+  amountPaise: number;
+  currency: AdminCreatedOrderCurrency;
+  expiresAt: string;
+}
+
+export type AdminCycle = typeof AdminCycle[keyof typeof AdminCycle];
+
+
+export const AdminCycle = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+  NUMBER_3: 3,
+} as const;
+
+export interface CheckoutContext {
+  order: AdminCreatedOrder;
+  packageId: number;
+  billingCycle: AdminCycle;
+  employeeCount: number;
+  prefill: CheckoutPrefill;
+}
+
+export type CheckoutPaymentStatus = typeof CheckoutPaymentStatus[keyof typeof CheckoutPaymentStatus];
+
+
+export const CheckoutPaymentStatus = {
+  Created: 'Created',
+  Paid: 'Paid',
+  Failed: 'Failed',
+  Expired: 'Expired',
+  UnderReview: 'UnderReview',
+} as const;
+
+export type PortalUserRole = typeof PortalUserRole[keyof typeof PortalUserRole];
+
+
+export const PortalUserRole = {
+  company_admin: 'company_admin',
+  billing_only: 'billing_only',
+} as const;
+
+export type PortalUserStatus = typeof PortalUserStatus[keyof typeof PortalUserStatus];
+
+
+export const PortalUserStatus = {
+  Active: 'Active',
+  Invited: 'Invited',
+} as const;
+
+export interface PortalUser {
+  userId: string;
+  companyId: string;
+  name: string;
+  /** @pattern ^[^\s@]+@[^\s@]+\.[^\s@]+$ */
+  email: string;
+  role: PortalUserRole;
+  status: PortalUserStatus;
+}
+
+export type CompanyBillingCycle = typeof CompanyBillingCycle[keyof typeof CompanyBillingCycle];
+
+
+export const CompanyBillingCycle = {
+  monthly: 'monthly',
+  quarterly: 'quarterly',
+  annual: 'annual',
+} as const;
+
+export type CompanyStatus = typeof CompanyStatus[keyof typeof CompanyStatus];
+
+
+export const CompanyStatus = {
+  Active: 'Active',
+  Expiring_Soon: 'Expiring Soon',
+  Expired: 'Expired',
+} as const;
+
+export type CompanyHrmsSetupStatus = typeof CompanyHrmsSetupStatus[keyof typeof CompanyHrmsSetupStatus];
+
+
+export const CompanyHrmsSetupStatus = {
+  Under_Review: 'Under Review',
+  In_Progress: 'In Progress',
+  Ready: 'Ready',
+} as const;
+
+export interface AdminNamedId {
+  id: number;
+  name: string;
+}
+
+export interface Company {
+  companyId: string;
+  name: string;
+  industry: string;
+  country: string;
+  state: string;
+  city: string;
+  /** @minimum 1 */
+  employeeCount: number;
+  packageId: string;
+  packageName: string;
+  billingCycle: CompanyBillingCycle;
+  startDate: string;
+  endDate: string;
+  status: CompanyStatus;
+  hrmsSetupStatus: CompanyHrmsSetupStatus;
+  /** @nullable */
+  hrmsPortalUrl: string | null;
+  totalPayable?: number;
+  /** @nullable */
+  paymentDoneDate?: string | null;
+  modulesTaken?: AdminNamedId[];
+}
+
+export interface PortalSession {
+  token: string;
+  user: PortalUser;
+  company: Company;
+}
+
+/**
+ * Admin payment result with server-held credentials replaced by safe account metadata.
+ */
+export interface CheckoutPayment {
+  orderId: string;
+  status: CheckoutPaymentStatus;
+  /** @nullable */
+  companyId: string | null;
+  /** @nullable */
+  invoiceNumber: string | null;
+  /** @nullable */
+  invoiceUrl: string | null;
+  alreadyProcessed: boolean;
+  session: PortalSession | null;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -244,94 +410,6 @@ export const OnlineOrderGateway = {
   razorpay: 'razorpay',
 } as const;
 
-export type PortalUserRole = typeof PortalUserRole[keyof typeof PortalUserRole];
-
-
-export const PortalUserRole = {
-  company_admin: 'company_admin',
-  billing_only: 'billing_only',
-} as const;
-
-export type PortalUserStatus = typeof PortalUserStatus[keyof typeof PortalUserStatus];
-
-
-export const PortalUserStatus = {
-  Active: 'Active',
-  Invited: 'Invited',
-} as const;
-
-export interface PortalUser {
-  userId: string;
-  companyId: string;
-  name: string;
-  /** @pattern ^[^\s@]+@[^\s@]+\.[^\s@]+$ */
-  email: string;
-  role: PortalUserRole;
-  status: PortalUserStatus;
-}
-
-export type CompanyBillingCycle = typeof CompanyBillingCycle[keyof typeof CompanyBillingCycle];
-
-
-export const CompanyBillingCycle = {
-  monthly: 'monthly',
-  quarterly: 'quarterly',
-  annual: 'annual',
-} as const;
-
-export type CompanyStatus = typeof CompanyStatus[keyof typeof CompanyStatus];
-
-
-export const CompanyStatus = {
-  Active: 'Active',
-  Expiring_Soon: 'Expiring Soon',
-  Expired: 'Expired',
-} as const;
-
-export type CompanyHrmsSetupStatus = typeof CompanyHrmsSetupStatus[keyof typeof CompanyHrmsSetupStatus];
-
-
-export const CompanyHrmsSetupStatus = {
-  Under_Review: 'Under Review',
-  In_Progress: 'In Progress',
-  Ready: 'Ready',
-} as const;
-
-export interface AdminNamedId {
-  id: number;
-  name: string;
-}
-
-export interface Company {
-  companyId: string;
-  name: string;
-  industry: string;
-  country: string;
-  state: string;
-  city: string;
-  /** @minimum 1 */
-  employeeCount: number;
-  packageId: string;
-  packageName: string;
-  billingCycle: CompanyBillingCycle;
-  startDate: string;
-  endDate: string;
-  status: CompanyStatus;
-  hrmsSetupStatus: CompanyHrmsSetupStatus;
-  /** @nullable */
-  hrmsPortalUrl: string | null;
-  totalPayable?: number;
-  /** @nullable */
-  paymentDoneDate?: string | null;
-  modulesTaken?: AdminNamedId[];
-}
-
-export interface PortalSession {
-  token: string;
-  user: PortalUser;
-  company: Company;
-}
-
 export interface OnlineOrder {
   orderId: string;
   /** @nullable */
@@ -503,15 +581,6 @@ export interface AdminError {
   code: AdminErrorCode;
   fields: AdminErrorFields;
 }
-
-export type AdminCycle = typeof AdminCycle[keyof typeof AdminCycle];
-
-
-export const AdminCycle = {
-  NUMBER_0: 0,
-  NUMBER_1: 1,
-  NUMBER_3: 3,
-} as const;
 
 export type AdminCycleName = typeof AdminCycleName[keyof typeof AdminCycleName];
 
@@ -843,34 +912,6 @@ export interface AdminOrderInput {
      * @pattern ^(?=.*[A-Za-z])(?=.*\d).+$
      */
   password: string;
-}
-
-export type AdminCreatedOrderStatus = typeof AdminCreatedOrderStatus[keyof typeof AdminCreatedOrderStatus];
-
-
-export const AdminCreatedOrderStatus = {
-  Created: 'Created',
-} as const;
-
-export type AdminCreatedOrderCurrency = typeof AdminCreatedOrderCurrency[keyof typeof AdminCreatedOrderCurrency];
-
-
-export const AdminCreatedOrderCurrency = {
-  INR: 'INR',
-} as const;
-
-export interface AdminCreatedOrder {
-  orderId: string;
-  status: AdminCreatedOrderStatus;
-  gatewayOrderId: string;
-  gatewayKeyId: string;
-  gross: number;
-  discount: number;
-  gst: number;
-  total: number;
-  amountPaise: number;
-  currency: AdminCreatedOrderCurrency;
-  expiresAt: string;
 }
 
 export interface AdminPaymentInput {

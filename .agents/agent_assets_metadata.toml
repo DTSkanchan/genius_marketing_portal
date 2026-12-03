@@ -267,3 +267,17 @@ mtime_ms = 1796322422130
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/fdb02af7-70f1-4b3d-ab40-37ea8651118a/cb68198c-514f-4b34-9e5b-d5cb4ee28da5"
 storage_version_token = "1796322440528055"
 content_type = "text/html"
+
+[[outputs]]
+id = "v40FJOpK9Z8rnYm5ELqvv"
+uri = "file://generated-artifacts/s2-checkout-report.html"
+type = "html"
+title = "S2 pricing and checkout verification"
+description = "Per-item Pass/Blocked evidence, changed files, removed compatibility shims, browser results, scope exceptions and final mobile screenshot."
+logical_id = "5c05bf82-b5b1-49d0-a225-b6dd24192495"
+content_hash = "sha256:01a215ff73a655638289f0448d00e7402ba395404a7714e5293599c6c346a148"
+size = 199106
+mtime_ms = 1796330594422
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/5c05bf82-b5b1-49d0-a225-b6dd24192495/ef723d4e-423f-4e97-a526-8855c49b0a89"
+storage_version_token = "1796330597220332"
+content_type = "text/html"

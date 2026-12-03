@@ -65,9 +65,9 @@ export function usePortalV3Bindings(view: PortalView, token: string | null) {
 
   const c = sub.data;
   const company = c ?? account?.company;
-  const pkg = c ? pkgs.data?.find((p) => p.id === c.packageId) : undefined;
+  const pkg = c ? pkgs.data?.find((p) => String(p.id) === c.packageId) : undefined;
   const months = c ? MONTHS[c.billingCycle] : 1;
-  const rate = c && pkg ? pkg.prices[c.billingCycle] : undefined;
+  const rate = c && pkg ? pkg.prices[c.billingCycle] ?? undefined : undefined;
   const amountValue = c && rate !== undefined ? rate * c.employeeCount * months : undefined;
   const formula = c && rate !== undefined ? `${fmtINR(rate)} × ${plural(c.employeeCount, 'employee')} × ${plural(months, 'month')}` : '';
   const pkgLoading = !!c && !pkgs.isError && !pkgs.data;
@@ -82,7 +82,7 @@ export function usePortalV3Bindings(view: PortalView, token: string | null) {
   const modulesGate: ReactNode = pkgs.isError
     ? <p className="note" data-testid="text-modules-error">Modules could not be loaded. <RetryBtn onClick={() => pkgs.refetch()} id="packages" /></p>
     : pkgLoading ? <p className="note portal-loading">Loading modules…</p>
-    : !pkg || pkg.modules.length === 0 ? <p className="note" data-testid="text-modules-empty">No module details available.</p> : null;
+    : !pkg || pkg.features.length === 0 ? <p className="note" data-testid="text-modules-empty">No module details available.</p> : null;
   const totalAmount: ReactNode = pkgs.isError ? <RetryBtn onClick={() => pkgs.refetch()} id="total" />
     : pkgLoading ? <span className="portal-loading">…</span>
     : amountValue === undefined ? 'Not available' : <span data-testid="text-total-payable">{fmtINR(amountValue)}</span>;
@@ -125,7 +125,7 @@ export function usePortalV3Bindings(view: PortalView, token: string | null) {
     packageName: c?.packageName ?? '',
     billingLabel: c ? `${c.billingCycle[0].toUpperCase()}${c.billingCycle.slice(1)} Billing` : '',
     subStatus: c?.status ?? '',
-    modules: pkg?.modules ?? [],
+    modules: pkg?.features.map(f => f.name) ?? [],
     modulesGate,
     totalLine: `Per billing cycle, before GST and discounts${formula ? ` (${formula})` : ''}`,
     renewLine: formula ? `${formula}, before GST and discounts` : 'Per billing cycle, before GST and discounts',

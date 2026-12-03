@@ -20,3 +20,9 @@ Pin Orval's Zod output major explicitly when auto-detection disagrees with the l
 **Why:** UUID formats triggered Zod 4-only helpers while the validation library used Zod 3, and integer amount/count declarations alone did not enforce whole-number inputs.
 
 **How to apply:** Keep generator/runtime versions aligned and test fractional counts, ids and amounts at the adapter boundary. Do not rely on generated TypeScript `number` types as runtime validation.
+
+Finish codegen and drift comparisons before restarting the frontend for browser verification.
+
+**Why:** Orval's clean step temporarily deletes generated modules. Running it during an active browser pass causes Vite missing-module errors and refresh invalidations, even when regenerated contents are identical.
+
+**How to apply:** Batch contract generation and drift checks first, restart the affected service, then run the browser journey. Do not regenerate during the journey.

@@ -1,6 +1,6 @@
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useGetPackages } from '@workspace/api-client-react';
-import type { Package } from '@workspace/api-client-react';
+import type { AdminPackage as Package } from '@workspace/api-client-react';
 import { Check, Minus, LayoutGrid } from 'lucide-react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';

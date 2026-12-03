@@ -25,7 +25,7 @@ export class RealAdminAdapter implements AdminAdapter {
     } catch {
       throw new AdminFault(503, "SERVER_ERROR", "The Admin connection is not configured correctly.");
     }
-    const retryable = method === "POST" && !!options.idempotencyKey &&
+    const retryable = options.retry !== false && method === "POST" && !!options.idempotencyKey &&
       (path === "/orders" || /^\/orders\/[^/]+\/payment\/verify$/.test(path));
     for (let attempt = 0; attempt < (retryable ? 2 : 1); attempt++) {
       let requestId = randomUUID() as string;

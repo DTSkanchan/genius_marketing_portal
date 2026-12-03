@@ -8,10 +8,11 @@ import {
   type AdminNamedId, type AdminOrderInput, type AdminOrderStatus, type AdminOtpResult,
   type AdminPackage, type AdminPaymentResult, type AdminPortalUser, type AdminSession,
   type AdminSubscription, type AdminTrialResult,
+  type CheckoutContext, type CheckoutPayment,
 } from "@workspace/api-zod";
 import { AdminFault, invalid, type AdminAdapter, type AdminReply } from "../admin/protocol";
 import { PortalSessions } from "../admin/session";
-import { browserCompany, browserInvoice, browserModule, browserOrder, browserPackage, browserUser, cycle, lookupIds, packageId, type OrderMetadata } from "../admin/compat";
+import { browserCompany, browserInvoice, browserModule, browserUser, lookupIds, type OrderMetadata } from "../admin/compat";
 import { ist } from "../admin/catalogue";
 import { MockAdminAdapter } from "../admin/mock";
 
@@ -26,6 +27,7 @@ export function createGateway(adapter: AdminAdapter): IRouter {
   const router: IRouter = Router();
   const sessions = new PortalSessions(adapter);
   const metadata = new Map<string, OrderMetadata>();
+  const renewalCheckouts = new Map<string, CheckoutContext>();
   const trials = new Map<string, { email: string; trialDays: number; createdAt: string }>();
   const catalogue = async () => (await adapter.request<AdminPackage[]>("GET", "/public/packages")).data;
   function reply<T>(res: Response, result: AdminReply<T>) {
@@ -39,8 +41,7 @@ export function createGateway(adapter: AdminAdapter): IRouter {
     return { user: browserUser(result.data.user, result.data.company.id),
       company: browserCompany(result.data, await catalogue(), hrms.hrmsPortalUrl) };
   }
-  // COMPAT: remove in S2 (pricing, checkout). Preserve the old renewal-order
-  // ownership/admin guard while checkout still uses the legacy order routes.
+  // Renewal order access remains tenant-scoped regardless of its checkout UI.
   async function renewalAccess(req: Request, res: Response, orderId: string) {
     const meta = metadata.get(orderId);
     if (!meta?.companyId) return;
@@ -80,7 +81,7 @@ export function createGateway(adapter: AdminAdapter): IRouter {
   });
   router.get("/public/packages", async (_req, res): Promise<void> => {
     const result = await adapter.request<AdminPackage[]>("GET", "/public/packages");
-    res.json(reply(res, result).filter(p => !p.isCustom && Object.values(p.prices).every(v => v !== null)).map(browserPackage));
+    res.json(reply(res, result));
   });
   router.get("/public/modules", async (_req, res): Promise<void> => {
     const result = await adapter.request<AdminModule[]>("GET", "/public/modules");
@@ -106,9 +107,8 @@ export function createGateway(adapter: AdminAdapter): IRouter {
   router.post("/public/coupons/validate", async (req, res): Promise<void> => {
     const parsed = ValidateCouponBody.safeParse(req.body);
     if (!parsed.success) invalid("code", "Enter a coupon and select a package and billing cycle.");
-    // COMPAT: remove in S2 (pricing, checkout). Old coupon requests use string ids/cycles.
     res.json(reply(res, await adapter.request("POST", "/public/coupons/validate", {
-      body: { code: parsed.data.code, packageId: packageId(parsed.data.packageId), billingCycle: cycle(parsed.data.billingCycle) },
+      body: parsed.data,
     })));
   });
   router.post("/leads", async (req, res): Promise<void> => {
@@ -176,40 +176,33 @@ export function createGateway(adapter: AdminAdapter): IRouter {
   });
   router.post("/orders", async (req, res): Promise<void> => {
     const parsed = CreateOrderBody.safeParse(req.body);
-    if (!parsed.success) invalid("body", "Check the registration details.");
-    const b = parsed.data;
-    // COMPAT: remove in S2 (pricing, checkout). Translate company and legacy
-    // lookup names; keep passwords only for this one outbound registration call.
-    const body: AdminOrderInput = { ...b, ...await lookupIds(adapter, b),
-      packageId: packageId(b.packageId), billingCycle: cycle(b.billingCycle), companyName: b.company };
-    const key = req.get("Idempotency-Key") ?? randomUUID();
-    if (key.length > 100) invalid("Idempotency-Key", "Use a key no longer than 100 characters.");
-    const result = await adapter.request<AdminCreatedOrder>("POST", "/orders", { body, idempotencyKey: key });
-    const { password: _password, ...safe } = b;
-    const meta = { ...safe, createdAt: ist(), packageName: (await catalogue()).find(p => p.id === body.packageId)?.name ?? "" };
-    metadata.set(result.data.orderId, meta);
-    res.status(201).json(browserOrder(reply(res, result), meta));
+    if (!parsed.success) {
+      throw new AdminFault(400, "VALIDATION", "Check the registration details.",
+        Object.fromEntries(parsed.error.issues.map(i => [String(i.path[0] ?? "body"), i.message])));
+    }
+    const key = req.get("Idempotency-Key");
+    if (!key || key.length > 100) invalid("Idempotency-Key", "Use a unique checkout attempt key (1–100 characters).");
+    const result = await adapter.request<AdminCreatedOrder>("POST", "/orders", { body: parsed.data, idempotencyKey: key });
+    res.json(reply(res, result));
   });
-  async function verify(req: Request, res: Response, legacy = false): Promise<void> {
+  async function verify(req: Request, res: Response, mock = false): Promise<void> {
     const id = segment(req.params.orderId);
     await renewalAccess(req, res, decodeURIComponent(id));
     let body = emptyBody(req.body);
-    if (legacy && adapter.mode === "mock") {
+    if (mock) {
+      if (!(adapter instanceof MockAdminAdapter)) throw new AdminFault(403, "FORBIDDEN", "Mock payments are unavailable in real mode.");
       const order = (adapter as MockAdminAdapter).orders.get(decodeURIComponent(id));
       if (!order) throw new AdminFault(404, "NOT_FOUND", "Order not found.");
-      // COMPAT: remove in S2 (pricing, checkout). Keep the old mock pay button.
-      // This branch cannot run against the real Admin adapter.
       body = { razorpayOrderId: order.public.gatewayOrderId, razorpayPaymentId: `pay_mock_${id}`, razorpaySignature: "mock-signature" };
     }
-    if (legacy && adapter.mode === "real" && !body.razorpaySignature) {
-      throw new AdminFault(400, "PAYMENT_INVALID", "Complete Razorpay Checkout before verifying this payment.");
-    }
+    const key = req.get("Idempotency-Key");
+    if (!key || key.length > 100) invalid("Idempotency-Key", "Use a payment attempt key (1–100 characters).");
     const result = await adapter.request<AdminPaymentResult>("POST", `/orders/${id}/payment/verify`, {
-      body, idempotencyKey: req.get("Idempotency-Key") ?? randomUUID(),
+      body, idempotencyKey: key, retry: false,
     });
     const data = reply(res, result);
-    const amounts = reply(res, await adapter.request<AdminOrderStatus>("GET", `/orders/${id}`));
-    const order = browserOrder(data, metadata.get(decodeURIComponent(id)), amounts);
+    const order: CheckoutPayment = { orderId: data.orderId, status: data.status, companyId: data.companyId,
+      invoiceNumber: data.invoiceNumber, invoiceUrl: receiptUrl(data.invoiceUrl), alreadyProcessed: data.alreadyProcessed, session: null };
     if (data.session) {
       const sessionId = sessions.establish(req, res, data.session);
       // Fetch portal data without copying any Admin credential into the response.
@@ -219,18 +212,32 @@ export function createGateway(adapter: AdminAdapter): IRouter {
         const a = await account(req, res);
         // COMPAT: remove in S3 (portal). First-payment session keeps the old
         // user/company/token fields, but token is only a non-secret UI marker.
-        order.portalSession = { token: COOKIE_MARKER, ...a };
+        order.session = { token: COOKIE_MARKER, ...a };
       } finally { req.cookies = previousCookies; }
     }
     res.json(order);
   }
-  router.post("/orders/:orderId/pay", (req, res) => verify(req, res, true));
+  function receiptUrl(url: string | null) {
+    return url ? `/api/portal/invoices/${encodeURIComponent(url.split("/").at(-2)!)}/pdf` : null;
+  }
+  router.post("/orders/:orderId/mock-payment", (req, res) => verify(req, res, true));
   router.post("/orders/:orderId/payment/verify", (req, res) => verify(req, res));
   router.get("/orders/:orderId", async (req, res): Promise<void> => {
     const id = segment(req.params.orderId);
     await renewalAccess(req, res, decodeURIComponent(id));
     const result = await adapter.request<AdminOrderStatus>("GET", `/orders/${id}`);
-    res.json(browserOrder(reply(res, result), metadata.get(decodeURIComponent(id))));
+    const data = reply(res, result);
+    res.json({ ...data, invoiceUrl: receiptUrl(data.invoiceUrl) });
+  });
+  router.get("/portal/checkout-orders/:orderId", async (req, res): Promise<void> => {
+    const id = decodeURIComponent(segment(req.params.orderId));
+    const a = await account(req, res);
+    if (a.user.role !== "company_admin" || metadata.get(id)?.companyId !== a.company.companyId) {
+      throw new AdminFault(403, "FORBIDDEN", "Only this company's admin can pay its renewal.");
+    }
+    const context = renewalCheckouts.get(id);
+    if (!context) throw new AdminFault(404, "NOT_FOUND", "This checkout context is unavailable. Please return to Subscription.");
+    res.json(context);
   });
   router.post("/portal/login", async (req, res): Promise<void> => {
     const parsed = LoginPortalBody.safeParse(req.body);
@@ -282,16 +289,10 @@ export function createGateway(adapter: AdminAdapter): IRouter {
       industry: a.company.industry, country: a.company.country, state: a.company.state,
       city: a.company.city, employeeCount: a.company.employeeCount, createdAt: ist(),
       companyId: a.company.companyId, packageName: a.company.packageName });
+    renewalCheckouts.set(data.orderId, { order: data, packageId: Number(a.company.packageId),
+      billingCycle: ({ monthly: 0, quarterly: 1, annual: 3 } as const)[a.company.billingCycle],
+      employeeCount: a.company.employeeCount, prefill: { name: a.user.name, email: a.user.email, contact: "" } });
     res.status(201).json({ ...data });
-  });
-  router.post("/portal/dev/hrms-status", async (req, res): Promise<void> => {
-    const a = await account(req, res);
-    if (a.user.role !== "company_admin") throw new AdminFault(403, "FORBIDDEN", "This action requires a Company Admin.");
-    // COMPAT: remove in S2 (pricing, checkout). Retain the existing dev route
-    // only for the mock; never forward it to the Admin internal-key endpoint.
-    if (!(adapter instanceof MockAdminAdapter)) throw new AdminFault(403, "FORBIDDEN", "This action is unavailable.");
-    adapter.advanceHrms(a.company.companyId);
-    res.json((await account(req, res)).company);
   });
   router.get("/portal/users", async (req, res): Promise<void> => {
     const a = await account(req, res);

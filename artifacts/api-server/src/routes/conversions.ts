@@ -9,10 +9,6 @@ import {
   CreateTrialRequestResponse,
   VerifyTrialOtpBody,
   VerifyTrialOtpResponse,
-  CreateOrderBody,
-  CreateOrderResponse,
-  PayOrderResponse,
-  GetOrderResponse,
   TrackEventBody,
   TrackEventResponse,
   type OrderInput,
@@ -188,120 +184,6 @@ router.post("/trial-requests/verify-otp", async (req, res): Promise<void> => {
       sandboxUrl: trial.sandboxUrl,
     }),
   );
-});
-
-router.post("/orders", async (req, res): Promise<void> => {
-  const parsed = CreateOrderBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
-    return;
-  }
-  const pkg = packages.find((p) => p.id === parsed.data.packageId);
-  if (!pkg) {
-    res.status(404).json({ error: "Package not found" });
-    return;
-  }
-  if (pkg.tier === "custom") {
-    res.status(400).json({ error: "Custom enterprise plans are handled via Contact Sales." });
-    return;
-  }
-  const email = parsed.data.email.trim().toLowerCase();
-  if ([...portalUsers.values()].some((user) => user.email === email)) {
-    res.status(409).json({ error: "This email already has a portal account. Please log in to renew." });
-    return;
-  }
-  try {
-    const order = createPendingOrder({ ...parsed.data, email });
-    // Parsing the response removes password and all other internal-only fields.
-    res.status(201).json(CreateOrderResponse.parse(order));
-  } catch (error) {
-    res.status(400).json({ error: error instanceof Error ? error.message : "Invalid order." });
-  }
-});
-
-router.post("/orders/:orderId/pay", async (req, res): Promise<void> => {
-  const raw = req.params["orderId"];
-  const orderId = Array.isArray(raw) ? raw[0] : raw;
-  const order = orderId ? orders.get(orderId) : undefined;
-  if (!order) {
-    res.status(404).json({ error: "Order not found" });
-    return;
-  }
-  const access = renewalAccess(req, order);
-  if (access) {
-    res.status(access).json({ error: "Log in as this company's admin to pay its renewal order." });
-    return;
-  }
-  // Session credentials exist only in this first payment response, never in the
-  // stored order or subsequent order reads / idempotent payment responses.
-  let portalSession: PortalSession | null = null;
-  if (order.status !== "Paid") {
-    const now = new Date().toISOString();
-    if (!order.companyId) {
-      if ([...portalUsers.values()].some((user) => user.email === order.email)) {
-        res.status(409).json({ error: "This email already has a portal account. Log in to renew instead." });
-        return;
-      }
-      if (!order.password) {
-        res.status(400).json({ error: "The registration password is missing. Please create a new order." });
-        return;
-      }
-      const companyId = `co-${randomUUID()}`;
-      const company = {
-        companyId, name: order.company, industry: order.industry, country: order.country,
-        state: order.state, city: order.city, employeeCount: order.employeeCount,
-        packageId: order.packageId, packageName: order.packageName,
-        billingCycle: order.billingCycle, startDate: now,
-        endDate: addBillingMonths(now, order.billingCycle), status: "Active" as const,
-        hrmsSetupStatus: "Under Review" as const, hrmsPortalUrl: null,
-      };
-      companies.set(companyId, company);
-      const userId = `usr-${randomUUID()}`;
-      const user = {
-        userId, companyId, name: order.contactName, email: order.email,
-        role: "company_admin" as const, password: order.password, status: "Active" as const,
-      };
-      portalUsers.set(userId, user);
-      portalSession = { token: createMockSession(user), user: publicUser(user), company };
-      order.companyId = companyId;
-      delete order.password;
-    } else {
-      const company = companies.get(order.companyId);
-      if (!company) {
-        res.status(404).json({ error: "The renewal company no longer exists." });
-        return;
-      }
-      company.endDate = addBillingMonths(company.endDate, order.billingCycle);
-      company.status = "Active";
-    }
-    const invoiceId = `inv-${randomUUID()}`;
-    invoices.set(invoiceId, {
-      invoiceId, orderId: order.orderId, companyId: order.companyId,
-      gross: order.gross, discount: order.discount, gst: order.gst, total: order.total,
-      status: "Paid", issuedAt: now,
-    });
-    order.status = "Paid";
-    order["gatewayTxnId"] = `txn_${randomUUID().replace(/-/g, "").slice(0, 16)}`;
-    order["invoiceUrl"] = `/api/orders/${order.orderId}`;
-    req.log.info({ orderId: order.orderId }, "Payment confirmed (mock webhook to Admin POST /orders/webhook)");
-  }
-  res.json(PayOrderResponse.parse({ ...order, portalSession }));
-});
-
-router.get("/orders/:orderId", async (req, res): Promise<void> => {
-  const raw = req.params["orderId"];
-  const orderId = Array.isArray(raw) ? raw[0] : raw;
-  const order = orderId ? orders.get(orderId) : undefined;
-  if (!order) {
-    res.status(404).json({ error: "Order not found" });
-    return;
-  }
-  const access = renewalAccess(req, order);
-  if (access) {
-    res.status(access).json({ error: "Log in as this company's admin to view its renewal order." });
-    return;
-  }
-  res.json(GetOrderResponse.parse(order));
 });
 
 router.post("/track/events", async (req, res): Promise<void> => {

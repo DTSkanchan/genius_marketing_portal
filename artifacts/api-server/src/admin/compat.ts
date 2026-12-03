@@ -1,49 +1,15 @@
 import type {
-  AdminAccount, AdminCreatedOrder, AdminInvoice, AdminLookups, AdminModule, AdminNamedId,
-  AdminOrderStatus, AdminPackage, AdminPaymentResult, AdminPortalUser, Company,
-  OnlineOrder, OrderInput, Package, PortalUser,
+  AdminAccount, AdminInvoice, AdminLookups, AdminModule, AdminNamedId,
+  AdminPackage, AdminPortalUser, Company, OrderInput, PortalUser,
 } from "@workspace/api-zod";
-import { cycleNames, ist } from "./catalogue";
-import { AdminFault, invalid, type AdminAdapter } from "./protocol";
+import { invalid, type AdminAdapter } from "./protocol";
 
-// COMPAT: remove in S2 (pricing, checkout). Legacy package ids and cycle names
-// remain accepted; every outgoing Admin request uses integer ids/cycles.
-export function packageId(id: string | number): number {
-  const aliases: Record<string, number> = { "pkg-starter": 25, "pkg-growth": 26, "pkg-custom": 27 };
-  const parsed = aliases[String(id)] ?? Number(id);
-  if (!Number.isInteger(parsed)) invalid("packageId", "Choose a valid package.");
-  return parsed;
-}
-export function cycle(value: string | number): 0 | 1 | 3 {
-  const parsed = ({ monthly: 0, quarterly: 1, annual: 3 } as Record<string, number>)[value] ?? value;
-  if (parsed !== 0 && parsed !== 1 && parsed !== 3) invalid("billingCycle", "Choose monthly, quarterly or annual.");
-  return parsed;
-}
-// COMPAT: remove in S2 (pricing, checkout). Retain every legacy marketing field;
-// source all monetary values from Admin, never convert band totals to unit rates.
-export function browserPackage(p: AdminPackage): Package {
-  // COMPAT: remove in S2 (pricing, checkout). The legacy TypeScript contract
-  // requires numeric prices. Return only enabled purchasable catalogue entries
-  // in S1 rather than inventing a zero price for a custom/unavailable plan.
-  if (p.isCustom || Object.values(p.prices).some(v => v === null)) {
-    throw new AdminFault(400, "NOT_PURCHASABLE", "This plan requires the new pricing contract.");
-  }
-  return {
-    ...p, prices: p.prices as { monthly: number; quarterly: number; annual: number },
-    id: String(p.id), adminId: p.id, tier: p.isPopular ? "growth" : "starter",
-    modules: p.features.map(f => f.name), employeeLimits: p.maxUsers ? `Up to ${p.maxUsers} employees` : "Custom employee count",
-    supportLevel: p.supportLevel ?? "", isPubliclyListed: true, publicDescription: p.tagline ?? "",
-    comparisonHighlights: p.features.map(f => f.name), marketingBadges: p.isPopular ? ["Most popular"] : [],
-  };
-}
 // COMPAT: remove in S4 (leads, demo, trial, tracking). Supply the old module
 // presentation fields without fabricating Admin functionality.
 export function browserModule(m: AdminModule) {
   return { ...m, id: String(m.id), description: m.description ?? "", tagline: m.description ?? "",
     features: [], personas: ["hr", "cfo", "compliance-officer"], isUsp: false };
 }
-// COMPAT: remove in S2 (pricing, checkout). Legacy location names are resolved
-// against real lookups; unknown names are rejected, not mapped to invented ids.
 // COMPAT: remove in S4 (leads, demo, trial, tracking). Reuse name lookup for lead/trial inputs.
 export async function lookupIds(adapter: AdminAdapter, input: {
   industry?: string; country?: string; state?: string; city?: string;
@@ -90,30 +56,3 @@ export function browserInvoice(invoice: AdminInvoice, companyId: string) {
   return { ...invoice, companyId, pdfUrl: `/api/portal/invoices/${encodeURIComponent(invoice.invoiceId)}/pdf` };
 }
 export type OrderMetadata = Omit<OrderInput, "password"> & { createdAt: string; companyId?: string; packageName?: string };
-// COMPAT: remove in S2 (pricing, checkout). Preserve old order names/status and
-// nullable portalSession; add Razorpay metadata without leaking credentials.
-export function browserOrder(
-  order: AdminCreatedOrder | AdminOrderStatus | AdminPaymentResult,
-  metadata?: OrderMetadata, amounts?: AdminOrderStatus | AdminCreatedOrder,
-): OnlineOrder {
-  const totals = "gross" in order ? order : amounts;
-  if (!totals) throw new AdminFault(502, "SERVER_ERROR", "The order amounts could not be loaded.");
-  const invoiceUrl = "invoiceUrl" in order ? order.invoiceUrl : null;
-  const publicReceiptUrl = invoiceUrl ? `/api/portal/invoices/${encodeURIComponent(invoiceUrl.split("/").at(-2)!)}/pdf` : null;
-  return {
-    orderId: order.orderId, gross: totals.gross, discount: totals.discount, gst: totals.gst, total: totals.total,
-    ...("gatewayOrderId" in order ? {
-      gatewayOrderId: order.gatewayOrderId, gatewayKeyId: order.gatewayKeyId,
-      amountPaise: order.amountPaise, currency: order.currency, expiresAt: order.expiresAt,
-    } : {}),
-    ...("alreadyProcessed" in order ? { alreadyProcessed: order.alreadyProcessed } : {}),
-    ...("invoiceNumber" in order ? { invoiceNumber: order.invoiceNumber } : {}),
-    companyId: "companyId" in order ? order.companyId : metadata?.companyId ?? null,
-    packageId: metadata?.packageId ?? "", packageName: metadata?.packageName ?? "",
-    billingCycle: metadata?.billingCycle ?? "monthly", company: metadata?.company ?? "",
-    email: metadata?.email ?? "", employeeCount: metadata?.employeeCount,
-    leadId: metadata?.leadId ?? null, couponCode: metadata?.couponCode ?? null, createdAt: metadata?.createdAt ?? ist(),
-    gateway: "razorpay", gatewayTxnId: null, status: order.status === "Created" ? "Pending Payment" : order.status,
-    invoiceUrl: publicReceiptUrl, portalSession: null,
-  };
-}

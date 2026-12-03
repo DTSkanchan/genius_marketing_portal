@@ -1,0 +1,96 @@
+import { useState } from 'react';
+import { z } from 'zod';
+import type { UseFormReturn } from 'react-hook-form';
+import { useGetFormLookups, useGetFormStates, useGetFormCities, getGetFormLookupsQueryKey, getGetFormStatesQueryKey, getGetFormCitiesQueryKey, type AdminPackage } from '@workspace/api-client-react';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Building, ChevronDown, Mail, Phone, User } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cycles } from '@/lib/checkout/pricing';
+
+export const checkoutSchema = z.object({
+  companyName: z.string().trim().min(1, 'Company required').max(300),
+  contactName: z.string().trim().min(1, 'Name required').max(200),
+  email: z.string().trim().email('Valid email required').max(256),
+  phone: z.string().trim().min(10, 'Enter a phone number of at least 10 characters').max(50),
+  gstin: z.string().trim().toUpperCase().refine(v => !v || /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(v), 'Enter a valid 15-character GSTIN'),
+  industryId: z.number().int().positive('Select an industry'),
+  countryId: z.number().int().positive('Select a country'),
+  stateId: z.number().int().positive('Select a state'),
+  cityId: z.number().int().positive('Select a city'),
+  packageId: z.number().int().positive('Select a package'),
+  billingCycle: z.union([z.literal(0), z.literal(1), z.literal(3)]),
+  employeeCount: z.number({ invalid_type_error: 'Enter a whole employee count' }).int('Enter a whole employee count').min(1).max(1_000_000),
+  couponCode: z.string().trim().max(50),
+  password: z.string().min(8, 'Use 8–128 characters, including a letter and a digit').max(128).regex(/[A-Za-z]/, 'Include at least one letter').regex(/[0-9]/, 'Include at least one digit'),
+  confirmPassword: z.string(),
+}).refine(v => v.password === v.confirmPassword, { path: ['confirmPassword'], message: 'Passwords do not match' });
+export type CheckoutValues = z.infer<typeof checkoutSchema>;
+
+export function CheckoutFields({ form, packages, onSubmit }: { form: UseFormReturn<CheckoutValues>; packages: AdminPackage[]; onSubmit: (data: CheckoutValues) => void }) {
+  const [showPassword, setShowPassword] = useState(false);
+  const lookups = useGetFormLookups({ query: { queryKey: getGetFormLookupsQueryKey(), retry: false } });
+  const country = form.watch('countryId'), state = form.watch('stateId');
+  const states = useGetFormStates({ countryId: country }, { query: { queryKey: getGetFormStatesQueryKey({ countryId: country }), enabled: country > 0, retry: false } });
+  const cities = useGetFormCities({ stateId: state }, { query: { queryKey: getGetFormCitiesQueryKey({ stateId: state }), enabled: state > 0, retry: false } });
+  const text = (name: 'companyName' | 'contactName' | 'email' | 'phone' | 'gstin' | 'password' | 'confirmPassword', label: string, type = 'text') => (
+    <FormField key={name} control={form.control} name={name} render={({ field }) => <FormItem>
+      <FormLabel className="text-foreground font-semibold flex items-center gap-2">
+        {name === 'companyName' ? <Building className="w-4 h-4" /> : name === 'contactName' ? <User className="w-4 h-4" /> : name === 'email' ? <Mail className="w-4 h-4" /> : name === 'phone' ? <Phone className="w-4 h-4" /> : null}
+        {label}
+      </FormLabel>
+      <FormControl><Input {...field} type={type} maxLength={name.includes('assword') ? 128 : name === 'gstin' ? 15 : undefined}
+        autoComplete={name.includes('assword') ? 'new-password' : name === 'email' ? 'email' : name === 'phone' ? 'tel' : name === 'contactName' ? 'name' : name === 'companyName' ? 'organization' : 'off'} className="h-14 rounded-xl bg-muted border-border" /></FormControl>
+      <FormMessage />
+    </FormItem>} />
+  );
+  const select = (name: 'industryId' | 'countryId' | 'stateId' | 'cityId' | 'packageId' | 'billingCycle', label: string, options: { id: number; name: string }[], disabled = false) => (
+    <FormField key={name} control={form.control} name={name} render={({ field }) => <FormItem>
+      <FormLabel className="text-foreground font-semibold">{label}</FormLabel>
+      <div className="relative">
+        {/* Keep a stable native option tree while async dependent lookups change.
+            Radix's hidden form-select option registry could remove an already
+            detached option during this transition in the browser. */}
+        <FormControl><select {...field} value={options.some(o => o.id === field.value) ? String(field.value) : ''} disabled={disabled}
+          className="flex w-full appearance-none items-center h-14 rounded-xl bg-muted border border-border px-3 pr-9 text-sm shadow-sm disabled:opacity-50"
+          data-testid={`select-${name}`}
+          onChange={event => {
+          field.onChange(Number(event.target.value));
+          if (name === 'countryId') { form.setValue('stateId', 0); form.setValue('cityId', 0); }
+          if (name === 'stateId') form.setValue('cityId', 0);
+        }}>
+          <option key="placeholder" value="" disabled>{`Select ${label.replace(' *', '').toLowerCase()}`}</option>
+          {options.map(o => <option key={o.id} value={String(o.id)}>{o.name}</option>)}
+        </select></FormControl>
+        <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-5 h-4 w-4 opacity-50" />
+      </div><FormMessage />
+    </FormItem>} />
+  );
+  return <Form {...form}><form id="checkout-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+    <div className="grid md:grid-cols-2 gap-6">{text('contactName', 'Full Name *')}{text('companyName', 'Company *')}{text('email', 'Billing Email *', 'email')}{text('phone', 'Phone *', 'tel')}</div>
+    <div className="border-t border-border pt-8"><h4 className="font-display text-2xl font-bold mb-6">Tax Information</h4>{text('gstin', 'GSTIN (Optional)')}</div>
+    <div className="border-t border-border pt-8"><h4 className="font-display text-2xl font-bold mb-6">Company Setup</h4>
+      <div className="grid md:grid-cols-2 gap-6">
+        {select('industryId', 'Industry *', lookups.data?.industries ?? [], !lookups.data)}
+        {select('countryId', 'Country *', lookups.data?.countries ?? [], !lookups.data)}
+        {select('stateId', 'State *', states.data ?? [], !country || states.isFetching)}
+        {select('cityId', 'City *', cities.data ?? [], !state || cities.isFetching)}
+        {select('packageId', 'Package *', packages.map(p => ({ id: p.id, name: p.isCustom ? `${p.name} — Contact Sales` : p.name })))}
+        {select('billingCycle', 'Billing cycle *', [...cycles])}
+        <FormField control={form.control} name="employeeCount" render={({ field }) => <FormItem>
+          <FormLabel>Employee Count *</FormLabel><FormControl><Input {...field} type="number" min={1} max={1000000} step={1}
+            value={Number.isNaN(field.value) ? '' : field.value} onChange={e => field.onChange(e.target.valueAsNumber)} className="h-14 rounded-xl bg-muted border-border" /></FormControl><FormMessage />
+        </FormItem>} />
+      </div>
+      {lookups.isLoading && <p role="status">Loading locations and industries…</p>}
+      {([['Industries and countries', lookups], ['States', states], ['Cities', cities]] as const).map(([label, q]) => q.isError ? <p role="alert" key={label}>{label} could not be loaded. <button type="button" onClick={() => q.refetch()}>Retry</button></p> : null)}
+      {country > 0 && states.isSuccess && !states.data.length && <p role="status">No states are available for this country. Contact support.</p>}
+      {state > 0 && cities.isSuccess && !cities.data.length && <p role="status">No cities are available for this state. Contact support.</p>}
+    </div>
+    <div className="border-t border-border pt-8"><h4 className="font-display text-2xl font-bold mb-6">Portal Access</h4>
+      <div className="grid md:grid-cols-2 gap-6">{text('password', 'Password *', showPassword ? 'text' : 'password')}{text('confirmPassword', 'Confirm Password *', showPassword ? 'text' : 'password')}</div>
+      <Button type="button" variant="ghost" aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)}>{showPassword ? 'Hide password' : 'Show password'}</Button>
+      <p className="text-sm text-muted-foreground">8–128 characters, including at least one letter and one digit.</p>
+    </div>
+  </form></Form>;
+}

@@ -57,8 +57,9 @@ import type {
   AdminTrialInput,
   AdminTrialResult,
   BdAvailability,
+  CheckoutContext,
+  CheckoutPayment,
   Company,
-  CouponValidationInput,
   CouponValidationResult,
   DemoRequest,
   DemoRequestInput,
@@ -72,11 +73,8 @@ import type {
   Lead,
   LeadInput,
   ModuleContent,
-  OnlineOrder,
-  OrderInput,
   OtpVerificationInput,
   OtpVerificationResult,
-  Package,
   PortalAccount,
   PortalLoginInput,
   PortalLoginResponse,
@@ -487,9 +485,9 @@ export const getVerifyGatewayPaymentUrl = (orderId: string,) => {
 }
 
 export const verifyGatewayPayment = async (orderId: string,
-    adminPaymentInput: AdminPaymentInput, options?: RequestInit): Promise<OnlineOrder> => {
+    adminPaymentInput: AdminPaymentInput, options?: RequestInit): Promise<CheckoutPayment> => {
 
-  return customFetch<OnlineOrder>(getVerifyGatewayPaymentUrl(orderId),
+  return customFetch<CheckoutPayment>(getVerifyGatewayPaymentUrl(orderId),
   {
     ...options,
     method: 'POST',
@@ -543,6 +541,145 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getVerifyGatewayPaymentMutationOptions(options));
     }
+
+export const getMockGatewayPaymentUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/orders/${orderId}/mock-payment`
+}
+
+/**
+ * Explicit test payment, available only when gateway mode is mock.
+ */
+export const mockGatewayPayment = async (orderId: string, options?: RequestInit): Promise<CheckoutPayment> => {
+
+  return customFetch<CheckoutPayment>(getMockGatewayPaymentUrl(orderId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getMockGatewayPaymentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mockGatewayPayment>>, TError,{orderId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof mockGatewayPayment>>, TError,{orderId: string}, TContext> => {
+
+const mutationKey = ['mockGatewayPayment'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof mockGatewayPayment>>, {orderId: string}> = (props) => {
+          const {orderId} = props ?? {};
+
+          return  mockGatewayPayment(orderId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MockGatewayPaymentMutationResult = NonNullable<Awaited<ReturnType<typeof mockGatewayPayment>>>
+
+    export type MockGatewayPaymentMutationError = ErrorType<void>
+
+    export const useMockGatewayPayment = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mockGatewayPayment>>, TError,{orderId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof mockGatewayPayment>>,
+        TError,
+        {orderId: string},
+        TContext
+      > => {
+      return useMutation(getMockGatewayPaymentMutationOptions(options));
+    }
+
+export const getGetRenewalCheckoutUrl = (orderId: string,) => {
+
+
+
+
+  return `/api/portal/checkout-orders/${orderId}`
+}
+
+export const getRenewalCheckout = async (orderId: string, options?: RequestInit): Promise<CheckoutContext> => {
+
+  return customFetch<CheckoutContext>(getGetRenewalCheckoutUrl(orderId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRenewalCheckoutQueryKey = (orderId: string,) => {
+    return [
+    `/api/portal/checkout-orders/${orderId}`
+    ] as const;
+    }
+
+
+export const getGetRenewalCheckoutQueryOptions = <TData = Awaited<ReturnType<typeof getRenewalCheckout>>, TError = ErrorType<unknown>>(orderId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRenewalCheckout>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRenewalCheckoutQueryKey(orderId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRenewalCheckout>>> = ({ signal }) => getRenewalCheckout(orderId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: orderId !== null && orderId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRenewalCheckout>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRenewalCheckoutQueryResult = NonNullable<Awaited<ReturnType<typeof getRenewalCheckout>>>
+export type GetRenewalCheckoutQueryError = ErrorType<unknown>
+
+
+
+export function useGetRenewalCheckout<TData = Awaited<ReturnType<typeof getRenewalCheckout>>, TError = ErrorType<unknown>>(
+ orderId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRenewalCheckout>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRenewalCheckoutQueryOptions(orderId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getRefreshGatewaySessionUrl = () => {
 
@@ -2830,9 +2967,9 @@ export const getGetPackagesUrl = () => {
 /**
  * @summary Published packages and pricing (read-only, from Admin)
  */
-export const getPackages = async ( options?: RequestInit): Promise<Package[]> => {
+export const getPackages = async ( options?: RequestInit): Promise<AdminPackage[]> => {
 
-  return customFetch<Package[]>(getGetPackagesUrl(),
+  return customFetch<AdminPackage[]>(getGetPackagesUrl(),
   {
     ...options,
     method: 'GET'
@@ -3061,14 +3198,14 @@ export const getValidateCouponUrl = () => {
 /**
  * @summary Validate a coupon code
  */
-export const validateCoupon = async (couponValidationInput: CouponValidationInput, options?: RequestInit): Promise<CouponValidationResult> => {
+export const validateCoupon = async (adminCouponInput: AdminCouponInput, options?: RequestInit): Promise<CouponValidationResult> => {
 
   return customFetch<CouponValidationResult>(getValidateCouponUrl(),
   {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(couponValidationInput)
+    body: JSON.stringify(adminCouponInput)
   }
 );}
 
@@ -3077,8 +3214,8 @@ export const validateCoupon = async (couponValidationInput: CouponValidationInpu
 
 
 export const getValidateCouponMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof validateCoupon>>, TError,{data: BodyType<CouponValidationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof validateCoupon>>, TError,{data: BodyType<CouponValidationInput>}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof validateCoupon>>, TError,{data: BodyType<AdminCouponInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof validateCoupon>>, TError,{data: BodyType<AdminCouponInput>}, TContext> => {
 
 const mutationKey = ['validateCoupon'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -3090,7 +3227,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof validateCoupon>>, {data: BodyType<CouponValidationInput>}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof validateCoupon>>, {data: BodyType<AdminCouponInput>}> = (props) => {
           const {data} = props ?? {};
 
           return  validateCoupon(data,requestOptions)
@@ -3104,18 +3241,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type ValidateCouponMutationResult = NonNullable<Awaited<ReturnType<typeof validateCoupon>>>
-    export type ValidateCouponMutationBody = BodyType<CouponValidationInput>
+    export type ValidateCouponMutationBody = BodyType<AdminCouponInput>
     export type ValidateCouponMutationError = ErrorType<unknown>
 
     /**
  * @summary Validate a coupon code
  */
 export const useValidateCoupon = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof validateCoupon>>, TError,{data: BodyType<CouponValidationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof validateCoupon>>, TError,{data: BodyType<AdminCouponInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof validateCoupon>>,
         TError,
-        {data: BodyType<CouponValidationInput>},
+        {data: BodyType<AdminCouponInput>},
         TContext
       > => {
       return useMutation(getValidateCouponMutationOptions(options));
@@ -3414,16 +3551,16 @@ export const getCreateOrderUrl = () => {
 }
 
 /**
- * @summary Create an order with GST computation (test-mode payment)
+ * @summary Create a Razorpay order with authoritative band totals
  */
-export const createOrder = async (orderInput: OrderInput, options?: RequestInit): Promise<OnlineOrder> => {
+export const createOrder = async (adminOrderInput: AdminOrderInput, options?: RequestInit): Promise<AdminCreatedOrder> => {
 
-  return customFetch<OnlineOrder>(getCreateOrderUrl(),
+  return customFetch<AdminCreatedOrder>(getCreateOrderUrl(),
   {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(orderInput)
+    body: JSON.stringify(adminOrderInput)
   }
 );}
 
@@ -3432,8 +3569,8 @@ export const createOrder = async (orderInput: OrderInput, options?: RequestInit)
 
 
 export const getCreateOrderMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOrder>>, TError,{data: BodyType<OrderInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof createOrder>>, TError,{data: BodyType<OrderInput>}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOrder>>, TError,{data: BodyType<AdminOrderInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createOrder>>, TError,{data: BodyType<AdminOrderInput>}, TContext> => {
 
 const mutationKey = ['createOrder'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -3445,7 +3582,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createOrder>>, {data: BodyType<OrderInput>}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createOrder>>, {data: BodyType<AdminOrderInput>}> = (props) => {
           const {data} = props ?? {};
 
           return  createOrder(data,requestOptions)
@@ -3459,92 +3596,21 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type CreateOrderMutationResult = NonNullable<Awaited<ReturnType<typeof createOrder>>>
-    export type CreateOrderMutationBody = BodyType<OrderInput>
+    export type CreateOrderMutationBody = BodyType<AdminOrderInput>
     export type CreateOrderMutationError = ErrorType<unknown>
 
     /**
- * @summary Create an order with GST computation (test-mode payment)
+ * @summary Create a Razorpay order with authoritative band totals
  */
 export const useCreateOrder = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOrder>>, TError,{data: BodyType<OrderInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOrder>>, TError,{data: BodyType<AdminOrderInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof createOrder>>,
         TError,
-        {data: BodyType<OrderInput>},
+        {data: BodyType<AdminOrderInput>},
         TContext
       > => {
       return useMutation(getCreateOrderMutationOptions(options));
-    }
-
-export const getPayOrderUrl = (orderId: string,) => {
-
-
-
-
-  return `/api/orders/${orderId}/pay`
-}
-
-/**
- * @summary Simulate gateway payment success and generate invoice
- */
-export const payOrder = async (orderId: string, options?: RequestInit): Promise<OnlineOrder> => {
-
-  return customFetch<OnlineOrder>(getPayOrderUrl(orderId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-);}
-
-
-
-
-
-export const getPayOrderMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof payOrder>>, TError,{orderId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof payOrder>>, TError,{orderId: string}, TContext> => {
-
-const mutationKey = ['payOrder'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof payOrder>>, {orderId: string}> = (props) => {
-          const {orderId} = props ?? {};
-
-          return  payOrder(orderId,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PayOrderMutationResult = NonNullable<Awaited<ReturnType<typeof payOrder>>>
-
-    export type PayOrderMutationError = ErrorType<unknown>
-
-    /**
- * @summary Simulate gateway payment success and generate invoice
- */
-export const usePayOrder = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof payOrder>>, TError,{orderId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
- ): UseMutationResult<
-        Awaited<ReturnType<typeof payOrder>>,
-        TError,
-        {orderId: string},
-        TContext
-      > => {
-      return useMutation(getPayOrderMutationOptions(options));
     }
 
 export const getGetOrderUrl = (orderId: string,) => {
@@ -3558,9 +3624,9 @@ export const getGetOrderUrl = (orderId: string,) => {
 /**
  * @summary Fetch an order / invoice status
  */
-export const getOrder = async (orderId: string, options?: RequestInit): Promise<OnlineOrder> => {
+export const getOrder = async (orderId: string, options?: RequestInit): Promise<AdminOrderStatus> => {
 
-  return customFetch<OnlineOrder>(getGetOrderUrl(orderId),
+  return customFetch<AdminOrderStatus>(getGetOrderUrl(orderId),
   {
     ...options,
     method: 'GET'
@@ -4043,77 +4109,6 @@ export function useGetPortalUsers<TData = Awaited<ReturnType<typeof getPortalUse
 
 
 
-
-export const getAdvancePortalHrmsStatusUrl = () => {
-
-
-
-
-  return `/api/portal/dev/hrms-status`
-}
-
-/**
- * @summary Prototype-only stand-in for BD setup; advance the current company's HRMS status
- */
-export const advancePortalHrmsStatus = async ( options?: RequestInit): Promise<Company> => {
-
-  return customFetch<Company>(getAdvancePortalHrmsStatusUrl(),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-);}
-
-
-
-
-
-export const getAdvancePortalHrmsStatusMutationOptions = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof advancePortalHrmsStatus>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof advancePortalHrmsStatus>>, TError,void, TContext> => {
-
-const mutationKey = ['advancePortalHrmsStatus'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof advancePortalHrmsStatus>>, void> = () => {
-
-
-          return  advancePortalHrmsStatus(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AdvancePortalHrmsStatusMutationResult = NonNullable<Awaited<ReturnType<typeof advancePortalHrmsStatus>>>
-
-    export type AdvancePortalHrmsStatusMutationError = ErrorType<void>
-
-    /**
- * @summary Prototype-only stand-in for BD setup; advance the current company's HRMS status
- */
-export const useAdvancePortalHrmsStatus = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof advancePortalHrmsStatus>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
- ): UseMutationResult<
-        Awaited<ReturnType<typeof advancePortalHrmsStatus>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getAdvancePortalHrmsStatusMutationOptions(options));
-    }
 
 export const getInvitePortalUserUrl = () => {
 

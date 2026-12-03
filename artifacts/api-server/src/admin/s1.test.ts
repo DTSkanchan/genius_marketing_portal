@@ -207,10 +207,11 @@ test("session store: parallel 401 responses refresh once; failed refresh clears 
   await assert.rejects(failed.call(req, res, "GET", "/portal/me"), fault(401, "AUTH_FAILED"));
   assert.equal(cleared, true);
 });
-test("gateway HTTP: legacy shapes, Secure HttpOnly cookie, no token leakage, receipts and logout", async () => {
+test("gateway HTTP: S2 order contract, preserved S3/S4 shapes, secure cookies, receipts and logout", async () => {
   const app = express(), mock = new MockAdminAdapter();
   app.use(express.json(), cookieParser());
   app.use("/api", createGateway(mock));
+  app.use("/real-api", createGateway({ mode: "real", async request() { throw new Error("Mock payment must never call a real upstream"); } }));
   app.use(((e, _req, res, _next) => {
     if (e.retryAfter) res.set("Retry-After", e.retryAfter);
     res.status(e.status ?? 500).json({ error: e.message, code: e.code ?? "SERVER_ERROR", fields: e.fields ?? {} });
@@ -221,7 +222,7 @@ test("gateway HTTP: legacy shapes, Secure HttpOnly cookie, no token leakage, rec
   let cookie = "";
   const call = async (path: string, body?: unknown, headers: Record<string, string> = {}) => {
     const r = await fetch(base + path, { method: body === undefined ? "GET" : "POST",
-      headers: { ...(body === undefined ? {} : { "Content-Type": "application/json" }), Cookie: cookie, ...headers },
+      headers: { ...(body === undefined ? {} : { "Content-Type": "application/json" }), "Idempotency-Key": `test-${path}`, Cookie: cookie, ...headers },
       body: body === undefined ? undefined : JSON.stringify(body) });
     const set = r.headers.get("set-cookie"); if (set) cookie = set.split(";")[0];
     const text = await r.text();
@@ -231,16 +232,21 @@ test("gateway HTTP: legacy shapes, Secure HttpOnly cookie, no token leakage, rec
   try {
     assert.deepEqual((await call("/health")).data, { mode: "mock", adminReachable: null });
     const catalogue = (await call("/public/packages")).data;
-    assert.equal(catalogue[0].id, "25"); assert.equal(catalogue[0].prices.quarterly, 14247);
-    for (const p of catalogue) for (const f of ["id", "tier", "modules", "employeeLimits", "comparisonHighlights", "marketingBadges"]) assert.ok(f in p);
+    assert.equal(catalogue[0].id, 25); assert.equal(catalogue[0].prices.quarterly, 14247);
+    for (const p of catalogue) for (const f of ["id", "isCustom", "features", "pricingTiers"]) assert.ok(f in p);
+    assert.ok(catalogue.some((p: { isCustom: boolean; prices: { monthly: number | null } }) => p.isCustom && p.prices.monthly === null));
     const input = orderInput();
-    const body = { ...input, packageId: "25", billingCycle: "quarterly", company: input.companyName,
-      gateway: "razorpay", industry: "Technology", country: "India", state: "West Bengal", city: "Kolkata" };
+    const body = { ...input };
     const created = await call("/orders", body);
-    assert.equal(created.r.status, 201); assert.equal(created.data.total, 16811); assert.equal(created.data.portalSession, null);
-    const paid = await call(`/orders/${created.data.orderId}/pay`, {});
+    assert.equal(created.r.status, 200); assert.equal(created.data.total, 16811); assert.equal(created.data.status, "Created");
+    assert.equal((await call("/orders", body)).data.orderId, created.data.orderId);
+    assert.equal((await call("/orders", body, { "Idempotency-Key": "" })).r.status, 400);
+    const weak = await call("/orders", { ...body, password: "no-digits" }, { "Idempotency-Key": "weak" });
+    assert.equal(weak.r.status, 400); assert.ok(weak.data.fields.password);
+    const second = await call("/orders", body, { "Idempotency-Key": "second-order-before-email-collision" });
+    const paid = await call(`/orders/${created.data.orderId}/mock-payment`, {});
     assert.equal(paid.r.status, 200); assert.equal(paid.data.status, "Paid");
-    assert.equal(paid.data.portalSession.token, "cookie-session");
+    assert.equal(paid.data.session.token, "cookie-session");
     const flags = paid.r.headers.get("set-cookie")!;
     for (const flag of ["HttpOnly", "Secure", "SameSite=Lax", "Path=/"]) assert.ok(flags.includes(flag));
     assert.equal((await call("/portal/me")).r.status, 200);
@@ -250,12 +256,26 @@ test("gateway HTTP: legacy shapes, Secure HttpOnly cookie, no token leakage, rec
     assert.ok(receipt.r.headers.get("content-security-policy")?.includes("default-src 'none'"));
     const renewal = await call("/portal/subscription/renew", {});
     assert.equal(renewal.r.status, 201);
+    const context = await call(`/portal/checkout-orders/${renewal.data.orderId}`);
+    assert.equal(context.data.packageId, 25); assert.equal(context.data.billingCycle, 1);
+    assert.ok(context.data.order.gatewayOrderId);
     const savedCookie = cookie; cookie = "";
     assert.equal((await call(`/orders/${renewal.data.orderId}`)).r.status, 401);
-    assert.equal((await call(`/orders/${renewal.data.orderId}/pay`, {})).r.status, 401);
+    assert.equal((await call(`/orders/${renewal.data.orderId}/mock-payment`, {})).r.status, 401);
     cookie = savedCookie;
-    const again = await call(`/orders/${created.data.orderId}/pay`, {});
-    assert.equal(again.data.portalSession, null); assert.equal(again.data.alreadyProcessed, true);
+    const again = await call(`/orders/${created.data.orderId}/mock-payment`, {});
+    assert.equal(again.data.session, null); assert.equal(again.data.alreadyProcessed, true);
+    const underReview = await call(`/orders/${second.data.orderId}/mock-payment`, {});
+    assert.equal(underReview.data.status, "UnderReview"); assert.equal(underReview.data.session, null);
+    const duplicate = await call("/orders", body, { "Idempotency-Key": "duplicate-email" });
+    assert.equal(duplicate.data.code, "EMAIL_EXISTS");
+    for (const path of ["/portal/dev/hrms-status", `/orders/${created.data.orderId}/pay`]) {
+      assert.equal((await fetch(base + path, { method: "POST" })).status, 404);
+    }
+    const forbiddenMock = await fetch(base.replace(/\/api$/, "/real-api") + `/orders/${created.data.orderId}/mock-payment`, {
+      method: "POST", headers: { "Idempotency-Key": "real-mode-must-reject" },
+    });
+    assert.equal(forbiddenMock.status, 403);
     const blocked = await call("/portal/users/invite", { name: "X", email: "x@b.test", role: "billing_only" }, { Origin: "https://attacker.example" });
     assert.equal(blocked.r.status, 403);
     // The unmodified trial form sends neither leadId nor contactName.

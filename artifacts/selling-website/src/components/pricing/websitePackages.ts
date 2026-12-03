@@ -1,10 +1,17 @@
-import type { Package } from '@workspace/api-client-react';
+import type { AdminPackage, Package } from '@workspace/api-client-react';
 
-export type WebsitePackage = Package & { pendingDetails?: true };
+export type WebsitePackage = Omit<Package, 'prices'> & { prices: AdminPackage['prices']; pendingDetails?: true };
 
 /** Keep unsupplied package details honest; these slots are never purchasable. */
-export function getWebsitePackages(packages: Package[]): WebsitePackage[] {
-  const visible: WebsitePackage[] = packages.filter(pkg => pkg.isPubliclyListed);
+export function getWebsitePackages(packages: AdminPackage[]): WebsitePackage[] {
+  const visible: WebsitePackage[] = packages.map(p => ({
+    id: String(p.id), name: p.name, tier: p.isCustom ? 'custom' : p.isPopular ? 'growth' : 'starter',
+    prices: p.prices,
+    modules: p.features.map(f => f.name), employeeLimits: p.maxUsers ? `Up to ${p.maxUsers} employees` : 'Custom',
+    trialDays: p.trialDays, supportLevel: p.supportLevel ?? '', isPubliclyListed: true,
+    publicDescription: p.tagline ?? '', comparisonHighlights: p.features.map(f => f.name),
+    marketingBadges: p.isPopular ? ['Most popular'] : [],
+  }));
   if (!visible.length) return visible;
   while (visible.length < 6) {
     const number = visible.length + 1;
@@ -12,7 +19,7 @@ export function getWebsitePackages(packages: Package[]): WebsitePackage[] {
       id: `pending-package-${number}`,
       name: `Package ${number}`,
       tier: 'custom',
-      prices: { monthly: 0, quarterly: 0, annual: 0 },
+      prices: { monthly: null, quarterly: null, annual: null },
       modules: [],
       employeeLimits: 'Pending',
       trialDays: 0,

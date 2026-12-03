@@ -73,7 +73,9 @@ paths:
   /orders/{orderId}/payment/verify:
     post:
       operationId: verifyGatewayPayment
-      parameters: [{ name: orderId, in: path, required: true, schema: { type: string } }]
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 1, maxLength: 100 } }
       requestBody:
         required: true
         content:
@@ -84,7 +86,32 @@ paths:
           description: Verified order with browser-safe first-payment session
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/OnlineOrder" }
+              schema: { $ref: "#/components/schemas/CheckoutPayment" }
+  /orders/{orderId}/mock-payment:
+    post:
+      operationId: mockGatewayPayment
+      description: Explicit test payment, available only when gateway mode is mock.
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 1, maxLength: 100 } }
+      responses:
+        "200":
+          description: Browser-safe payment result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CheckoutPayment" }
+        "403": { description: Mock payment is forbidden in real mode }
+  /portal/checkout-orders/{orderId}:
+    get:
+      operationId: getRenewalCheckout
+      security: [{ portalBearer: [] }]
+      parameters: [{ name: orderId, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: Own renewal's checkout context; contains no credentials
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CheckoutContext" }
   /portal/refresh-token:
     post:
       operationId: refreshGatewaySession
@@ -208,7 +235,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Package"
+                  $ref: "./admin-contract.yaml#/components/schemas/AdminPackage"
   /public/modules:
     get:
       operationId: getModules
@@ -248,7 +275,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CouponValidationInput"
+              $ref: "./admin-contract.yaml#/components/schemas/AdminCouponInput"
       responses:
         "200":
           description: Validation result
@@ -332,38 +359,21 @@ paths:
     post:
       operationId: createOrder
       tags: [orders]
-      summary: Create an order with GST computation (test-mode payment)
+      summary: Create a Razorpay order with authoritative band totals
+      parameters: [{ name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 1, maxLength: 100 } }]
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OrderInput"
+              $ref: "./admin-contract.yaml#/components/schemas/AdminOrderInput"
       responses:
-        "201":
+        "200":
           description: Order created
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/OnlineOrder"
-  /orders/{orderId}/pay:
-    post:
-      operationId: payOrder
-      tags: [orders]
-      summary: Simulate gateway payment success and generate invoice
-      parameters:
-        - name: orderId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Paid order
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/OnlineOrder"
+                $ref: "./admin-contract.yaml#/components/schemas/AdminCreatedOrder"
   /orders/{orderId}:
     get:
       operationId: getOrder
@@ -381,7 +391,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/OnlineOrder"
+                $ref: "./admin-contract.yaml#/components/schemas/AdminOrderStatus"
   /portal/login:
     post:
       operationId: loginPortal
@@ -466,20 +476,6 @@ paths:
                 items: { $ref: "#/components/schemas/PortalUser" }
         "401": { description: Missing or invalid token }
         "403": { description: Company Admin permission required }
-  /portal/dev/hrms-status:
-    post:
-      operationId: advancePortalHrmsStatus
-      tags: [portal]
-      summary: Prototype-only stand-in for BD setup; advance the current company's HRMS status
-      security: [{ portalBearer: [] }]
-      responses:
-        "200":
-          description: Updated company (Ready is terminal)
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Company" }
-        "401": { description: Missing or invalid token }
-        "403": { description: Company Admin permission required }
   /portal/users/invite:
     post:
       operationId: invitePortalUser
@@ -535,6 +531,37 @@ components:
       scheme: bearer
       description: Server-to-server only; held inside gateway sessions.
   schemas:
+    CheckoutPrefill:
+      type: object
+      required: [name, email, contact]
+      properties:
+        name: { type: string }
+        email: { type: string }
+        contact: { type: string }
+    CheckoutContext:
+      type: object
+      required: [order, packageId, billingCycle, employeeCount, prefill]
+      properties:
+        order: { $ref: "./admin-contract.yaml#/components/schemas/AdminCreatedOrder" }
+        packageId: { type: integer }
+        billingCycle: { $ref: "./admin-contract.yaml#/components/schemas/AdminCycle" }
+        employeeCount: { type: integer }
+        prefill: { $ref: "#/components/schemas/CheckoutPrefill" }
+    CheckoutPayment:
+      description: Admin payment result with server-held credentials replaced by safe account metadata.
+      type: object
+      required: [orderId, status, companyId, invoiceNumber, invoiceUrl, alreadyProcessed, session]
+      properties:
+        orderId: { type: string }
+        status: { type: string, enum: [Created, Paid, Failed, Expired, UnderReview] }
+        companyId: { type: [string, "null"] }
+        invoiceNumber: { type: [string, "null"] }
+        invoiceUrl: { type: [string, "null"] }
+        alreadyProcessed: { type: boolean }
+        session:
+          anyOf:
+            - $ref: "#/components/schemas/PortalSession"
+            - type: "null"
     HealthStatus:
       type: object
       properties:

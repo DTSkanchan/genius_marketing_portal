@@ -6,6 +6,7 @@ export interface CallOptions {
   body?: unknown;
   accessToken?: string;
   idempotencyKey?: string;
+  retry?: boolean;
 }
 export interface AdminReply<T> { data: T; requestId: string; status: number }
 export interface AdminAdapter {
