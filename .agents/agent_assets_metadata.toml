@@ -309,3 +309,17 @@ mtime_ms = 1796370881913
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/2b0396b7-d39d-4638-abcf-7dfbc34c775c/70912071-1d01-405d-8bfe-4e79c3a510ed"
 storage_version_token = "1796370883930521"
 content_type = "text/html"
+
+[[outputs]]
+id = "56OybRb9cCzoU9WFa5Q3D"
+uri = "file://generated-artifacts/real-s2-s4-part1-report.html"
+type = "html"
+title = "Real-mode verification Part 1 — final report"
+description = "Complete HTTP/request-ID register, pricing matrix, Pass/Blocked results, and the2 lead IDs/3 pending demo IDs created."
+logical_id = "3d32930a-91f4-42c4-86cb-faf4e90797ce"
+content_hash = "sha256:11e8f3c6952e0329f15b0c0c8fec8771814e9dca53b988e637a6347a0def92a2"
+size = 12666
+mtime_ms = 1796379806369
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/3d32930a-91f4-42c4-86cb-faf4e90797ce/0d30ef5c-d248-442e-81d3-6bfed6e1a532"
+storage_version_token = "1796379847868795"
+content_type = "text/html"
