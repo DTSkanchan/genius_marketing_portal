@@ -22,8 +22,8 @@ export const GetFormLookupsResponse = zod.object({
   "countries": zod.array(zod.object({
   "id": zod.number(),
   "name": zod.string(),
-  "code": zod.string(),
-  "phoneCode": zod.string()
+  "code": zod.string().nullable(),
+  "phoneCode": zod.string().nullable()
 }))
 })
 
@@ -337,8 +337,8 @@ export const AdminLookupsResponse = zod.object({
   "countries": zod.array(zod.object({
   "id": zod.number(),
   "name": zod.string(),
-  "code": zod.string(),
-  "phoneCode": zod.string()
+  "code": zod.string().nullable(),
+  "phoneCode": zod.string().nullable()
 }))
 })
 

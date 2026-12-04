@@ -1,0 +1,75 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import express from "express";
+import { once } from "node:events";
+import type { AddressInfo } from "node:net";
+import { RealAdminAdapter } from "./real";
+import { MockAdminAdapter } from "./mock";
+import { AdminFault } from "./protocol";
+import { createGateway } from "../routes/gateway";
+
+const fixture = () => ({
+  industries: [{ id: 1, name: "IT Services" }],
+  countries: [
+    { id: 1, name: "India", code: "IN", phoneCode: "+91" },
+    { id: 2, name: "Country without metadata", code: null, phoneCode: null },
+  ],
+});
+const adapter = (body: unknown) => new RealAdminAdapter({
+  baseUrl: "https://admin.example.test/api/WebsiteCustomerPortal", apiKey: "fixture-key",
+  fetch: async () => Response.json(body),
+});
+
+test("real lookups: required nullable country metadata survives adapter and gateway unchanged", async () => {
+  const body = fixture();
+  const real = adapter(body);
+  assert.deepEqual((await real.request("GET", "/public/lookups")).data, body);
+  const app = express();
+  app.use("/api", createGateway(real));
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  try {
+    const response = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/api/public/lookups`);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), body);
+  } finally {
+    server.closeAllConnections();
+    await new Promise<void>(resolve => server.close(() => resolve()));
+  }
+});
+
+test("real lookups: missing keys, wrong types and malformed industry/country identity still fail closed without retries", async () => {
+  const changes = [
+    (b: any) => { delete b.countries[1].code; },
+    (b: any) => { delete b.countries[1].phoneCode; },
+    (b: any) => { b.countries[1].code = 44; },
+    (b: any) => { b.countries[1].phoneCode = 44; },
+    (b: any) => { b.countries[1].id = null; },
+    (b: any) => { b.countries[1].id = 1.5; },
+    (b: any) => { b.countries[1].name = null; },
+    (b: any) => { b.industries[0].name = null; },
+    (b: any) => { b.industries = null; },
+    (b: any) => { b.countries = null; },
+  ];
+  for (const change of changes) {
+    const body = fixture(); change(body);
+    let calls = 0;
+    const real = new RealAdminAdapter({
+      baseUrl: "https://admin.example.test/api/WebsiteCustomerPortal", apiKey: "fixture-key",
+      fetch: async () => { calls++; return Response.json(body); },
+    });
+    await assert.rejects(real.request("GET", "/public/lookups"), error => error instanceof AdminFault && error.status === 502);
+    assert.equal(calls, 1);
+  }
+});
+
+test("mock lookups: countries and dependent states/cities retain their contract", async () => {
+  const mock = new MockAdminAdapter();
+  const result = await mock.request<ReturnType<typeof fixture>>("GET", "/public/lookups");
+  const india = result.data.countries.find(country => country.code === "IN")!;
+  assert.ok(india);
+  const states = await mock.request<{ id: number; name: string }[]>("GET", `/public/lookups/states?countryId=${india.id}`);
+  assert.ok(states.data.length > 0);
+  const cities = await mock.request<{ id: number; name: string }[]>("GET", `/public/lookups/cities?stateId=${states.data[0].id}`);
+  assert.ok(cities.data.length > 0);
+});

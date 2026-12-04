@@ -5,6 +5,26 @@ import type { AdminError } from "@workspace/api-zod";
 
 const codes = new Set(["VALIDATION", "NOT_PURCHASABLE", "OTP_INVALID", "OTP_EXPIRED", "PAYMENT_INVALID",
   "UNAUTHORIZED", "AUTH_FAILED", "FORBIDDEN", "NOT_FOUND", "EMAIL_EXISTS", "SLOT_TAKEN", "RATE_LIMIT", "SERVER_ERROR"]);
+
+// Lookup diagnostics contain only counts/types, never values, headers or the configured host.
+function lookupShape(value: unknown) {
+  const record = value && typeof value === "object" ? value as Record<string, unknown> : {};
+  return Object.fromEntries(["industries", "countries"].map(key => {
+    const rows = record[key];
+    if (!Array.isArray(rows)) return [key, { type: rows === null ? "null" : typeof rows }];
+    const fields = key === "industries" ? ["id", "name"] : ["id", "name", "code", "phoneCode"];
+    return [key, { count: rows.length, fieldTypes: Object.fromEntries(fields.map(field => {
+      const counts: Record<string, number> = {};
+      for (const row of rows) {
+        const item = row && typeof row === "object" ? row[field] : undefined;
+        const type = item === null ? "null" : typeof item;
+        counts[type] = (counts[type] ?? 0) + 1;
+      }
+      return [field, counts];
+    })) }];
+  }));
+}
+
 export class RealAdminAdapter implements AdminAdapter {
   readonly mode = "real" as const;
   constructor(private config: { baseUrl: string; apiKey: string; timeoutMs?: number; fetch?: typeof fetch }) {}
@@ -64,6 +84,16 @@ export class RealAdminAdapter implements AdminAdapter {
         try { value = response.headers.get("content-type")?.includes("text/html") ? text : JSON.parse(text); }
         catch { throw new AdminFault(502, "SERVER_ERROR", "The service returned an invalid response.", {}, requestId); }
         const parsed = spec.output.safeParse(value);
+        if (path === "/public/lookups") {
+          logger.info({
+            requestId, method, upstreamUrl: "[ADMIN_BASE_URL]/public/lookups", upstreamStatus: response.status,
+            attempt: attempt + 1, maxAttempts: retryable ? 2 : 1, bodyShape: lookupShape(value),
+            responseValidation: parsed.success ? "passed" : "failed",
+            validationIssues: parsed.success ? [] : parsed.error?.issues.map(issue => ({
+              path: issue.path.join("."), message: issue.message,
+            })),
+          }, "Admin lookup response validated");
+        }
         if (!parsed.success) throw new AdminFault(502, "SERVER_ERROR", "The service returned an invalid response.", {}, requestId);
         try { wholeNumbers(parsed.data); }
         catch { throw new AdminFault(502, "SERVER_ERROR", "The service returned invalid amounts or identifiers.", {}, requestId); }

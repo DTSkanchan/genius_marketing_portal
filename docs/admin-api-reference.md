@@ -129,6 +129,8 @@ Errors: `400 VALIDATION` (malformed body, empty code), `429 RATE_LIMIT`.
 Only active, non-deleted rows are returned, ordered by sort order then name. An unknown parent id gives `[]`. These ids are what A5/A9 accept
 (`industryId`, `countryId`, `stateId`, `cityId`); A9 rejects an id that does not exist, a state that is not in the given country, or a city that is not in the given state.
 
+**Country metadata clarification (verified against real A23, 2026-12-04):** the India example above does not describe every country's metadata. `code` and `phoneCode` are required response keys but may be `null` when absent from the country master. The observed response had 66 countries, including two with both fields null. Preserve those rows and null values; do not invent codes or discard countries. `id` and `name` remain required and non-null, and non-null codes must be strings. This clarifies an omission in the example, rather than changing country IDs or the lookup envelope.
+
 ---
 
 ## 3. Leads, demo and trial (API key)

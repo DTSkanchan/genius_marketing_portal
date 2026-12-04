@@ -738,8 +738,10 @@ export interface AdminCouponResult {
 export interface AdminCountry {
   id: number;
   name: string;
-  code: string;
-  phoneCode: string;
+  /** @nullable */
+  code: string | null;
+  /** @nullable */
+  phoneCode: string | null;
 }
 
 export interface AdminLookups {

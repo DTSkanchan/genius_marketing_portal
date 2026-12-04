@@ -318,7 +318,7 @@ components:
     AdminCountry:
       type: object
       required: [id, name, code, phoneCode]
-      properties: { id: { type: integer }, name: { type: string }, code: { type: string }, phoneCode: { type: string } }
+      properties: { id: { type: integer }, name: { type: string }, code: { type: [string, "null"] }, phoneCode: { type: [string, "null"] } }
     AdminLookups:
       type: object
       required: [industries, countries]
