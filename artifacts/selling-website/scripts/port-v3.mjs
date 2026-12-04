@@ -208,6 +208,7 @@ const HOME = {
   props: {
     contactForm: 'onSubmit={handlers.onContactSubmit}',
     phone: 'required',
+    company: 'required',
   },
   replace: [
     { match: (n) => n.tagName === 'li' && parentHas(n, 'marquee-track'), jsx: (n, i) => (i === 0 ? '{V3_CLIENT_NAMES.map((name) => (<li key={name}><span className="wordmark">{name}</span></li>))}' : '') },

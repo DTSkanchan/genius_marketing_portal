@@ -1,8 +1,9 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import {
-  useCreateDemoRequest, useCreateLead, useGetDemoAvailability, type DemoSlot,
+  useCreateDemoRequest, useCreateLead, useGetDemoAvailability, type AdminSlot,
 } from '@workspace/api-client-react';
 import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
+import { leadAttribution, publicFormError } from '@/lib/public-forms';
 
 /*
  * Port of the BookDemo.html step script (same ids, classes, go(), validation and `err`/`sel`/`show`/`on`
@@ -18,6 +19,7 @@ const calendarDate = (d: Date) => Object.fromEntries(new Intl.DateTimeFormat('en
 const timeLabel = (d: Date) => d.toLocaleTimeString('en-US', { timeZone, hour: 'numeric', minute: '2-digit' });
 const modeOf = (text: string) => /phone call/i.test(text)
   ? null : /on-?site/i.test(text) ? 'onsite' : 'online';
+type OfferedSlot = AdminSlot & { bdUserId: string };
 
 export function useDemoV3Runtime(rootRef: RefObject<HTMLElement | null>) {
   const { data: availability, isLoading, isError } = useGetDemoAvailability();
@@ -27,7 +29,7 @@ export function useDemoV3Runtime(rootRef: RefObject<HTMLElement | null>) {
   const booking = useRef<{
     leadId: string | null;
     busy: boolean;
-    selected: Array<DemoSlot & { label: string }>;
+    selected: Array<OfferedSlot & { label: string }>;
   }>({ leadId: null, busy: false, selected: [] });
   api.current = { createLead: createLead.mutate, createDemo: createDemo.mutate };
 
@@ -49,6 +51,17 @@ export function useDemoV3Runtime(rootRef: RefObject<HTMLElement | null>) {
     // already-created lead or the user's selected slots when it does.
     const state = booking.current;
     const selected = state.selected;
+    let leadError = root.querySelector<HTMLElement>('#leaderr');
+    if (!leadError) {
+      leadError = document.createElement('p');
+      leadError.id = 'leaderr'; leadError.className = 'note'; leadError.setAttribute('role', 'alert');
+      $('s1').appendChild(leadError);
+    }
+    const unsupported = $<HTMLSelectElement>('mode').querySelector('option:last-child');
+    if (unsupported && /phone call/i.test(unsupported.textContent ?? '')) {
+      (unsupported as HTMLOptionElement).disabled = true; (unsupported as HTMLOptionElement).hidden = true;
+    }
+    $('s2').querySelector('.sub')!.textContent = 'Choose 2 or 3 available slots (IST). Our team will confirm one.';
 
     on($('s1'), 'submit', (e) => {
       e.preventDefault();
@@ -65,15 +78,16 @@ export function useDemoV3Runtime(rootRef: RefObject<HTMLElement | null>) {
       modeInput.setCustomValidity(mode ? '' : 'Phone-call demos are not supported by booking yet. Choose Online or On-site.');
       if (!mode) { modeInput.reportValidity(); return; }
       state.busy = true;
+      leadError!.textContent = '';
       api.current.createLead(
-        { data: { contactName: $<HTMLInputElement>('name').value.trim(), company: $<HTMLInputElement>('company').value.trim(), email: $<HTMLInputElement>('email').value.trim(), phone: $<HTMLInputElement>('phone').value.trim(), entryPoint: 'Demo Booking' } },
+        { data: { ...leadAttribution(), contactName: $<HTMLInputElement>('name').value.trim(), company: $<HTMLInputElement>('company').value.trim(), email: $<HTMLInputElement>('email').value.trim(), phone: $<HTMLInputElement>('phone').value.trim(), entryPoint: 'Demo Booking' } },
         {
           onSuccess: (lead) => {
             state.leadId = lead.leadId;
             trackAnalyticsEvent('demo_lead_submitted', { theme: analyticsTheme(null), location: 'demo_form', mode });
             go(1);
           },
-          onError: () => { $('name').classList.add('err'); },
+          onError: (error) => { leadError!.textContent = publicFormError(error); },
           onSettled: () => { state.busy = false; },
         },
       );
@@ -82,10 +96,13 @@ export function useDemoV3Runtime(rootRef: RefObject<HTMLElement | null>) {
     on($('mode'), 'change', () => $<HTMLSelectElement>('mode').setCustomValidity(''));
 
     // Days and slots from Admin availability (same `.day` / `.slot` chip markup as the design).
-    const slots = (availability ?? []).flatMap((a) => a.availableSlots)
+    const slots = (availability ?? []).flatMap((a) => a.slots.map(s => ({ ...s, bdUserId: a.bdUserId })))
       .filter((s, i, all) => all.findIndex((x) => x.start === s.start) === i)
       .sort((a, b) => a.start.localeCompare(b.start));
-    const byDay = new Map<string, { date: Date; slots: DemoSlot[] }>();
+    // Remove choices withdrawn by Admin on refetch; never allow a stale selection to submit.
+    const fresh = selected.filter(s => slots.some(v => v.start === s.start && v.end === s.end && v.bdUserId === s.bdUserId));
+    selected.splice(0, selected.length, ...fresh);
+    const byDay = new Map<string, { date: Date; slots: OfferedSlot[] }>();
     slots.forEach((s) => {
       const d = new Date(s.start);
       const k = dayKey(d);
@@ -99,7 +116,7 @@ export function useDemoV3Runtime(rootRef: RefObject<HTMLElement | null>) {
     $('pickerr').textContent = isError ? 'Could not load available times. Please reload and try again.'
       : isLoading ? 'Loading available times…' : slots.length ? '' : 'No demo slots are available. Please contact us.';
 
-    function renderSlots(list: DemoSlot[], dayLabel: string) {
+    function renderSlots(list: OfferedSlot[], dayLabel: string) {
       slotsEl.innerHTML = '';
       list.forEach((s) => {
         const t = timeLabel(new Date(s.start));
@@ -108,7 +125,7 @@ export function useDemoV3Runtime(rootRef: RefObject<HTMLElement | null>) {
         b.onclick = () => {
           const i = selected.findIndex((x) => x.start === s.start);
           if (i > -1) { selected.splice(i, 1); b.classList.remove('sel'); }
-          else if (selected.length < 3) { selected.push({ start: s.start, end: s.end, label: `${dayLabel} · ${t}` }); b.classList.add('sel'); }
+          else if (selected.length < 3) { selected.push({ ...s, label: `${dayLabel} · ${t}` }); b.classList.add('sel'); }
           else { $('pickerr').textContent = 'You can choose up to 3 time slots.'; return; }
           $('pickerr').textContent = '';
         };
@@ -131,21 +148,23 @@ export function useDemoV3Runtime(rootRef: RefObject<HTMLElement | null>) {
     confirm.onclick = () => {
       if (state.busy) return;
       if (!state.leadId) { go(0); return; }
-      if (selected.length < 2) { $('pickerr').textContent = 'Please choose 2 to 3 time slots.'; return; }
+      if (selected.length < 2 || selected.length > 3) { $('pickerr').textContent = 'Please choose 2 to 3 time slots.'; return; }
       $('pickerr').textContent = '';
       state.busy = true;
       const modeText = $<HTMLSelectElement>('mode').value;
       const mode = modeOf(modeText);
       if (!mode) { state.busy = false; go(0); return; }
       api.current.createDemo(
-        { data: { leadId: state.leadId, preferredSlots: selected.map(({ start, end }) => ({ start, end })), mode, aiAssisted: false } },
+        { data: { leadId: state.leadId, preferredSlots: selected.map(({ start, end, bdUserId }) => ({ start, end, bdUserId })), mode } },
         {
           onSuccess: () => {
             trackAnalyticsEvent('demo_booked', { theme: analyticsTheme(null), location: 'demo_booking', mode });
             $('summary').innerHTML = `<div><span>Name</span><b>${esc($<HTMLInputElement>('name').value)}</b></div><div><span>Company</span><b>${esc($<HTMLInputElement>('company').value)}</b></div><div><span>When</span><b>${selected.map((s) => esc(s.label)).join('<br>')}</b></div><div><span>Mode</span><b>${esc(modeText)}</b></div>`;
+            $('s3').querySelector('h2')!.textContent = 'Request received';
+            $('s3').querySelector('.sub')!.textContent = 'Request received. Our team will confirm one of your slots.';
             go(2);
           },
-          onError: () => { $('pickerr').textContent = 'Could not book the demo. Please try again.'; },
+          onError: error => { $('pickerr').textContent = publicFormError(error); },
           onSettled: () => { state.busy = false; },
         },
       );

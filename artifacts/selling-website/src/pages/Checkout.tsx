@@ -128,6 +128,9 @@ export default function Checkout() {
     } finally { setBusy('idle'); }
   }
   function accept(data: CheckoutPayment | AdminOrderStatus) {
+    if (data.status === 'Paid' && result?.status !== 'Paid') {
+      trackAnalyticsEvent('payment_success', { package_id: context?.packageId ?? '', billing_cycle: String(context?.billingCycle ?? '') });
+    }
     setResult(data);
     if (data.status === 'Paid' || data.status === 'UnderReview') {
       store(null); setMessage(''); setError(''); setUncertain(false);

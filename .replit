@@ -25,4 +25,4 @@ channel = "stable-25_05"
 [userenv]
 
 [userenv.shared]
-ADMIN_MODE = "mock"
+ADMIN_MODE = "real"

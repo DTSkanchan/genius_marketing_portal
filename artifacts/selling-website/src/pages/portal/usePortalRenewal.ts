@@ -7,6 +7,7 @@ import { openRazorpay } from '@/lib/checkout/razorpay';
 import { verifyAndRecover } from '@/lib/checkout/recovery';
 import { inr } from '@/lib/checkout/pricing';
 import { errMessage, useLogoutOn401 } from './portalAuth';
+import { trackAnalyticsEvent } from '@/lib/tracking';
 
 /** Renewal uses the same gateway, SDK and recovery functions as public checkout.
  * Never saves a session: renewal verification cannot replace the signed-in user. */
@@ -28,6 +29,7 @@ export function usePortalRenewal(account: AdminAccount | undefined, refresh: () 
     if (abort.current.signal.aborted) return;
     if (!result) { setUncertain(true); setMessage('Payment confirmation is pending. Do not pay again. Check status or contact support.'); return; }
     if (result.status === 'Paid') {
+      if (!terminal) trackAnalyticsEvent('payment_success', { location: 'portal_renewal' });
       setUncertain(false); setTerminal(true); setMessage('Payment received. Your subscription has been renewed.');
       await refresh();
     } else if (result.status === 'UnderReview') {

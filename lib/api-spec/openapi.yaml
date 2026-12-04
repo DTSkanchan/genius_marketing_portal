@@ -249,7 +249,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/ModuleContent"
+                  $ref: "./admin-contract.yaml#/components/schemas/AdminModule"
   /public/demo-availability:
     get:
       operationId: getDemoAvailability
@@ -264,7 +264,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/BdAvailability"
+                  $ref: "./admin-contract.yaml#/components/schemas/AdminAvailability"
   /public/coupons/validate:
     post:
       operationId: validateCoupon
@@ -293,14 +293,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/LeadInput"
+              $ref: "./admin-contract.yaml#/components/schemas/AdminLeadInput"
       responses:
-        "201":
-          description: Lead created
+        "200":
+          description: Created or existing lead; both are successful
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Lead"
+                $ref: "./admin-contract.yaml#/components/schemas/AdminLeadResult"
   /demo-requests:
     post:
       operationId: createDemoRequest
@@ -311,14 +311,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DemoRequestInput"
+              $ref: "./admin-contract.yaml#/components/schemas/AdminDemoInput"
       responses:
-        "201":
+        "200":
           description: Demo request created
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/DemoRequest"
+                $ref: "./admin-contract.yaml#/components/schemas/AdminDemoResult"
   /trial-requests:
     post:
       operationId: createTrialRequest
@@ -329,32 +329,32 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TrialRequestInput"
+              $ref: "./admin-contract.yaml#/components/schemas/AdminTrialInput"
       responses:
-        "201":
+        "200":
           description: Trial request created
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TrialRequest"
+                $ref: "./admin-contract.yaml#/components/schemas/AdminTrialResult"
   /trial-requests/verify-otp:
     post:
       operationId: verifyTrialOtp
       tags: [trial]
-      summary: Verify mobile OTP for a trial signup (mocked, accepts 123456)
+      summary: Verify trial OTP; successful verification remains pending BD review
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OtpVerificationInput"
+              $ref: "./admin-contract.yaml#/components/schemas/AdminOtpInput"
       responses:
         "200":
           description: Verification result
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/OtpVerificationResult"
+                $ref: "./admin-contract.yaml#/components/schemas/AdminOtpResult"
   /orders:
     post:
       operationId: createOrder
@@ -506,14 +506,34 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TrackEventInput"
+              $ref: "./admin-contract.yaml#/components/schemas/AdminTrackInput"
       responses:
         "202":
           description: Accepted
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TrackAck"
+                $ref: "./admin-contract.yaml#/components/schemas/AdminTrackResult"
+  /mock/newsletter:
+    post:
+      operationId: subscribeMockNewsletter
+      summary: MOCK ONLY email newsletter; no Admin endpoint exists
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewsletterInput" }
+      responses:
+        "200":
+          description: Mock acknowledgement only; no email delivery
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [accepted, mock]
+                properties:
+                  accepted: { type: boolean }
+                  mock: { type: boolean }
 components:
   securitySchemes:
     portalBearer:
@@ -531,6 +551,11 @@ components:
       scheme: bearer
       description: Server-to-server only; held inside gateway sessions.
   schemas:
+    NewsletterInput:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$', maxLength: 100 }
     CheckoutPrefill:
       type: object
       required: [name, email, contact]

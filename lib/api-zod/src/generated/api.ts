@@ -933,16 +933,11 @@ export const GetPackagesResponse = zod.array(GetPackagesResponseItem)
  * @summary Module showcase content
  */
 export const GetModulesResponseItem = zod.object({
-  "id": zod.string(),
+  "id": zod.number(),
   "name": zod.string(),
-  "tagline": zod.string(),
-  "description": zod.string(),
-  "features": zod.array(zod.object({
-  "title": zod.string(),
-  "description": zod.string()
-})),
-  "personas": zod.array(zod.string()),
-  "isUsp": zod.boolean()
+  "icon": zod.string().nullable(),
+  "description": zod.string().nullable(),
+  "packageIds": zod.array(zod.number())
 })
 export const GetModulesResponse = zod.array(GetModulesResponseItem)
 
@@ -951,8 +946,9 @@ export const GetModulesResponse = zod.array(GetModulesResponseItem)
  * @summary Open BD demo slots (from Admin)
  */
 export const GetDemoAvailabilityResponseItem = zod.object({
-  "bdOwnerId": zod.string(),
-  "availableSlots": zod.array(zod.object({
+  "bdUserId": zod.string().uuid(),
+  "bdName": zod.string(),
+  "slots": zod.array(zod.object({
   "start": zod.string(),
   "end": zod.string()
 }))
@@ -983,96 +979,156 @@ export const ValidateCouponResponse = zod.object({
 /**
  * @summary Create a lead from any entry point (forwarded to Admin)
  */
+export const createLeadBodyCompanyMax = 200;
+
+export const createLeadBodyContactNameMax = 100;
+
+export const createLeadBodyEmailMax = 100;
+
+
+export const createLeadBodyEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+export const createLeadBodyPhoneMax = 30;
+
+export const createLeadBodyEntryPointMax = 100;
+
+export const createLeadBodyEmployeeCountMax = 1000000;
+
+export const createLeadBodyInterestMax = 300;
+
+export const createLeadBodyNotesMax = 4000;
+
+export const createLeadBodyUtmSourceMax = 200;
+
+export const createLeadBodyUtmMediumMax = 200;
+
+export const createLeadBodyUtmCampaignMax = 200;
+
+export const createLeadBodyUtmTermMax = 200;
+
+export const createLeadBodyUtmContentMax = 200;
+
+export const createLeadBodyReferrerMax = 500;
+
+export const createLeadBodyPackageInterestMax = 100;
+
+
+
 export const CreateLeadBody = zod.object({
-  "company": zod.string(),
-  "contactName": zod.string(),
-  "email": zod.string(),
-  "phone": zod.string(),
-  "country": zod.string().optional(),
-  "state": zod.string().optional(),
-  "city": zod.string().optional(),
-  "industry": zod.string().optional(),
-  "employeeCount": zod.number().nullish(),
-  "entryPoint": zod.string(),
-  "interestModule": zod.string().optional(),
-  "notes": zod.string().optional(),
-  "visitorScore": zod.number().nullish(),
-  "hotLeadTriggers": zod.array(zod.string()).optional(),
-  "pageJourney": zod.array(zod.string()).optional(),
-  "utmSource": zod.string().optional(),
-  "utmMedium": zod.string().optional(),
-  "utmCampaign": zod.string().optional()
+  "company": zod.string().min(1).max(createLeadBodyCompanyMax),
+  "contactName": zod.string().min(1).max(createLeadBodyContactNameMax),
+  "email": zod.string().max(createLeadBodyEmailMax).regex(createLeadBodyEmailRegExp),
+  "phone": zod.string().min(1).max(createLeadBodyPhoneMax),
+  "entryPoint": zod.string().max(createLeadBodyEntryPointMax).nullish(),
+  "countryId": zod.number().nullish(),
+  "stateId": zod.number().nullish(),
+  "cityId": zod.number().nullish(),
+  "industryId": zod.number().nullish(),
+  "employeeCount": zod.number().min(1).max(createLeadBodyEmployeeCountMax).nullish(),
+  "interest": zod.string().max(createLeadBodyInterestMax).nullish(),
+  "notes": zod.string().max(createLeadBodyNotesMax).nullish(),
+  "utmSource": zod.string().max(createLeadBodyUtmSourceMax).nullish(),
+  "utmMedium": zod.string().max(createLeadBodyUtmMediumMax).nullish(),
+  "utmCampaign": zod.string().max(createLeadBodyUtmCampaignMax).nullish(),
+  "utmTerm": zod.string().max(createLeadBodyUtmTermMax).nullish(),
+  "utmContent": zod.string().max(createLeadBodyUtmContentMax).nullish(),
+  "referrer": zod.string().max(createLeadBodyReferrerMax).nullish(),
+  "packageInterest": zod.string().max(createLeadBodyPackageInterestMax).nullish()
 })
 
 export const CreateLeadResponse = zod.object({
-  "leadId": zod.string(),
-  "status": zod.string(),
-  "createdAt": zod.string()
+  "leadId": zod.string().uuid(),
+  "status": zod.enum(['New', 'Contacted', 'Scheduled']),
+  "createdAt": zod.string(),
+  "isExisting": zod.boolean()
 })
 
 
 /**
  * @summary Submit preferred demo slots (Pending Confirmation in Admin)
  */
+export const createDemoRequestBodyModeRegExp = new RegExp('^([Oo][Nn][Ll][Ii][Nn][Ee]|[Oo][Nn][Ss][Ii][Tt][Ee])$');
+export const createDemoRequestBodyPreferredSlotsItemStartRegExp = new RegExp('(Z|[+-]\\d{2}:\\d{2})$');
+export const createDemoRequestBodyPreferredSlotsItemEndRegExp = new RegExp('(Z|[+-]\\d{2}:\\d{2})$');
+export const createDemoRequestBodyPreferredSlotsMin = 2;
+export const createDemoRequestBodyPreferredSlotsMax = 3;
+
+
+
 export const CreateDemoRequestBody = zod.object({
-  "leadId": zod.string(),
+  "leadId": zod.string().uuid(),
+  "mode": zod.string().regex(createDemoRequestBodyModeRegExp),
   "preferredSlots": zod.array(zod.object({
-  "start": zod.string(),
-  "end": zod.string()
-})),
-  "mode": zod.enum(['online', 'onsite']),
-  "aiAssisted": zod.boolean()
+  "start": zod.string().regex(createDemoRequestBodyPreferredSlotsItemStartRegExp),
+  "end": zod.string().regex(createDemoRequestBodyPreferredSlotsItemEndRegExp).optional(),
+  "bdUserId": zod.string().uuid().optional()
+})).min(createDemoRequestBodyPreferredSlotsMin).max(createDemoRequestBodyPreferredSlotsMax)
 })
 
 export const CreateDemoRequestResponse = zod.object({
-  "demoRequestId": zod.string(),
-  "leadId": zod.string(),
-  "status": zod.string(),
-  "preferredSlots": zod.array(zod.object({
+  "demoRequestId": zod.string().uuid(),
+  "status": zod.enum(['Pending Confirmation']),
+  "mode": zod.string(),
+  "slots": zod.array(zod.object({
   "start": zod.string(),
   "end": zod.string()
-})),
-  "createdAt": zod.string()
+}))
 })
 
 
 /**
  * @summary Trial signup pushed to Admin BD pipeline
  */
+export const createTrialRequestBodyEmailMax = 100;
+
+
+export const createTrialRequestBodyEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+export const createTrialRequestBodyMobileMax = 30;
+
+export const createTrialRequestBodyCompanyNameMax = 200;
+
+export const createTrialRequestBodyCompanySizeMax = 1000000;
+
+export const createTrialRequestBodyModulesRequestedMax = 1000;
+
+export const createTrialRequestBodyTrialDaysMax = 90;
+
+
+
 export const CreateTrialRequestBody = zod.object({
-  "leadId": zod.string().optional(),
-  "email": zod.string(),
-  "mobile": zod.string(),
-  "companyName": zod.string().optional(),
-  "companySize": zod.string(),
-  "industry": zod.string(),
-  "modulesRequested": zod.array(zod.string()),
-  "trialDays": zod.number().nullish()
+  "leadId": zod.string().uuid(),
+  "email": zod.string().max(createTrialRequestBodyEmailMax).regex(createTrialRequestBodyEmailRegExp),
+  "mobile": zod.string().min(1).max(createTrialRequestBodyMobileMax),
+  "companyName": zod.string().min(1).max(createTrialRequestBodyCompanyNameMax),
+  "companySize": zod.number().min(1).max(createTrialRequestBodyCompanySizeMax).nullish(),
+  "industryId": zod.number().nullish(),
+  "modulesRequested": zod.string().max(createTrialRequestBodyModulesRequestedMax).nullish(),
+  "trialDays": zod.number().min(1).max(createTrialRequestBodyTrialDaysMax)
 })
 
 export const CreateTrialRequestResponse = zod.object({
-  "trialRequestId": zod.string(),
-  "email": zod.string(),
+  "trialRequestId": zod.string().uuid(),
   "otpVerified": zod.boolean(),
-  "sandboxUrl": zod.string().nullish(),
-  "provisioningStatus": zod.string(),
-  "trialDays": zod.number(),
-  "createdAt": zod.string()
+  "provisioningStatus": zod.string()
 })
 
 
 /**
- * @summary Verify mobile OTP for a trial signup (mocked, accepts 123456)
+ * @summary Verify trial OTP; successful verification remains pending BD review
  */
+export const verifyTrialOtpBodyOtpMin = 4;
+export const verifyTrialOtpBodyOtpMax = 10;
+
+
+
 export const VerifyTrialOtpBody = zod.object({
-  "trialRequestId": zod.string(),
-  "otp": zod.string()
+  "trialRequestId": zod.string().uuid(),
+  "otp": zod.string().min(verifyTrialOtpBodyOtpMin).max(verifyTrialOtpBodyOtpMax)
 })
 
 export const VerifyTrialOtpResponse = zod.object({
+  "trialRequestId": zod.string().uuid(),
   "verified": zod.boolean(),
-  "provisioningStatus": zod.string(),
-  "sandboxUrl": zod.string().nullish()
+  "provisioningStatus": zod.string()
 })
 
 
@@ -1325,45 +1381,54 @@ export const InvitePortalUserResponse = zod.object({
 /**
  * @summary Record a visitor tracking event (fire-and-forget)
  */
-export const trackEventBodyLocationMax = 80;
+export const trackEventBodySessionIdMax = 100;
 
-export const trackEventBodyOutcomeMax = 80;
+export const trackEventBodyEventTypeMax = 60;
 
-export const trackEventBodyModeMax = 40;
+export const trackEventBodyPageMax = 300;
 
-export const trackEventBodyCompanySizeMax = 40;
+export const trackEventBodyUtmSourceMax = 200;
 
-export const trackEventBodyIndustryMax = 80;
+export const trackEventBodyUtmMediumMax = 200;
 
-export const trackEventBodyPackageIdMax = 80;
+export const trackEventBodyUtmCampaignMax = 200;
 
-export const trackEventBodyBillingCycleMax = 40;
+export const trackEventBodyBillingCycleMax = 20;
 
 
 
 export const TrackEventBody = zod.object({
-  "sessionId": zod.string(),
-  "eventType": zod.string(),
-  "page": zod.string(),
-  "module": zod.string().optional(),
-  "scrollDepth": zod.number().nullish(),
-  "utmSource": zod.string().optional(),
-  "utmMedium": zod.string().optional(),
-  "utmCampaign": zod.string().optional(),
-  "theme": zod.enum(['prism', 'kaleido', 'human', 'chooser']).optional(),
-  "variant": zod.enum(['prism', 'kaleido', 'human']).optional(),
-  "previousVariant": zod.enum(['prism', 'kaleido', 'human', 'chooser']).optional(),
-  "location": zod.string().max(trackEventBodyLocationMax).optional(),
-  "outcome": zod.string().max(trackEventBodyOutcomeMax).optional(),
-  "mode": zod.string().max(trackEventBodyModeMax).optional(),
-  "companySize": zod.string().max(trackEventBodyCompanySizeMax).optional(),
-  "industry": zod.string().max(trackEventBodyIndustryMax).optional(),
-  "packageId": zod.string().max(trackEventBodyPackageIdMax).optional(),
-  "billingCycle": zod.string().max(trackEventBodyBillingCycleMax).optional()
+  "sessionId": zod.string().min(1).max(trackEventBodySessionIdMax),
+  "eventType": zod.string().min(1).max(trackEventBodyEventTypeMax),
+  "page": zod.string().max(trackEventBodyPageMax).nullish(),
+  "utmSource": zod.string().max(trackEventBodyUtmSourceMax).nullish(),
+  "utmMedium": zod.string().max(trackEventBodyUtmMediumMax).nullish(),
+  "utmCampaign": zod.string().max(trackEventBodyUtmCampaignMax).nullish(),
+  "packageId": zod.number().nullish(),
+  "billingCycle": zod.string().max(trackEventBodyBillingCycleMax).nullish()
 })
 
 export const TrackEventResponse = zod.object({
   "accepted": zod.boolean()
+})
+
+
+/**
+ * @summary MOCK ONLY email newsletter; no Admin endpoint exists
+ */
+export const subscribeMockNewsletterBodyEmailMax = 100;
+
+
+export const subscribeMockNewsletterBodyEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+
+
+export const SubscribeMockNewsletterBody = zod.object({
+  "email": zod.string().max(subscribeMockNewsletterBodyEmailMax).regex(subscribeMockNewsletterBodyEmailRegExp)
+})
+
+export const SubscribeMockNewsletterResponse = zod.object({
+  "accepted": zod.boolean(),
+  "mock": zod.boolean()
 })
 
 

@@ -270,6 +270,8 @@ export class MockAdminAdapter implements AdminAdapter {
       this.rate(`mobile:${b.mobile}`, 5, 3_600_000);
       const id = randomUUID();
       this.trials.set(id, { input: b, otp: "123456", until: Date.now() + 300_000, verified: false, wrong: 0, resends: [], sent: [Date.now()] });
+      // MOCK SMS ONLY: real OTPs are owned by Admin; never log them in this gateway.
+      if (process.env.NODE_ENV !== "production") logger.info({ trialRequestId: id, otp: "123456" }, "Mock trial SMS");
       return { trialRequestId: id, otpVerified: false, provisioningStatus: "OTP Sent" };
     }
     if (path === "/trial-requests/verify-otp") {
@@ -292,9 +294,14 @@ export class MockAdminAdapter implements AdminAdapter {
       this.rate("otp", 20, 600_000);
       const trial = this.trials.get(resend[1]); if (!trial) missing();
       if (trial.verified) invalid("trialRequestId", "This request is already verified.");
+      const remaining = (trial.sent.at(-1) ?? 0) + 30_000 - Date.now();
+      if (remaining > 0) throw new AdminFault(429, "RATE_LIMIT", "Wait 30 seconds before resending.", {}, undefined, String(Math.ceil(remaining / 1000)));
       this.rate(`resend:${trial.input.mobile}`, 3, 3_600_000);
       this.rate(`mobile:${trial.input.mobile}`, 5, 3_600_000);
-      trial.otp = String(randomInt(100000, 1000000)); trial.until = Date.now() + 300_000; trial.wrong = 0;
+      const previousOtp = trial.otp;
+      do { trial.otp = String(randomInt(100000, 1000000)); } while (trial.otp === previousOtp);
+      trial.until = Date.now() + 300_000; trial.wrong = 0; trial.sent.push(Date.now());
+      if (process.env.NODE_ENV !== "production") logger.info({ trialRequestId: resend[1], otp: trial.otp }, "Mock trial SMS");
       return { trialRequestId: resend[1], otpVerified: false, provisioningStatus: "OTP Sent" };
     }
     if (path === "/orders" && method === "POST") {

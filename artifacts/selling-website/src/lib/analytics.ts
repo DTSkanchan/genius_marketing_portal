@@ -1,4 +1,5 @@
 export type AnalyticsData = Record<string, string | number | boolean>;
+import type { AdminTrackInput } from '@workspace/api-client-react';
 
 export interface AnalyticsContext {
   page: string;
@@ -8,7 +9,7 @@ export interface AnalyticsContext {
 declare global {
   interface Window {
     umami?: {
-      track(name: string, data?: AnalyticsData): void;
+      track(name: string, data?: AnalyticsData): void | Promise<unknown>;
     };
   }
 }
@@ -17,21 +18,19 @@ function backendPayload(
   name: string,
   data: AnalyticsData | undefined,
   context: AnalyticsContext,
-) {
+): AdminTrackInput {
+  const params = new URLSearchParams(window.location?.search ?? '');
+  const rawId = data?.package_id ?? data?.packageId;
+  const id = rawId === undefined ? NaN : Number(rawId);
   return {
     sessionId: context.sessionId,
     eventType: name,
     page: context.page,
-    theme: data?.theme,
-    variant: data?.variant,
-    previousVariant: data?.previous_variant,
-    location: data?.location,
-    outcome: data?.outcome,
-    mode: data?.mode,
-    companySize: data?.company_size,
-    industry: data?.industry,
-    packageId: data?.package_id,
-    billingCycle: data?.billing_cycle,
+    utmSource: params.get('utm_source')?.slice(0, 200) ?? null,
+    utmMedium: params.get('utm_medium')?.slice(0, 200) ?? null,
+    utmCampaign: params.get('utm_campaign')?.slice(0, 200) ?? null,
+    packageId: Number.isSafeInteger(id) && id > 0 ? id : null,
+    billingCycle: data?.billing_cycle === undefined ? null : String(data.billing_cycle).slice(0, 20),
   };
 }
 
@@ -41,13 +40,15 @@ export function dispatchAnalyticsEvent(
   context: AnalyticsContext,
 ): void {
   try {
-    window.umami?.track(name, data);
+    const sent = window.umami?.track(name, data);
+    if (sent) void Promise.resolve(sent).catch(() => { /* Optional provider failures are ignored. */ });
   } catch {
     // The published analytics tracker is optional and must never break the app.
   }
 
   try {
-    void fetch('/api/track/events', {
+    const prefix = (import.meta.env?.BASE_URL ?? '/').replace(/\/$/, '');
+    void fetch(`${prefix}/api/track/events`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(backendPayload(name, data, context)),

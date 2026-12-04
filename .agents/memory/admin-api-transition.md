@@ -26,3 +26,15 @@ The public development preview has been observed to return `SameSite=None` for a
 **Why:** The difference was independently observed in response attributes for the same login through the local and public preview paths, and in the testing browser. Treat preview cookie behavior separately from application cookie settings.
 
 **How to apply:** Preserve the application's Secure/HttpOnly/Lax settings and origin checks. Report the preview distinction honestly; verify production cookie attributes separately rather than changing application settings to match the preview.
+
+Public conversion rules: a duplicate lead by email or phone is a successful existing lead, not an error. Demo requests are preferences for BD to confirm, not automatic bookings or calendar invitations. Trial OTP verification means Pending BD Review, not an already provisioned sandbox.
+
+**Why:** The user explicitly defined these ownership and confirmation boundaries for S4.
+
+**How to apply:** Submit the lead before demo/trial requests, retain the exact offset-bearing availability times, and do not invent sandbox URLs or claim email/calendar delivery. Keep the email-only newsletter explicitly mock-only until an Admin endpoint exists.
+
+Use a controlled native select for the trial's asynchronously loaded industry options unless a replacement is browser-verified with initially empty options.
+
+**Why:** The browser reproduced a React `removeChild` crash in the Radix hidden select when industry lookups arrived after first render. Static or initial screenshots did not reveal it.
+
+**How to apply:** Keep the existing field styling and form context; verify fresh-load lookup arrival, not only a cached dropdown.

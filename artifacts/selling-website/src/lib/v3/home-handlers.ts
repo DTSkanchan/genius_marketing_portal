@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react';
-import { useCreateLead } from '@workspace/api-client-react';
+import { useCreateLead, useSubscribeMockNewsletter } from '@workspace/api-client-react';
 import { useToast } from '@/hooks/use-toast';
+import { leadAttribution, publicFormError } from '@/lib/public-forms';
 
 const val = (form: HTMLFormElement, id: string) =>
   ((form.querySelector('#' + id) as HTMLInputElement | HTMLTextAreaElement | null)?.value ?? '').trim();
@@ -23,6 +24,7 @@ export function useHomeV3Handlers() {
     const notes = val(form, 'message');
     const checks: Array<[string, boolean]> = [
       ['fullName', !contactName],
+      ['company', !company],
       ['email', !/^\S+@\S+\.\S+$/.test(email)],
       ['phone', phone.replace(/\D/g, '').length < 10],
       ['message', !notes],
@@ -37,10 +39,10 @@ export function useHomeV3Handlers() {
       return;
     }
     createLead.mutate(
-      { data: { contactName, email, phone, company, notes, entryPoint: 'Contact Form' } },
+      { data: { ...leadAttribution(), contactName, email, phone, company, notes, entryPoint: 'Contact Form' } },
       {
         onSuccess: () => { toast({ title: 'Message sent! Our team will reach out shortly.' }); form.reset(); },
-        onError: () => toast({ title: 'Failed to send message. Please try again.', variant: 'destructive' }),
+        onError: (e) => toast({ title: publicFormError(e), variant: 'destructive' }),
       },
     );
   };
@@ -48,20 +50,21 @@ export function useHomeV3Handlers() {
   return { onContactSubmit };
 }
 
-/** Footer newsletter (#newsletterForm): email-only lead. */
+/** MOCK ONLY newsletter: email-only acknowledgement, never forwarded to Admin leads. */
 export function useNewsletterSubmit() {
-  const createLead = useCreateLead();
+  const subscribe = useSubscribeMockNewsletter();
   const { toast } = useToast();
   return (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (subscribe.isPending) return;
     const form = e.currentTarget;
     const email = val(form, 'newsletterEmail');
     if (!/^\S+@\S+\.\S+$/.test(email)) {
       toast({ title: 'Enter a valid email address', variant: 'destructive' });
       return;
     }
-    createLead.mutate(
-      { data: { email, contactName: '', company: '', phone: '', entryPoint: 'Newsletter' } },
+    subscribe.mutate(
+      { data: { email } },
       {
         onSuccess: () => { toast({ title: 'Subscribed. Thank you!' }); form.reset(); },
         onError: () => toast({ title: 'Subscription failed. Please try again.', variant: 'destructive' }),

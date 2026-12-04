@@ -49,9 +49,10 @@ test('sends every successful conversion funnel to both analytics sinks', async (
   assert.equal(umamiEvents.length, funnels.length * themes.length);
   assert.equal(apiEvents.length, funnels.length * themes.length);
   assert.deepEqual(
-    apiEvents.map(({ eventType, theme }) => ({ eventType, theme })),
-    themes.flatMap((theme) => funnels.map((eventType) => ({ eventType, theme }))),
+    apiEvents.map(({ eventType }) => ({ eventType })),
+    themes.flatMap(() => funnels.map((eventType) => ({ eventType }))),
   );
+  assert.ok(apiEvents.every(event => !('theme' in event)), 'Admin payload excludes browser-only analytics fields');
 });
 
 test('analytics provider failures never escape to the user flow', () => {
@@ -67,4 +68,30 @@ test('analytics provider failures never escape to the user flow', () => {
       { page: '/', sessionId: 'test-session' },
     );
   });
+});
+
+test('S4 required events use only Admin fields with numeric package IDs and URL attribution', async () => {
+  const events: Record<string, unknown>[] = [];
+  Object.assign(globalThis, {
+    window: { location: { search: '?utm_source=search&utm_medium=cpc&utm_campaign=s4' } },
+    fetch: async (_url: string, init: RequestInit) => { events.push(JSON.parse(String(init.body))); return new Response(null, { status: 503 }); },
+  });
+  for (const event of ['page_view', 'plan_selected', 'cycle_changed', 'checkout_started', 'payment_success']) {
+    assert.doesNotThrow(() => dispatchAnalyticsEvent(event, { package_id: '25', billing_cycle: '1', theme: 'human' }, { page: '/pricing', sessionId: 's4' }));
+  }
+  await Promise.resolve();
+  assert.equal(events.length, 5);
+  for (const event of events) {
+    assert.equal(event.packageId, 25); assert.equal(event.billingCycle, '1'); assert.equal(event.utmSource, 'search');
+    assert.deepEqual(Object.keys(event).sort(), ['sessionId', 'eventType', 'page', 'utmSource', 'utmMedium', 'utmCampaign', 'packageId', 'billingCycle'].sort());
+  }
+});
+
+test('S4 asynchronous tracking-provider rejections are also ignored', async () => {
+  Object.assign(globalThis, {
+    window: { umami: { track: () => Promise.reject(new Error('provider offline')) } },
+    fetch: () => Promise.reject(new Error('tracking offline')),
+  });
+  dispatchAnalyticsEvent('page_view', undefined, { page: '/trial', sessionId: 's4' });
+  await new Promise(resolve => setTimeout(resolve, 0));
 });

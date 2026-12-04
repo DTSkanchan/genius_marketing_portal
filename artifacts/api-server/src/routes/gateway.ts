@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { Router, type Request, type Response, type IRouter } from "express";
 import {
   CreateLeadBody, CreateDemoRequestBody, CreateTrialRequestBody, VerifyTrialOtpBody,
-  CreateOrderBody, LoginPortalBody, InvitePortalUserBody, TrackEventBody, ValidateCouponBody,
+  CreateOrderBody, LoginPortalBody, InvitePortalUserBody, TrackEventBody, ValidateCouponBody, SubscribeMockNewsletterBody,
   type AdminAccount, type AdminAvailability, type AdminCreatedOrder, type AdminDemoResult,
   type AdminHrms, type AdminInvoice, type AdminLeadResult, type AdminLookups, type AdminModule,
   type AdminNamedId, type AdminOrderInput, type AdminOrderStatus, type AdminOtpResult,
@@ -12,8 +12,6 @@ import {
 } from "@workspace/api-zod";
 import { AdminFault, invalid, type AdminAdapter, type AdminReply } from "../admin/protocol";
 import { PortalSessions } from "../admin/session";
-import { browserModule, lookupIds } from "../admin/compat";
-import { ist } from "../admin/catalogue";
 import { MockAdminAdapter } from "../admin/mock";
 
 const segment = (value: string | string[]) => encodeURIComponent(Array.isArray(value) ? value[0] : value);
@@ -24,7 +22,6 @@ export function createGateway(adapter: AdminAdapter): IRouter {
   const sessions = new PortalSessions(adapter);
   const renewalOwners = new Map<string, string>();
   const renewalOrders = new Map<string, AdminCreatedOrder>();
-  const trials = new Map<string, { email: string; trialDays: number; createdAt: string }>();
   const catalogue = async () => (await adapter.request<AdminPackage[]>("GET", "/public/packages")).data;
   function reply<T>(res: Response, result: AdminReply<T>) {
     res.set("X-Request-Id", result.requestId);
@@ -79,14 +76,12 @@ export function createGateway(adapter: AdminAdapter): IRouter {
   });
   router.get("/public/modules", async (_req, res): Promise<void> => {
     const result = await adapter.request<AdminModule[]>("GET", "/public/modules");
-    res.json(reply(res, result).map(browserModule));
+    res.json(reply(res, result));
   });
   router.get("/public/demo-availability", async (req, res): Promise<void> => {
     const days = req.query.days === undefined ? "" : `?days=${Math.max(1, Math.min(31, Number(req.query.days) || 14))}`;
     const data = reply(res, await adapter.request<AdminAvailability[]>("GET", `/public/demo-availability${days}`));
-    // COMPAT: remove in S4 (leads, demo, trial, tracking). Retain the old owner
-    // and slot names alongside the exact offset-bearing Admin slot strings.
-    res.json(data.map(d => ({ ...d, bdOwnerId: d.bdUserId, availableSlots: d.slots })));
+    res.json(data);
   });
   router.get("/public/lookups", async (_req, res): Promise<void> => {
     res.json(reply(res, await adapter.request<AdminLookups>("GET", "/public/lookups")));
@@ -109,61 +104,40 @@ export function createGateway(adapter: AdminAdapter): IRouter {
     const parsed = CreateLeadBody.safeParse(req.body);
     if (!parsed.success) invalid("body", "Enter company, contact, email and phone.");
     const b = parsed.data;
-    // COMPAT: remove in S4 (leads, demo, trial, tracking). Newsletter remains
-    // explicitly mock-only: there is no email-only Admin newsletter endpoint.
-    if (/newsletter/i.test(b.entryPoint)) {
-      res.status(201).json({ leadId: `newsletter-mock-${randomUUID()}`, status: "New", createdAt: ist(), isExisting: false });
-      return;
+    for (const field of ["company", "contactName", "email", "phone"] as const) {
+      if (!b[field].trim()) invalid(field, "This field is required.");
     }
-    // COMPAT: remove in S4 (leads, demo, trial, tracking). Rename interestModule,
-    // resolve legacy location names, and retain the browser's 201 success status.
     const result = await adapter.request<AdminLeadResult>("POST", "/leads", {
-      body: { ...b, ...await lookupIds(adapter, b, false), interest: b.interestModule },
+      body: b,
     });
-    res.status(201).json(reply(res, result));
+    res.json(reply(res, result));
+  });
+  // MOCK ONLY: the email-only newsletter has no real Admin endpoint or email delivery.
+  router.post("/mock/newsletter", (req, res): void => {
+    if (!SubscribeMockNewsletterBody.safeParse(req.body).success) invalid("email", "Enter a valid email.");
+    res.json({ accepted: true, mock: true });
   });
   router.post("/demo-requests", async (req, res): Promise<void> => {
     const parsed = CreateDemoRequestBody.safeParse(req.body);
     if (!parsed.success) invalid("preferredSlots", "Choose two or three available slots.");
     const b = parsed.data;
     const result = await adapter.request<AdminDemoResult>("POST", "/demo-requests", { body: b });
-    // COMPAT: remove in S4 (leads, demo, trial, tracking). Restore leadId,
-    // preferredSlots, createdAt and 201; do not change returned Admin times.
-    const data = reply(res, result);
-    res.status(201).json({ ...data, leadId: b.leadId, preferredSlots: data.slots, createdAt: ist() });
+    res.json(reply(res, result));
   });
   router.post("/trial-requests", async (req, res): Promise<void> => {
     const parsed = CreateTrialRequestBody.safeParse(req.body);
     if (!parsed.success) invalid("body", "Enter the required trial details.");
     const b = parsed.data;
-    // COMPAT: remove in S4 (leads, demo, trial, tracking). Legacy forms send
-    // size text and module arrays; Admin requires a numeric size and module text.
-    const size = Number(b.companySize.match(/\d+/)?.[0]);
-    const ids = await lookupIds(adapter, { industry: b.industry }, false);
-    // COMPAT: remove in S4 (leads, demo, trial, tracking). The old trial form
-    // never creates a lead or asks a contact name. Use the submitted company
-    // name for that legacy contact label, and create/deduplicate the lead first.
-    const leadId = b.leadId ?? reply(res, await adapter.request<AdminLeadResult>("POST", "/leads", {
-      body: { company: b.companyName ?? "", contactName: b.companyName ?? "",
-        email: b.email, phone: b.mobile, entryPoint: "Free trial", industryId: ids.industryId },
-    })).leadId;
     const result = await adapter.request<AdminTrialResult>("POST", "/trial-requests", {
-      body: { ...b, leadId, companyName: b.companyName ?? "", companySize: size || null,
-        industryId: ids.industryId, modulesRequested: b.modulesRequested.join(", "), trialDays: b.trialDays ?? 14 },
+      body: b,
     });
-    const data = reply(res, result), meta = { email: b.email, trialDays: b.trialDays ?? 14, createdAt: ist() };
-    trials.set(data.trialRequestId, meta);
-    // COMPAT: remove in S4 (leads, demo, trial, tracking). Keep old trial fields
-    // and 201; a trial stays pending BD review, never fabricate a sandbox URL.
-    res.status(201).json({ ...data, ...meta, sandboxUrl: null });
+    res.json(reply(res, result));
   });
   router.post("/trial-requests/verify-otp", async (req, res): Promise<void> => {
     const parsed = VerifyTrialOtpBody.safeParse(req.body);
     if (!parsed.success) invalid("otp", "Enter the OTP.");
     const data = reply(res, await adapter.request<AdminOtpResult>("POST", "/trial-requests/verify-otp", { body: parsed.data }));
-    // COMPAT: remove in S4 (leads, demo, trial, tracking). Preserve sandboxUrl
-    // as null; Admin errors retain OTP_INVALID / OTP_EXPIRED rather than faking success.
-    res.json({ ...data, sandboxUrl: null });
+    res.json(data);
   });
   router.post("/trial-requests/:trialRequestId/resend-otp", async (req, res): Promise<void> => {
     res.json(reply(res, await adapter.request("POST", `/trial-requests/${segment(req.params.trialRequestId)}/resend-otp`)));
@@ -303,10 +277,7 @@ export function createGateway(adapter: AdminAdapter): IRouter {
     const parsed = TrackEventBody.safeParse(req.body);
     if (!parsed.success) invalid("body", "Invalid tracking event.");
     const b = parsed.data;
-    // COMPAT: remove in S4 (leads, demo, trial, tracking). Strip browser-only
-    // analytics fields and translate packageId to the Admin integer.
-    const id = b.packageId && /^\d+$/.test(b.packageId) ? Number(b.packageId) : undefined;
-    res.status(202).json(reply(res, await adapter.request("POST", "/track/events", { body: { ...b, packageId: id } })));
+    res.status(202).json(reply(res, await adapter.request("POST", "/track/events", { body: b })));
   });
   return router;
 }

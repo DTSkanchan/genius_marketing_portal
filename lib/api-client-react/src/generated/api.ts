@@ -56,27 +56,17 @@ import type {
   AdminTrackResult,
   AdminTrialInput,
   AdminTrialResult,
-  BdAvailability,
   CheckoutContext,
   CheckoutPayment,
   CouponValidationResult,
-  DemoRequest,
-  DemoRequestInput,
   GatewayHealth200,
   GetFormCitiesParams,
   GetFormStatesParams,
   HealthStatus,
   HealthStatus8c14f5a,
-  Lead,
-  LeadInput,
-  ModuleContent,
-  OtpVerificationInput,
-  OtpVerificationResult,
+  NewsletterInput,
   PortalLoginInput,
-  TrackAck,
-  TrackEventInput,
-  TrialRequest,
-  TrialRequestInput
+  SubscribeMockNewsletter200
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -3037,9 +3027,9 @@ export const getGetModulesUrl = () => {
 /**
  * @summary Module showcase content
  */
-export const getModules = async ( options?: RequestInit): Promise<ModuleContent[]> => {
+export const getModules = async ( options?: RequestInit): Promise<AdminModule[]> => {
 
-  return customFetch<ModuleContent[]>(getGetModulesUrl(),
+  return customFetch<AdminModule[]>(getGetModulesUrl(),
   {
     ...options,
     method: 'GET'
@@ -3114,9 +3104,9 @@ export const getGetDemoAvailabilityUrl = () => {
 /**
  * @summary Open BD demo slots (from Admin)
  */
-export const getDemoAvailability = async ( options?: RequestInit): Promise<BdAvailability[]> => {
+export const getDemoAvailability = async ( options?: RequestInit): Promise<AdminAvailability[]> => {
 
-  return customFetch<BdAvailability[]>(getGetDemoAvailabilityUrl(),
+  return customFetch<AdminAvailability[]>(getGetDemoAvailabilityUrl(),
   {
     ...options,
     method: 'GET'
@@ -3262,14 +3252,14 @@ export const getCreateLeadUrl = () => {
 /**
  * @summary Create a lead from any entry point (forwarded to Admin)
  */
-export const createLead = async (leadInput: LeadInput, options?: RequestInit): Promise<Lead> => {
+export const createLead = async (adminLeadInput: AdminLeadInput, options?: RequestInit): Promise<AdminLeadResult> => {
 
-  return customFetch<Lead>(getCreateLeadUrl(),
+  return customFetch<AdminLeadResult>(getCreateLeadUrl(),
   {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(leadInput)
+    body: JSON.stringify(adminLeadInput)
   }
 );}
 
@@ -3278,8 +3268,8 @@ export const createLead = async (leadInput: LeadInput, options?: RequestInit): P
 
 
 export const getCreateLeadMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createLead>>, TError,{data: BodyType<LeadInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof createLead>>, TError,{data: BodyType<LeadInput>}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createLead>>, TError,{data: BodyType<AdminLeadInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createLead>>, TError,{data: BodyType<AdminLeadInput>}, TContext> => {
 
 const mutationKey = ['createLead'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -3291,7 +3281,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createLead>>, {data: BodyType<LeadInput>}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createLead>>, {data: BodyType<AdminLeadInput>}> = (props) => {
           const {data} = props ?? {};
 
           return  createLead(data,requestOptions)
@@ -3305,18 +3295,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type CreateLeadMutationResult = NonNullable<Awaited<ReturnType<typeof createLead>>>
-    export type CreateLeadMutationBody = BodyType<LeadInput>
+    export type CreateLeadMutationBody = BodyType<AdminLeadInput>
     export type CreateLeadMutationError = ErrorType<unknown>
 
     /**
  * @summary Create a lead from any entry point (forwarded to Admin)
  */
 export const useCreateLead = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createLead>>, TError,{data: BodyType<LeadInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createLead>>, TError,{data: BodyType<AdminLeadInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof createLead>>,
         TError,
-        {data: BodyType<LeadInput>},
+        {data: BodyType<AdminLeadInput>},
         TContext
       > => {
       return useMutation(getCreateLeadMutationOptions(options));
@@ -3333,14 +3323,14 @@ export const getCreateDemoRequestUrl = () => {
 /**
  * @summary Submit preferred demo slots (Pending Confirmation in Admin)
  */
-export const createDemoRequest = async (demoRequestInput: DemoRequestInput, options?: RequestInit): Promise<DemoRequest> => {
+export const createDemoRequest = async (adminDemoInput: AdminDemoInput, options?: RequestInit): Promise<AdminDemoResult> => {
 
-  return customFetch<DemoRequest>(getCreateDemoRequestUrl(),
+  return customFetch<AdminDemoResult>(getCreateDemoRequestUrl(),
   {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(demoRequestInput)
+    body: JSON.stringify(adminDemoInput)
   }
 );}
 
@@ -3349,8 +3339,8 @@ export const createDemoRequest = async (demoRequestInput: DemoRequestInput, opti
 
 
 export const getCreateDemoRequestMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDemoRequest>>, TError,{data: BodyType<DemoRequestInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof createDemoRequest>>, TError,{data: BodyType<DemoRequestInput>}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDemoRequest>>, TError,{data: BodyType<AdminDemoInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createDemoRequest>>, TError,{data: BodyType<AdminDemoInput>}, TContext> => {
 
 const mutationKey = ['createDemoRequest'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -3362,7 +3352,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createDemoRequest>>, {data: BodyType<DemoRequestInput>}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createDemoRequest>>, {data: BodyType<AdminDemoInput>}> = (props) => {
           const {data} = props ?? {};
 
           return  createDemoRequest(data,requestOptions)
@@ -3376,18 +3366,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type CreateDemoRequestMutationResult = NonNullable<Awaited<ReturnType<typeof createDemoRequest>>>
-    export type CreateDemoRequestMutationBody = BodyType<DemoRequestInput>
+    export type CreateDemoRequestMutationBody = BodyType<AdminDemoInput>
     export type CreateDemoRequestMutationError = ErrorType<unknown>
 
     /**
  * @summary Submit preferred demo slots (Pending Confirmation in Admin)
  */
 export const useCreateDemoRequest = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDemoRequest>>, TError,{data: BodyType<DemoRequestInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDemoRequest>>, TError,{data: BodyType<AdminDemoInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof createDemoRequest>>,
         TError,
-        {data: BodyType<DemoRequestInput>},
+        {data: BodyType<AdminDemoInput>},
         TContext
       > => {
       return useMutation(getCreateDemoRequestMutationOptions(options));
@@ -3404,14 +3394,14 @@ export const getCreateTrialRequestUrl = () => {
 /**
  * @summary Trial signup pushed to Admin BD pipeline
  */
-export const createTrialRequest = async (trialRequestInput: TrialRequestInput, options?: RequestInit): Promise<TrialRequest> => {
+export const createTrialRequest = async (adminTrialInput: AdminTrialInput, options?: RequestInit): Promise<AdminTrialResult> => {
 
-  return customFetch<TrialRequest>(getCreateTrialRequestUrl(),
+  return customFetch<AdminTrialResult>(getCreateTrialRequestUrl(),
   {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(trialRequestInput)
+    body: JSON.stringify(adminTrialInput)
   }
 );}
 
@@ -3420,8 +3410,8 @@ export const createTrialRequest = async (trialRequestInput: TrialRequestInput, o
 
 
 export const getCreateTrialRequestMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTrialRequest>>, TError,{data: BodyType<TrialRequestInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof createTrialRequest>>, TError,{data: BodyType<TrialRequestInput>}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTrialRequest>>, TError,{data: BodyType<AdminTrialInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createTrialRequest>>, TError,{data: BodyType<AdminTrialInput>}, TContext> => {
 
 const mutationKey = ['createTrialRequest'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -3433,7 +3423,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTrialRequest>>, {data: BodyType<TrialRequestInput>}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTrialRequest>>, {data: BodyType<AdminTrialInput>}> = (props) => {
           const {data} = props ?? {};
 
           return  createTrialRequest(data,requestOptions)
@@ -3447,18 +3437,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type CreateTrialRequestMutationResult = NonNullable<Awaited<ReturnType<typeof createTrialRequest>>>
-    export type CreateTrialRequestMutationBody = BodyType<TrialRequestInput>
+    export type CreateTrialRequestMutationBody = BodyType<AdminTrialInput>
     export type CreateTrialRequestMutationError = ErrorType<unknown>
 
     /**
  * @summary Trial signup pushed to Admin BD pipeline
  */
 export const useCreateTrialRequest = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTrialRequest>>, TError,{data: BodyType<TrialRequestInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTrialRequest>>, TError,{data: BodyType<AdminTrialInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof createTrialRequest>>,
         TError,
-        {data: BodyType<TrialRequestInput>},
+        {data: BodyType<AdminTrialInput>},
         TContext
       > => {
       return useMutation(getCreateTrialRequestMutationOptions(options));
@@ -3473,16 +3463,16 @@ export const getVerifyTrialOtpUrl = () => {
 }
 
 /**
- * @summary Verify mobile OTP for a trial signup (mocked, accepts 123456)
+ * @summary Verify trial OTP; successful verification remains pending BD review
  */
-export const verifyTrialOtp = async (otpVerificationInput: OtpVerificationInput, options?: RequestInit): Promise<OtpVerificationResult> => {
+export const verifyTrialOtp = async (adminOtpInput: AdminOtpInput, options?: RequestInit): Promise<AdminOtpResult> => {
 
-  return customFetch<OtpVerificationResult>(getVerifyTrialOtpUrl(),
+  return customFetch<AdminOtpResult>(getVerifyTrialOtpUrl(),
   {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(otpVerificationInput)
+    body: JSON.stringify(adminOtpInput)
   }
 );}
 
@@ -3491,8 +3481,8 @@ export const verifyTrialOtp = async (otpVerificationInput: OtpVerificationInput,
 
 
 export const getVerifyTrialOtpMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyTrialOtp>>, TError,{data: BodyType<OtpVerificationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof verifyTrialOtp>>, TError,{data: BodyType<OtpVerificationInput>}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyTrialOtp>>, TError,{data: BodyType<AdminOtpInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof verifyTrialOtp>>, TError,{data: BodyType<AdminOtpInput>}, TContext> => {
 
 const mutationKey = ['verifyTrialOtp'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -3504,7 +3494,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyTrialOtp>>, {data: BodyType<OtpVerificationInput>}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyTrialOtp>>, {data: BodyType<AdminOtpInput>}> = (props) => {
           const {data} = props ?? {};
 
           return  verifyTrialOtp(data,requestOptions)
@@ -3518,18 +3508,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type VerifyTrialOtpMutationResult = NonNullable<Awaited<ReturnType<typeof verifyTrialOtp>>>
-    export type VerifyTrialOtpMutationBody = BodyType<OtpVerificationInput>
+    export type VerifyTrialOtpMutationBody = BodyType<AdminOtpInput>
     export type VerifyTrialOtpMutationError = ErrorType<unknown>
 
     /**
- * @summary Verify mobile OTP for a trial signup (mocked, accepts 123456)
+ * @summary Verify trial OTP; successful verification remains pending BD review
  */
 export const useVerifyTrialOtp = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyTrialOtp>>, TError,{data: BodyType<OtpVerificationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyTrialOtp>>, TError,{data: BodyType<AdminOtpInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof verifyTrialOtp>>,
         TError,
-        {data: BodyType<OtpVerificationInput>},
+        {data: BodyType<AdminOtpInput>},
         TContext
       > => {
       return useMutation(getVerifyTrialOtpMutationOptions(options));
@@ -4179,14 +4169,14 @@ export const getTrackEventUrl = () => {
 /**
  * @summary Record a visitor tracking event (fire-and-forget)
  */
-export const trackEvent = async (trackEventInput: TrackEventInput, options?: RequestInit): Promise<TrackAck> => {
+export const trackEvent = async (adminTrackInput: AdminTrackInput, options?: RequestInit): Promise<AdminTrackResult> => {
 
-  return customFetch<TrackAck>(getTrackEventUrl(),
+  return customFetch<AdminTrackResult>(getTrackEventUrl(),
   {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(trackEventInput)
+    body: JSON.stringify(adminTrackInput)
   }
 );}
 
@@ -4195,8 +4185,8 @@ export const trackEvent = async (trackEventInput: TrackEventInput, options?: Req
 
 
 export const getTrackEventMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof trackEvent>>, TError,{data: BodyType<TrackEventInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof trackEvent>>, TError,{data: BodyType<TrackEventInput>}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof trackEvent>>, TError,{data: BodyType<AdminTrackInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof trackEvent>>, TError,{data: BodyType<AdminTrackInput>}, TContext> => {
 
 const mutationKey = ['trackEvent'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -4208,7 +4198,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof trackEvent>>, {data: BodyType<TrackEventInput>}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof trackEvent>>, {data: BodyType<AdminTrackInput>}> = (props) => {
           const {data} = props ?? {};
 
           return  trackEvent(data,requestOptions)
@@ -4222,20 +4212,91 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type TrackEventMutationResult = NonNullable<Awaited<ReturnType<typeof trackEvent>>>
-    export type TrackEventMutationBody = BodyType<TrackEventInput>
+    export type TrackEventMutationBody = BodyType<AdminTrackInput>
     export type TrackEventMutationError = ErrorType<unknown>
 
     /**
  * @summary Record a visitor tracking event (fire-and-forget)
  */
 export const useTrackEvent = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof trackEvent>>, TError,{data: BodyType<TrackEventInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof trackEvent>>, TError,{data: BodyType<AdminTrackInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof trackEvent>>,
         TError,
-        {data: BodyType<TrackEventInput>},
+        {data: BodyType<AdminTrackInput>},
         TContext
       > => {
       return useMutation(getTrackEventMutationOptions(options));
+    }
+
+export const getSubscribeMockNewsletterUrl = () => {
+
+
+
+
+  return `/api/mock/newsletter`
+}
+
+/**
+ * @summary MOCK ONLY email newsletter; no Admin endpoint exists
+ */
+export const subscribeMockNewsletter = async (newsletterInput: NewsletterInput, options?: RequestInit): Promise<SubscribeMockNewsletter200> => {
+
+  return customFetch<SubscribeMockNewsletter200>(getSubscribeMockNewsletterUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(newsletterInput)
+  }
+);}
+
+
+
+
+
+export const getSubscribeMockNewsletterMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof subscribeMockNewsletter>>, TError,{data: BodyType<NewsletterInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof subscribeMockNewsletter>>, TError,{data: BodyType<NewsletterInput>}, TContext> => {
+
+const mutationKey = ['subscribeMockNewsletter'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof subscribeMockNewsletter>>, {data: BodyType<NewsletterInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  subscribeMockNewsletter(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubscribeMockNewsletterMutationResult = NonNullable<Awaited<ReturnType<typeof subscribeMockNewsletter>>>
+    export type SubscribeMockNewsletterMutationBody = BodyType<NewsletterInput>
+    export type SubscribeMockNewsletterMutationError = ErrorType<unknown>
+
+    /**
+ * @summary MOCK ONLY email newsletter; no Admin endpoint exists
+ */
+export const useSubscribeMockNewsletter = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof subscribeMockNewsletter>>, TError,{data: BodyType<NewsletterInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof subscribeMockNewsletter>>,
+        TError,
+        {data: BodyType<NewsletterInput>},
+        TContext
+      > => {
+      return useMutation(getSubscribeMockNewsletterMutationOptions(options));
     }
 

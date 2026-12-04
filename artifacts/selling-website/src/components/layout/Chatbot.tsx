@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCreateLead } from '@workspace/api-client-react';
 import { Link } from 'wouter';
+import { leadAttribution, publicFormError } from '@/lib/public-forms';
 
 export function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
@@ -12,6 +13,8 @@ export function Chatbot() {
   ]);
   const [input, setInput] = useState('');
   const createLead = useCreateLead();
+  const [contactOpen, setContactOpen] = useState(false);
+  const [contactError, setContactError] = useState('');
 
   const handleSend = () => {
     if (!input.trim()) return;
@@ -32,17 +35,8 @@ export function Chatbot() {
       } else if (lower.includes('payroll')) {
         botResponse = 'Our Payroll module handles everything from TDS, PF, PT, to automated payslips and bank transfers. Would you like to see a quick 2-minute video on it?';
       } else if (lower.includes('email') || lower.includes('@')) {
-        botResponse = 'Thanks for sharing your details. I have noted them down. Someone from our team will reach out soon.';
-        createLead.mutate({
-          data: {
-            company: 'Unknown (Captured via Chat)',
-            contactName: 'Visitor',
-            email: input,
-            phone: '',
-            entryPoint: 'Chatbot',
-            notes: 'Captured via Chatbot: ' + input
-          }
-        });
+        botResponse = 'Please complete your contact details below so our team can reach you.';
+        setContactOpen(true);
       } else {
         botResponse = 'I can help you explore our Core HR, Attendance, Payroll, or Performance modules. What is your biggest HR challenge right now?';
       }
@@ -54,7 +48,7 @@ export function Chatbot() {
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
       {isOpen && (
-        <div className="bg-card border border-border shadow-xl rounded-2xl w-80 sm:w-96 mb-4 flex flex-col overflow-hidden animate-in slide-in-from-bottom-5">
+        <div className="bg-card border border-border shadow-xl rounded-2xl w-80 sm:w-96 max-w-[calc(100vw-3rem)] max-h-[calc(100dvh-7rem)] mb-4 flex flex-col overflow-hidden animate-in slide-in-from-bottom-5">
           <div className="bg-primary p-4 text-primary-foreground flex items-center justify-between">
             <div>
               <h3 className="font-display font-semibold">Genius Assistant</h3>
@@ -65,7 +59,7 @@ export function Chatbot() {
             </button>
           </div>
           
-          <div className="flex-1 p-4 overflow-y-auto min-h-[300px] max-h-[400px] space-y-4 bg-muted/30">
+          <div className="flex-1 p-4 overflow-y-auto min-h-0 max-h-[400px] space-y-4 bg-muted/30">
             {messages.map((m, i) => (
               <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm ${m.role === 'user' ? 'bg-primary text-primary-foreground rounded-tr-sm' : 'bg-white border border-border text-foreground rounded-tl-sm shadow-sm'}`}>
@@ -73,6 +67,28 @@ export function Chatbot() {
                 </div>
               </div>
             ))}
+            {contactOpen && <form className="space-y-3" onSubmit={event => {
+              event.preventDefault(); if (createLead.isPending) return;
+              const form = event.currentTarget, fields = new FormData(form);
+              const read = (key: string) => String(fields.get(key) ?? '').trim();
+              if (['company', 'contactName', 'email', 'phone'].some(key => !read(key))) { setContactError('Complete all four contact fields.'); return; }
+              setContactError('');
+              createLead.mutate({ data: {
+                ...leadAttribution(), company: read('company'), contactName: read('contactName'),
+                email: read('email'), phone: read('phone'), entryPoint: 'Chatbot',
+                notes: 'Contact requested through the chat assistant.',
+              } }, {
+                onSuccess: () => { setContactOpen(false); setMessages(previous => [...previous, { role: 'bot', content: 'Request received. Our team will reach out shortly.' }]); },
+                onError: error => setContactError(publicFormError(error)),
+              });
+            }}>
+              <Input name="company" required maxLength={200} aria-label="Chat company" placeholder="Company *" />
+              <Input name="contactName" required maxLength={100} aria-label="Chat contact name" placeholder="Contact name *" />
+              <Input name="email" required type="email" maxLength={100} aria-label="Chat email" placeholder="Email *" />
+              <Input name="phone" required type="tel" maxLength={30} aria-label="Chat phone" placeholder="Phone *" />
+              {contactError && <p role="alert">{contactError}</p>}
+              <Button type="submit" disabled={createLead.isPending}>{createLead.isPending ? 'Sending…' : 'Send contact details'}</Button>
+            </form>}
             {messages.length > 1 && messages[messages.length - 1].role === 'bot' && messages[messages.length - 1].content.includes('demo') && (
               <div className="flex justify-start">
                 <Link href="/demo" className="inline-flex items-center gap-2 bg-white border border-border shadow-sm rounded-xl px-4 py-3 text-sm text-primary font-medium hover:bg-primary/5 transition-colors">

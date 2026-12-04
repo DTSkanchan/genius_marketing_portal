@@ -5,6 +5,14 @@
  * Browser compatibility contract plus upstream-only Genius Admin contract. WebsiteCustomerPortal paths describe server-to-server calls, not browser proxy routes.
  * OpenAPI spec version: 0.1.0
  */
+export interface NewsletterInput {
+  /**
+     * @maxLength 100
+     * @pattern ^[^\s@]+@[^\s@]+\.[^\s@]+$
+     */
+  email: string;
+}
+
 export interface CheckoutPrefill {
   name: string;
   email: string;
@@ -1243,5 +1251,10 @@ countryId: number;
 
 export type AdminCitiesParams = {
 stateId: number;
+};
+
+export type SubscribeMockNewsletter200 = {
+  accepted: boolean;
+  mock: boolean;
 };
 

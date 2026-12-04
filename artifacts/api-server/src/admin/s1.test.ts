@@ -133,6 +133,7 @@ test("mock: lead deduplication, valid demo slots and OTP lifecycle", async () =>
   const otp = (value: string) => a.request("POST", "/trial-requests/verify-otp", { body: { ...trial, otp: value } });
   await assert.rejects(otp("999999"), fault(400, "OTP_INVALID"));
   a.trials.get(trial.trialRequestId)!.until = 0;
+  a.trials.get(trial.trialRequestId)!.sent[0] = Date.now() - 300_001;
   await assert.rejects(otp("123456"), fault(400, "OTP_EXPIRED"));
   await a.request("POST", `/trial-requests/${trial.trialRequestId}/resend-otp`);
   const newOtp = a.trials.get(trial.trialRequestId)!.otp;
@@ -207,7 +208,7 @@ test("session store: parallel 401 responses refresh once; failed refresh clears 
   await assert.rejects(failed.call(req, res, "GET", "/portal/me"), fault(401, "AUTH_FAILED"));
   assert.equal(cleared, true);
 });
-test("gateway HTTP: S2 order contract, S3 account, preserved S4 shapes, secure cookies, receipts and logout", async () => {
+test("gateway HTTP: migrated S2/S3/S4 contracts, secure cookies, receipts and logout", async () => {
   const app = express(), mock = new MockAdminAdapter();
   app.use(express.json(), cookieParser());
   app.use("/api", createGateway(mock));
@@ -279,13 +280,13 @@ test("gateway HTTP: S2 order contract, S3 account, preserved S4 shapes, secure c
     assert.equal(forbiddenMock.status, 403);
     const blocked = await call("/portal/users/invite", { name: "X", email: "x@b.test", role: "billing_only" }, { Origin: "https://attacker.example" });
     assert.equal(blocked.r.status, 403);
-    // The unmodified trial form sends neither leadId nor contactName.
-    const trial = await call("/trial-requests", { companyName: "Trial Company", companySize: "1-50",
-      email: "trial@example.test", mobile: "9000000002", industry: "IT", modulesRequested: ["Core HR", "Payroll"] });
-    assert.equal(trial.r.status, 201);
+    const trialLead = await call("/leads", { company: "Trial Company", contactName: "Trial Contact", email: "trial@example.test", phone: "9000000002", entryPoint: "Free trial" });
+    const trial = await call("/trial-requests", { leadId: trialLead.data.leadId, companyName: "Trial Company", companySize: 10,
+      email: "trial@example.test", mobile: "9000000002", industryId: 1, modulesRequested: "Core HR, Payroll", trialDays: 14 });
+    assert.equal(trial.r.status, 200);
     const verified = await call("/trial-requests/verify-otp", { trialRequestId: trial.data.trialRequestId, otp: "123456" });
     assert.equal(verified.r.status, 200); assert.equal(verified.data.provisioningStatus, "Pending BD Review");
-    assert.equal(verified.data.sandboxUrl, null);
+    assert.equal(verified.data.sandboxUrl, undefined);
     await call("/portal/logout", {});
     assert.equal((await call("/portal/me")).r.status, 401);
     assert.equal((await call("/portal/me", undefined, { Authorization: "Bearer legacy-browser-hint" })).r.status, 401);

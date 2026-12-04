@@ -295,3 +295,17 @@ mtime_ms = 1796362065765
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/7404a874-16c6-4493-aaf8-900acc6ed766/cbefff1a-9098-49cd-b762-136a24b0f3bb"
 storage_version_token = "1796362067854509"
 content_type = "text/html"
+
+[[outputs]]
+id = "co8V8768_SVK0Dp5uiASm"
+uri = "file://generated-artifacts/s4-public-conversions-report.html"
+type = "html"
+title = "S4 leads, demo, trial and tracking report"
+description = "Per-item files, acceptance results, browser/API evidence, removed shims and untested or blocked cases."
+logical_id = "2b0396b7-d39d-4638-abcf-7dfbc34c775c"
+content_hash = "sha256:6ad55114b6cd21bcd6733cf756f9b73219bc041b3aa746fa1052dc7efe8eedab"
+size = 70217
+mtime_ms = 1796370881913
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/2b0396b7-d39d-4638-abcf-7dfbc34c775c/70912071-1d01-405d-8bfe-4e79c3a510ed"
+storage_version_token = "1796370883930521"
+content_type = "text/html"

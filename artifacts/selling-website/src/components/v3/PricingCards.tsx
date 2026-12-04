@@ -2,6 +2,7 @@ import { Link } from 'wouter';
 import { useState } from 'react';
 import { useGetPackages, validateCoupon, type AdminPackage as Package, type AdminCycle } from '@workspace/api-client-react';
 import { cycles, estimate, inr } from '@/lib/checkout/pricing';
+import { trackAnalyticsEvent } from '@/lib/tracking';
 
 /** Monthly price label; never renders a rupee zero. */
 function priceOf(pkg: Package): string | null {
@@ -46,7 +47,7 @@ export function HomePricingCards() {
               </ul>
             </div>
             {' '}
-            <Link href={checkoutHref(pkg)} className={popular ? 'pr-btn pr-btn-fill' : 'pr-btn'} data-testid={`link-plan-${pkg.id}`}>Start Free Trial</Link>
+            <Link onClick={() => trackAnalyticsEvent('plan_selected', { package_id: pkg.id, billing_cycle: '0' })} href={checkoutHref(pkg)} className={popular ? 'pr-btn pr-btn-fill' : 'pr-btn'} data-testid={`link-plan-${pkg.id}`}>Start Free Trial</Link>
           </article>
         );
       })}
@@ -68,7 +69,7 @@ export function HomeCustomPricingCard() {
         <summary>Show {pkg.name} features <small>(provisional)</small></summary>{' '}
         <ul>{pkg.features.map(feature => <li key={feature.id}>{feature.name}</li>)}</ul>
       </details>{' '}
-      <Link href="/contact" className="pr-btn pr-btn-fill">Contact Sales</Link>
+      <Link onClick={() => trackAnalyticsEvent('plan_selected', { package_id: pkg.id })} href={`/contact?packageId=${pkg.id}`} className="pr-btn pr-btn-fill">Contact Sales</Link>
     </article>
   );
 }
@@ -100,7 +101,7 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
         </div>
         <div className="pp-features">
           <label htmlFor="pricing-cycle">Billing cycle</label>
-          <select id="pricing-cycle" value={cycle} onChange={e => { setCycle(Number(e.target.value) as AdminCycle); setDiscounts({}); }} className="form-select">
+          <select id="pricing-cycle" value={cycle} onChange={e => { setCycle(Number(e.target.value) as AdminCycle); setDiscounts({}); trackAnalyticsEvent('cycle_changed', { billing_cycle: e.target.value }); }} className="form-select">
             {cycles.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
           <label htmlFor="pricing-coupon">Coupon</label>
@@ -143,9 +144,9 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
               {applied && <p role="status">{applied.message}</p>}
               {' '}
               {price ? (
-                <Link href={checkoutHref(pkg, cycle, count, applied?.valid ? coupon.trim() : '')} className={fill ? 'pp-btn pp-btn-fill' : 'pp-btn'} data-testid={`link-plan-${pkg.id}`}>Start Free Trial <i className="bi bi-arrow-right" /></Link>
+                <Link onClick={() => trackAnalyticsEvent('plan_selected', { package_id: pkg.id, billing_cycle: String(cycle) })} href={checkoutHref(pkg, cycle, count, applied?.valid ? coupon.trim() : '')} className={fill ? 'pp-btn pp-btn-fill' : 'pp-btn'} data-testid={`link-plan-${pkg.id}`}>Start Free Trial <i className="bi bi-arrow-right" /></Link>
               ) : pkg.isCustom ? (
-                <Link href="/contact" className="pp-btn pp-btn-fill" data-testid={`link-plan-${pkg.id}`}>Contact Sales <i className="bi bi-arrow-right" /></Link>
+                <Link onClick={() => trackAnalyticsEvent('plan_selected', { package_id: pkg.id })} href={`/contact?packageId=${pkg.id}`} className="pp-btn pp-btn-fill" data-testid={`link-plan-${pkg.id}`}>Contact Sales <i className="bi bi-arrow-right" /></Link>
               ) : <button className="pp-btn" type="button" disabled>Unavailable</button>}
             </div>
           </article>

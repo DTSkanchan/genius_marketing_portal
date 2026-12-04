@@ -9,6 +9,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { FileText, Download, Lock, CheckCircle2, BookOpen, Presentation, Calculator } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { leadAttribution, publicFormError } from '@/lib/public-forms';
+import { useToast } from '@/hooks/use-toast';
 
 const leadSchema = z.object({
   contactName: z.string().min(2, "Name required"),
@@ -57,6 +59,7 @@ const resources = [
 ];
 
 export default function Resources() {
+  const { toast } = useToast();
 
   const [selectedResource, setSelectedResource] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -70,14 +73,16 @@ export default function Resources() {
   const onSubmit = (data: z.infer<typeof leadSchema>) => {
     createLead.mutate({
       data: {
+        ...leadAttribution(),
         ...data,
         entryPoint: 'Gated Content',
-        interestModule: selectedResource || 'Resources',
+        interest: resources.find(r => r.id === selectedResource)?.title || 'Resources',
       }
     }, {
       onSuccess: () => {
         setIsSuccess(true);
-      }
+      },
+      onError: error => toast({ title: publicFormError(error), variant: 'destructive' }),
     });
   };
 
@@ -156,7 +161,7 @@ export default function Resources() {
                   <CheckCircle2 className="w-12 h-12 relative z-10" />
                 </div>
                 <h3 className="font-display text-4xl font-bold mb-4 text-foreground">Success!</h3>
-                <p className="text-muted-foreground mb-10 text-lg">Your resource has been sent to your email.</p>
+                <p className="text-muted-foreground mb-10 text-lg">Request received. Our team will contact you about this resource.</p>
                 <Button className="w-full rounded-2xl h-14 font-bold bg-slate-900 dark:bg-white text-white dark:text-foreground text-lg" onClick={() => setSelectedResource(null)}>Close</Button>
               </div>
             ) : (
@@ -166,7 +171,7 @@ export default function Resources() {
                     <Download className="w-6 h-6" />
                   </div>
                   <h3 className="font-display text-3xl font-bold mb-3 text-foreground">Get this resource</h3>
-                  <p className="text-muted-foreground text-base leading-relaxed">Fill in your details to download <strong className="text-foreground">{resources.find(r => r.id === selectedResource)?.title}</strong> instantly.</p>
+                  <p className="text-muted-foreground text-base leading-relaxed">Fill in your details to request <strong className="text-foreground">{resources.find(r => r.id === selectedResource)?.title}</strong>.</p>
                 </div>
 
                 <Form {...form}>

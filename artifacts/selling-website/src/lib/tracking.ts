@@ -1,103 +1,34 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'wouter';
-import { useTrackEvent } from '@workspace/api-client-react';
-import {
-  analyticsTheme,
-  dispatchAnalyticsEvent,
-  type AnalyticsData,
-} from './analytics';
-
+import { dispatchAnalyticsEvent, type AnalyticsData } from './analytics';
 export { analyticsTheme } from './analytics';
 
 const SESSION_KEY = 'geniuspay_session_id';
-
+let memorySession = '';
+export function getSessionId() {
+  if (!memorySession) memorySession = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  try {
+    let id = localStorage.getItem(SESSION_KEY);
+    if (!id) { id = memorySession; localStorage.setItem(SESSION_KEY, id); }
+    return id;
+  } catch { return memorySession; }
+}
 export function trackAnalyticsEvent(name: string, data?: AnalyticsData): void {
   if (typeof window === 'undefined') return;
-
-  try {
-    dispatchAnalyticsEvent(name, data, {
-      page: window.location.pathname,
-      sessionId: getSessionId(),
-    });
-  } catch {
-    // Analytics must never interrupt navigation or form completion.
-  }
+  try { dispatchAnalyticsEvent(name, data, { page: window.location.pathname, sessionId: getSessionId() }); }
+  catch { /* Tracking failures never affect pages, navigation, forms or payment. */ }
 }
-
-function generateSessionId() {
-  return Math.random().toString(36).substring(2, 15) + Date.now().toString(36);
-}
-
-export function getSessionId() {
-  let sessionId = localStorage.getItem(SESSION_KEY);
-  if (!sessionId) {
-    sessionId = generateSessionId();
-    localStorage.setItem(SESSION_KEY, sessionId);
-  }
-  return sessionId;
-}
-
 export function useTracking() {
   const [location] = useLocation();
-  const trackEvent = useTrackEvent();
-  const locationRef = useRef<string | null>(null);
-
+  const previous = useRef<string | null>(null);
   useEffect(() => {
-    // Avoid double firing in React strict mode or rapid re-renders
-    if (locationRef.current === location && location !== '/') {
-      return; 
+    if (previous.current === location) return;
+    previous.current = location;
+    trackAnalyticsEvent('page_view');
+    if (location === '/checkout') {
+      const params = new URLSearchParams(window.location.search);
+      trackAnalyticsEvent('checkout_started', { package_id: params.get('packageId') ?? '', billing_cycle: params.get('cycle') ?? '' });
     }
-    locationRef.current = location;
-
-    const conversionPages: Record<string, string> = {
-      '/demo': 'demo',
-      '/trial': 'trial',
-      '/pricing': 'pricing',
-      '/contact': 'contact',
-      '/checkout': 'checkout',
-    };
-    const outcome = conversionPages[location];
-    if (outcome) {
-      trackAnalyticsEvent('conversion_page_viewed', {
-        outcome,
-        theme: analyticsTheme(null),
-        location,
-      });
-    }
-    
-    // Fire and forget
-    try {
-      trackEvent.mutate({
-        data: {
-          sessionId: getSessionId(),
-          eventType: 'page_view',
-          page: location,
-          utmSource: new URLSearchParams(window.location.search).get('utm_source') || undefined,
-          utmMedium: new URLSearchParams(window.location.search).get('utm_medium') || undefined,
-          utmCampaign: new URLSearchParams(window.location.search).get('utm_campaign') || undefined,
-        }
-      }, {
-        onError: (err) => console.debug('Tracking error (ignored)', err)
-      });
-    } catch {
-      // Tracking is non-critical.
-    }
-  }, [location, trackEvent.mutate]);
-
-  return {
-    track: (eventType: string, extra?: Record<string, any>) => {
-      try {
-        trackEvent.mutate({
-          data: {
-            sessionId: getSessionId(),
-            eventType,
-            page: location,
-            ...extra
-          }
-        });
-      } catch {
-        // Tracking is non-critical.
-      }
-    }
-  };
+  }, [location]);
+  return { track: trackAnalyticsEvent };
 }

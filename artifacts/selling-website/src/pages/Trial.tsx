@@ -1,40 +1,36 @@
 import { AppLayout } from '@/components/layout/AppLayout';
-import { useState } from 'react';
-import { useCreateTrialRequest, useVerifyTrialOtp } from '@workspace/api-client-react';
+import { useGetFormLookups } from '@workspace/api-client-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Rocket, ShieldCheck, ArrowRight, CheckCircle, ExternalLink, Shield, Lock, Layers } from 'lucide-react';
 import { Link } from 'wouter';
-import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
+import { useTrialRequest } from '@/lib/useTrialRequest';
 
 const signupSchema = z.object({
+  contactName: z.string().trim().min(1, "Contact name required").max(100),
   email: z.string().email("Valid email required"),
   mobile: z.string().min(10, "Mobile required"),
   companyName: z.string().min(2, "Company required"),
-  companySize: z.string().min(1, "Select size"),
+  companySize: z.string().regex(/^\d+$/, "Enter employee count").refine(v => Number(v) >= 1 && Number(v) <= 1000000, "Enter 1 to 1,000,000 employees"),
   industry: z.string().min(1, "Select industry"),
 });
 
 const otpSchema = z.object({
-  otp: z.string().length(6, "6-digit OTP required")
+  otp: z.string().regex(/^\d{6}$/, "6-digit OTP required")
 });
 
 export default function Trial() {
-  const [step, setStep] = useState(1);
-  const [trialReqId, setTrialReqId] = useState<string | null>(null);
-  const [sandboxUrl, setSandboxUrl] = useState<string | null>(null);
-
-  const createTrial = useCreateTrialRequest();
-  const verifyOtp = useVerifyTrialOtp();
+  const trial = useTrialRequest();
+  const { step } = trial;
+  const lookups = useGetFormLookups();
 
   const signupForm = useForm<z.infer<typeof signupSchema>>({
     resolver: zodResolver(signupSchema),
-    defaultValues: { email: '', mobile: '', companyName: '', companySize: '', industry: '' }
+    defaultValues: { contactName: '', email: '', mobile: '', companyName: '', companySize: '', industry: '' }
   });
 
   const otpForm = useForm<z.infer<typeof otpSchema>>({
@@ -42,48 +38,8 @@ export default function Trial() {
     defaultValues: { otp: '' }
   });
 
-  const onSignupSubmit = (data: z.infer<typeof signupSchema>) => {
-    createTrial.mutate({
-      data: {
-        ...data,
-        modulesRequested: ['Core HR', 'Payroll'],
-      }
-    }, {
-      onSuccess: (res) => {
-        trackAnalyticsEvent('trial_requested', {
-          theme: analyticsTheme(null),
-          location: 'trial_form',
-          company_size: data.companySize,
-          industry: data.industry,
-        });
-        setTrialReqId(res.trialRequestId);
-        setStep(2);
-      }
-    });
-  };
-
-  const onOtpSubmit = (data: z.infer<typeof otpSchema>) => {
-    if (!trialReqId) return;
-    verifyOtp.mutate({
-      data: {
-        trialRequestId: trialReqId,
-        otp: data.otp
-      }
-    }, {
-      onSuccess: (res) => {
-        if (res.verified) {
-          trackAnalyticsEvent('trial_activated', {
-            theme: analyticsTheme(null),
-            location: 'trial_verification',
-          });
-          setSandboxUrl(res.sandboxUrl || 'https://sandbox.geniuspayhr.com/t/' + trialReqId);
-          setStep(3);
-        } else {
-          otpForm.setError('otp', { message: 'Invalid OTP' });
-        }
-      }
-    });
-  };
+  const onSignupSubmit = (data: z.infer<typeof signupSchema>) => trial.signup(data);
+  const onOtpSubmit = (data: z.infer<typeof otpSchema>) => trial.verify(data.otp);
 
   return (
     <AppLayout>
@@ -107,7 +63,7 @@ export default function Trial() {
             </h2>
 
             <p className="text-slate-300 text-lg xl:text-xl max-w-md mb-16 leading-relaxed">
-              We spin up a dedicated instance just for you. Add mock data, run a dummy payroll, and see the magic happen.
+              Request a trial for your team. After mobile verification, our team will review your request and arrange setup.
             </p>
 
             <div className="grid gap-8">
@@ -152,11 +108,18 @@ export default function Trial() {
           <div className="max-w-xl w-full mx-auto">
             {step === 1 && (
               <div className="animate-in fade-in slide-in-from-bottom-8 duration-500">
-                <h3 className="font-display text-4xl font-extrabold mb-4 text-foreground">Create your Sandbox</h3>
-                <p className="text-muted-foreground mb-10 text-lg">Enter your organization details to provision your environment instantly.</p>
+                <h3 className="font-display text-4xl font-extrabold mb-4 text-foreground">Request your free trial</h3>
+                <p className="text-muted-foreground mb-10 text-lg">Enter your organization details. Our team will arrange setup after mobile verification and review.</p>
 
                 <Form {...signupForm}>
                   <form onSubmit={signupForm.handleSubmit(onSignupSubmit)} className="space-y-6">
+                    <FormField control={signupForm.control} name="contactName" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-foreground font-semibold">Contact Name *</FormLabel>
+                        <FormControl><Input className="h-14 rounded-xl bg-muted border-border" autoComplete="name" {...field} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
                     <FormField control={signupForm.control} name="companyName" render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-foreground font-semibold">Company Name *</FormLabel>
@@ -165,34 +128,23 @@ export default function Trial() {
                       </FormItem>
                     )} />
 
-                    <div className="grid grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                       <FormField control={signupForm.control} name="companySize" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-foreground font-semibold">Company Size *</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl><SelectTrigger className="h-14 rounded-xl bg-muted border-border"><SelectValue placeholder="Select..." /></SelectTrigger></FormControl>
-                            <SelectContent>
-                              <SelectItem value="1-50">1-50 employees</SelectItem>
-                              <SelectItem value="51-200">51-200 employees</SelectItem>
-                              <SelectItem value="201-500">201-500 employees</SelectItem>
-                              <SelectItem value="500+">500+ employees</SelectItem>
-                            </SelectContent>
-                          </Select>
+                          <FormLabel className="text-foreground font-semibold">Employee count *</FormLabel>
+                          <FormControl><Input type="number" min={1} max={1000000} inputMode="numeric" className="h-14 rounded-xl bg-muted border-border" {...field} /></FormControl>
                           <FormMessage />
                         </FormItem>
                       )} />
                       <FormField control={signupForm.control} name="industry" render={({ field }) => (
                         <FormItem>
                           <FormLabel className="text-foreground font-semibold">Industry *</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl><SelectTrigger className="h-14 rounded-xl bg-muted border-border"><SelectValue placeholder="Select..." /></SelectTrigger></FormControl>
-                            <SelectContent>
-                              <SelectItem value="IT">IT / Tech</SelectItem>
-                              <SelectItem value="Manufacturing">Manufacturing</SelectItem>
-                              <SelectItem value="Retail">Retail</SelectItem>
-                              <SelectItem value="Other">Other</SelectItem>
-                            </SelectContent>
-                          </Select>
+                          <FormControl>
+                            <select {...field} disabled={lookups.isLoading || lookups.isError} className="w-full h-14 px-3 py-2 text-sm rounded-xl bg-muted border border-border">
+                              <option value="" disabled>{lookups.isLoading ? 'Loading industries…' : 'Select...'}</option>
+                              {(lookups.data?.industries ?? []).map(industry => <option key={industry.id} value={String(industry.id)}>{industry.name}</option>)}
+                            </select>
+                          </FormControl>
                           <FormMessage />
                         </FormItem>
                       )} />
@@ -213,8 +165,10 @@ export default function Trial() {
                       </FormItem>
                     )} />
 
-                    <Button type="submit" className="w-full h-16 rounded-2xl text-lg font-bold mt-8 bg-slate-900 dark:bg-white text-white dark:text-foreground shadow-xl hover:-translate-y-0.5 transition-transform" disabled={createTrial.isPending}>
-                      {createTrial.isPending ? "Provisioning..." : "Provision Environment"} <ArrowRight className="ml-2 w-5 h-5" />
+                    {lookups.isError && <p role="alert">Industries could not be loaded. <button type="button" className="underline" onClick={() => lookups.refetch()}>Retry</button></p>}
+                    {trial.error && <p role="alert">{trial.error}</p>}
+                    <Button type="submit" className="w-full h-16 rounded-2xl text-lg font-bold mt-8 bg-slate-900 dark:bg-white text-white dark:text-foreground shadow-xl hover:-translate-y-0.5 transition-transform" disabled={trial.busy || lookups.isLoading || lookups.isError}>
+                      {trial.busy ? "Submitting..." : "Request Free Trial"} <ArrowRight className="ml-2 w-5 h-5" />
                     </Button>
                     <p className="text-center text-sm text-muted-foreground pt-4">
                       By continuing, you agree to our <Link href="/terms" className="underline font-medium hover:text-[var(--color-core-hr)]">Terms of Service</Link>.
@@ -231,8 +185,7 @@ export default function Trial() {
                 </div>
                 <h3 className="font-display text-4xl font-extrabold mb-4 text-foreground">Security Check</h3>
                 <p className="text-muted-foreground mb-10 text-lg leading-relaxed">
-                  We've sent a secure 6-digit OTP to your mobile number. <br/>
-                  <span className="inline-block mt-4 text-sm font-bold text-[var(--color-compliance)] bg-[var(--color-compliance)]/10 px-4 py-2 rounded-lg border border-[var(--color-compliance)]/20">For demo purposes, use OTP: 123456</span>
+                  Enter the 6-digit OTP sent to your mobile. Codes are valid for 5 minutes.
                 </p>
 
                 <Form {...otpForm}>
@@ -243,6 +196,8 @@ export default function Trial() {
                           <Input
                             {...field}
                             maxLength={6}
+                            inputMode="numeric"
+                            autoComplete="one-time-code"
                             className="text-center text-4xl tracking-[0.5em] font-display h-24 rounded-2xl bg-muted border-border shadow-inner"
                             placeholder="------"
                           />
@@ -250,9 +205,16 @@ export default function Trial() {
                         <FormMessage className="text-center text-lg mt-2" />
                       </FormItem>
                     )} />
-                    <Button type="submit" className="w-full h-16 rounded-2xl text-lg font-bold bg-[var(--color-core-hr)] hover:bg-[var(--color-core-hr)]/90 text-white border-0 shadow-xl shadow-[var(--color-core-hr)]/25" disabled={verifyOtp.isPending}>
-                      {verifyOtp.isPending ? "Verifying..." : "Verify & Launch"}
+                    {trial.error && <p role="alert">{trial.error}</p>}
+                    {trial.notice && <p role="status">{trial.notice}</p>}
+                    <p role="status">{trial.validity > 0 ? `Code expires in ${Math.floor(trial.validity / 60)}:${String(trial.validity % 60).padStart(2, '0')}` : 'The OTP expired. Request another.'}</p>
+                    <Button type="submit" className="w-full h-16 rounded-2xl text-lg font-bold bg-[var(--color-core-hr)] hover:bg-[var(--color-core-hr)]/90 text-white border-0 shadow-xl shadow-[var(--color-core-hr)]/25" disabled={trial.busy || !trial.validity}>
+                      {trial.busy ? "Verifying..." : "Verify OTP"}
                     </Button>
+                    <Button type="button" variant="outline" className="w-full" disabled={trial.busy || trial.cooldown > 0} onClick={async () => { if (await trial.resend()) otpForm.reset(); }}>
+                      {trial.cooldown > 0 ? `Resend in ${trial.cooldown}s` : 'Resend code'}
+                    </Button>
+                    <p className="text-sm text-muted-foreground">{trial.resendsLeft} of 3 resends remaining this hour.</p>
                   </form>
                 </Form>
               </div>
@@ -264,25 +226,17 @@ export default function Trial() {
                   <div className="absolute inset-0 border-4 border-green-100 dark:border-green-800 rounded-full animate-ping opacity-50 duration-1000"></div>
                   <CheckCircle className="w-16 h-16 text-[var(--color-attendance)] relative z-10" />
                 </div>
-                <h3 className="font-display text-5xl font-extrabold mb-6 text-foreground">Sandbox Live!</h3>
+                <h3 className="font-display text-4xl md:text-5xl font-extrabold mb-6 text-foreground">Pending BD Review</h3>
                 <p className="text-muted-foreground mb-12 text-xl max-w-md mx-auto">
-                  Your dedicated environment is configured and ready. We've seeded it with sample data to get you started.
+                  Thanks. Our team will set up your trial shortly.
                 </p>
 
                 <div className="bg-muted border border-border p-10 rounded-3xl mb-10 shadow-sm relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--color-core-hr)]/10 rounded-bl-full pointer-events-none" />
 
-                  <div className="text-sm font-bold text-muted-foreground uppercase tracking-widest mb-4">Your Private URL</div>
-                  <div className="font-mono bg-card border border-border p-6 rounded-2xl text-base md:text-lg mb-8 break-all shadow-inner text-foreground">
-                    {sandboxUrl}
-                  </div>
-
-                  <a href={sandboxUrl || '#'} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center w-full bg-slate-900 dark:bg-white text-white dark:text-foreground h-16 rounded-2xl text-lg font-bold shadow-xl hover:-translate-y-0.5 transition-transform">
-                    Enter Dashboard <ExternalLink className="ml-2 w-6 h-6" />
-                  </a>
+                  <p>Your mobile has been verified. Trial setup will be arranged by our team after review.</p>
                 </div>
 
-                <p className="text-base text-muted-foreground font-medium">An email with admin credentials has been sent to your inbox.</p>
               </div>
             )}
           </div>

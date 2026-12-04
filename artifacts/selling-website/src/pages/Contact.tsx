@@ -11,6 +11,7 @@ import { useCreateLead } from '@workspace/api-client-react';
 import { useToast } from '@/hooks/use-toast';
 import { Mail, MapPin, Phone, MessageSquare, Send } from 'lucide-react';
 import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
+import { leadAttribution, publicFormError } from '@/lib/public-forms';
 
 const contactSchema = z.object({
   contactName: z.string().min(2, "Name is required"),
@@ -38,6 +39,7 @@ export default function Contact() {
   const onSubmit = (data: z.infer<typeof contactSchema>) => {
     createLead.mutate({
       data: {
+        ...leadAttribution(),
         ...data,
         entryPoint: 'Contact Form'
       }
@@ -50,8 +52,8 @@ export default function Contact() {
         toast({ title: "Message Sent", description: "Our team will reach out to you shortly." });
         form.reset();
       },
-      onError: () => {
-        toast({ title: "Error", description: "Failed to send message. Please try again.", variant: "destructive" });
+      onError: (error) => {
+        toast({ title: "Error", description: publicFormError(error), variant: "destructive" });
       }
     });
   };
