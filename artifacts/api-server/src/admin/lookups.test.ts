@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import express from "express";
 import { once } from "node:events";
 import type { AddressInfo } from "node:net";
-import { AdminLookupsResponse, AdminStatesResponse, AdminCitiesResponse } from "@workspace/api-zod";
+import { AdminLookupsResponse, GetFormLookupsResponse, AdminStatesResponse, AdminCitiesResponse } from "@workspace/api-zod";
 import { RealAdminAdapter } from "./real";
 import { MockAdminAdapter } from "./mock";
 import { AdminFault } from "./protocol";
@@ -111,6 +111,17 @@ test("real lookups: missing keys, wrong types and malformed industry/country ide
     });
     await assert.rejects(real.request("GET", "/public/lookups"), error => error instanceof AdminFault && error.status === 502);
     assert.equal(calls, 1);
+  }
+});
+
+test("mock countries response preserves null metadata in both Admin and browser contracts", async () => {
+  const result = await new MockAdminAdapter().request("GET", "/public/lookups");
+  for (const schema of [AdminLookupsResponse, GetFormLookupsResponse]) {
+    const parsed = schema.parse(result.data);
+    const country = parsed.countries.find(row => row.id === 65);
+    assert.deepEqual(country, { id: 65, name: "United Arab Emirates", code: null, phoneCode: null });
+    assert.equal(parsed.countries.filter(row => row.code === null && row.phoneCode === null).length, 1);
+    assert.deepEqual(parsed.countries.find(row => row.id === 1), { id: 1, name: "India", code: "IN", phoneCode: "+91" });
   }
 });
 

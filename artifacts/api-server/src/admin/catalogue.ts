@@ -26,7 +26,10 @@ mockPackages.push({
 });
 export const mockLookups = {
   industries: [{ id: 1, name: "IT Services" }, { id: 2, name: "Technology" }, { id: 3, name: "Manufacturing" }],
-  countries: [{ id: 1, name: "India", code: "IN", phoneCode: "+91" }],
+  countries: [
+    { id: 1, name: "India", code: "IN", phoneCode: "+91" },
+    { id: 65, name: "United Arab Emirates", code: null, phoneCode: null },
+  ],
 };
 export const mockStates = [{ id: 12, name: "Karnataka" }, { id: 13, name: "West Bengal" }, { id: 14, name: "Maharashtra" }];
 export const mockCities: Record<number, { id: number; name: string }[]> = {
