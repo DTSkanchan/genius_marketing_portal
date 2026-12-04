@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "hello": "tsx ./src/hello.ts",
+    "smoke:admin": "node ./admin-real-smoke.mjs",
+    "test:admin-smoke": "node --test ./admin-real-smoke.test.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {

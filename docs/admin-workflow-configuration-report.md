@@ -1,5 +1,94 @@
 # Admin workflow configuration verification
 
+## Repeatable real-Admin smoke check
+
+An explicitly invoked, read-only check is now available. With the existing API
+workflow running in real Admin mode, run from the workspace root:
+
+```sh
+pnpm --filter @workspace/scripts smoke:admin "https://${REPLIT_DEV_DOMAIN}"
+```
+
+Alternatively, replace the quoted argument with the website's origin (for example,
+`https://your-website.example`), without `/api`, other paths, query parameters,
+credentials or fragments. For a local gateway check, pass the running API server's
+origin, such as `http://127.0.0.1:8080`. The target must expose the existing website
+`/api/*` routes, not the direct Admin API.
+
+This command requires the project's Node.js 24 runtime (native TypeScript
+stripping imports the existing checkout estimate function). It adds no packages,
+does not alter workspace build setup, does not start services, and is not part of
+the ordinary build, startup, or test commands. Admin connection credentials remain
+inside the existing API server; the checker neither reads nor sends them.
+
+The checker:
+
+- Requires `GET /api/health` to report `mode: "real"` and
+  `adminReachable: true`; otherwise it stops rather than testing mock data.
+- Fetches `GET /api/public/packages`, checks packages 25 (`Essential HR`) and
+  26 (`Professional HR`) have valid, non-empty `pricingTiers`, and rejects any
+  `Mock HR Plus` entry.
+- Imports `estimate` from
+  `artifacts/selling-website/src/lib/checkout/pricing.ts`, using the actual package
+  25 response with 10 employees, quarterly cycle `1`, and no discount. It requires
+  subtotal/net and gross 14,247, GST 2,564, and total 16,811.
+- Fetches `GET /api/public/lookups`, selects India if present (otherwise the first
+  returned country), then fetches states with that returned `countryId`. It
+  selects Maharashtra if present (otherwise the first returned state), then
+  fetches cities using that returned `stateId`. All three lists must be non-empty
+  with unique numeric IDs and names. It never hardcodes parent IDs or bypasses a
+  failed website countries lookup by calling Admin directly.
+
+All network requests explicitly use GET, have a 15-second timeout, disable
+redirect following, and send only an Accept header. No login, orders, leads,
+coupon validation, payments, tracking, or other write endpoint is called.
+Output contains fixed check descriptions/status codes, not URLs, response bodies,
+headers, secrets, or raw exception text.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | All required real-Admin checks passed. |
+| `1` | Contract or pricing regression: wrong mode, malformed response, missing packages/tiers/locations, changed estimate, unexpected route/redirect, or an explicit gateway response-validation rejection. |
+| `2` | Connection/service failure: unreachable or timed-out website gateway, `adminReachable: false`, HTTP 5xx, authentication/access rejection (401/403), or rate limit (429). |
+| `3` | Invocation/setup error: missing or invalid website origin. |
+
+Failures are labelled `[CONTRACT]`, `[UPSTREAM]`, or `[SETUP]`. Here `[UPSTREAM]`
+means the website-to-Admin service path is unavailable; a network error or generic
+5xx alone cannot establish which component failed. The gateway currently emits
+502 for both outages and schema rejection; the checker recognizes its two fixed
+invalid-response messages as contract failures without printing the body.
+Package/estimate and location groups run independently after passing health, so
+both can report failures. If both categories occur, exit `1` takes precedence,
+and each failed group's category remains visible. Dependent location requests stop
+when their parent fails.
+
+Offline regression tests exercise the checker without real Admin access:
+
+```sh
+pnpm --filter @workspace/scripts test:admin-smoke
+```
+
+These tests use synthetic responses only to verify the checker itself; they are
+not evidence of live Admin connectivity. Historical live results below remain
+separate from any new smoke-check run.
+
+### Smoke-check verification, December 4, 2026, approximately 09:21 UTC
+
+After starting the existing API workflow in this task workspace, the opt-in
+command passed against the current task's `.replit.dev` website origin (exit `0`):
+real/reachable health, both real packages with tiers, the required existing
+estimate result, and the complete country-state-city chain using returned IDs.
+The gateway logs confirmed HTTP 200 for all five GET requests. The offline
+checker tests also passed (9 tests). The first attempt before the API workflow
+was started correctly reported `[UPSTREAM]` HTTP 502 and skipped dependent checks.
+No credentials were read by the checker, and no write requests were made.
+
+The countries failure described in the older configuration investigation below
+was not reproduced in this run. That history is retained as evidence of why this
+repeatable check is useful; it is not the current smoke-check result.
+
+## Historical configuration investigation
+
 Initial investigation: December 4, 2026, approximately 08:25–08:28 UTC. Subsequent read-only verification below supersedes the initial upstream-outage results.
 
 **Country lookup follow-up:** The countries exception described below is now
