@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import express from "express";
 import { once } from "node:events";
 import type { AddressInfo } from "node:net";
+import { AdminLookupsResponse, AdminStatesResponse, AdminCitiesResponse } from "@workspace/api-zod";
 import { RealAdminAdapter } from "./real";
 import { MockAdminAdapter } from "./mock";
 import { AdminFault } from "./protocol";
@@ -32,6 +33,56 @@ test("real lookups: required nullable country metadata survives adapter and gate
     const response = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/api/public/lookups`);
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), body);
+  } finally {
+    server.closeAllConnections();
+    await new Promise<void>(resolve => server.close(() => resolve()));
+  }
+});
+
+test("real lookup gateway: returned country and state IDs drive dependent GET requests", async () => {
+  const lookups = fixture();
+  const country = lookups.countries[1]; // Nullable metadata must not prevent selecting this country.
+  const states = [{ id: 713, name: "Returned state" }];
+  const cities = [{ id: 9417, name: "Returned city" }];
+  const paths: string[] = [];
+  const responses = new Map<string, unknown>([
+    ["/public/lookups", lookups],
+    [`/public/lookups/states?countryId=${country.id}`, states],
+    [`/public/lookups/cities?stateId=${states[0].id}`, cities],
+  ]);
+  const real = new RealAdminAdapter({
+    baseUrl: "https://admin.example.test/api/WebsiteCustomerPortal", apiKey: "fixture-key",
+    fetch: async (input, init) => {
+      assert.equal(init?.method, "GET");
+      assert.equal(init?.body, undefined);
+      const url = new URL(String(input));
+      const path = url.pathname.replace("/api/WebsiteCustomerPortal", "") + url.search;
+      assert.ok(responses.has(path), "Only the expected read-only lookup paths may be called");
+      paths.push(path);
+      return Response.json(responses.get(path));
+    },
+  });
+  const app = express();
+  app.use("/api", createGateway(real));
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/public/lookups`;
+  try {
+    const response = await fetch(base);
+    assert.equal(response.status, 200);
+    const returnedLookups = AdminLookupsResponse.parse(await response.json());
+    const returnedCountry = returnedLookups.countries.find(row => row.id === country.id);
+    assert.ok(returnedCountry);
+    assert.equal(returnedCountry.code, null);
+    assert.equal(returnedCountry.phoneCode, null);
+    const stateResponse = await fetch(`${base}/states?countryId=${returnedCountry.id}`);
+    assert.equal(stateResponse.status, 200);
+    const returnedStates = AdminStatesResponse.parse(await stateResponse.json());
+    assert.deepEqual(returnedStates, states);
+    const cityResponse = await fetch(`${base}/cities?stateId=${returnedStates[0].id}`);
+    assert.equal(cityResponse.status, 200);
+    assert.deepEqual(AdminCitiesResponse.parse(await cityResponse.json()), cities);
+    assert.deepEqual(paths, [...responses.keys()]);
   } finally {
     server.closeAllConnections();
     await new Promise<void>(resolve => server.close(() => resolve()));

@@ -2,6 +2,12 @@
 
 Initial investigation: December 4, 2026, approximately 08:25–08:28 UTC. Subsequent read-only verification below supersedes the initial upstream-outage results.
 
+**Country lookup follow-up:** The countries exception described below is now
+resolved in the current development build. See
+[country lookup verification](country-lookup-verification.md) for the nullable
+metadata cause and successful GET-only country → state → city acceptance results.
+The remaining sections preserve the earlier investigation as historical evidence.
+
 ## Outcome
 
 **Configuration refresh finalized at the user's request, with one explicit unresolved exception.** Both existing workflows were fully stopped and restarted through workflow controls. Their new serving processes have the intended configuration. After the user restored Admin connectivity, real health, packages, pricing, states, and cities passed. The website's aggregate countries lookup still returns HTTP 502, although the direct Admin lookup returns countries successfully. This is not an all-checks-passed result; the countries endpoint needs separate investigation.
