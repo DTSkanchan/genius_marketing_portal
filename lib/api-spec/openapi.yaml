@@ -396,7 +396,7 @@ paths:
     post:
       operationId: loginPortal
       tags: [portal]
-      summary: Prototype customer portal login
+      summary: Customer portal cookie login; Admin credentials remain server-side
       requestBody:
         required: true
         content:
@@ -407,7 +407,7 @@ paths:
           description: Logged in
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/PortalLoginResponse" }
+              schema: { $ref: "./admin-contract.yaml#/components/schemas/AdminAccount" }
         "400": { description: Invalid input }
         "401": { description: Incorrect email or password }
   /portal/me:
@@ -420,7 +420,7 @@ paths:
           description: Current user and company
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/PortalAccount" }
+              schema: { $ref: "./admin-contract.yaml#/components/schemas/AdminAccount" }
         "401": { description: Missing or invalid token }
   /portal/invoices:
     get:
@@ -434,7 +434,7 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { $ref: "#/components/schemas/Invoice" }
+                items: { $ref: "./admin-contract.yaml#/components/schemas/AdminInvoice" }
         "401": { description: Missing or invalid token }
   /portal/subscription:
     get:
@@ -446,7 +446,7 @@ paths:
           description: Company subscription with current status
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/Company" }
+              schema: { $ref: "./admin-contract.yaml#/components/schemas/AdminSubscription" }
         "401": { description: Missing or invalid token }
   /portal/subscription/renew:
     post:
@@ -454,11 +454,11 @@ paths:
       tags: [portal]
       security: [{ portalBearer: [] }]
       responses:
-        "201":
+        "200":
           description: Renewal payment order created
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/PortalRenewal" }
+              schema: { $ref: "./admin-contract.yaml#/components/schemas/AdminCreatedOrder" }
         "401": { description: Missing or invalid token }
         "403": { description: Company Admin permission required }
   /portal/users:
@@ -473,7 +473,7 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { $ref: "#/components/schemas/PortalUser" }
+                items: { $ref: "./admin-contract.yaml#/components/schemas/AdminPortalUser" }
         "401": { description: Missing or invalid token }
         "403": { description: Company Admin permission required }
   /portal/users/invite:
@@ -485,13 +485,13 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/InviteUserInput" }
+            schema: { $ref: "./admin-contract.yaml#/components/schemas/AdminInviteInput" }
       responses:
-        "201":
-          description: Prototype invitation created (no email sent)
+        "200":
+          description: Invited user; invitation email activation is not available yet
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/PortalUser" }
+              schema: { $ref: "./admin-contract.yaml#/components/schemas/AdminPortalUser" }
         "400": { description: Invalid input }
         "401": { description: Missing or invalid token }
         "403": { description: Company Admin permission required }
@@ -520,7 +520,7 @@ components:
       type: apiKey
       in: cookie
       name: __Host-genius_portal
-      description: HttpOnly Secure gateway session cookie; legacy JS token fields contain only a non-secret UI marker.
+      description: HttpOnly Secure gateway session cookie. No token or browser-side marker is used.
     adminWebsiteKey:
       type: apiKey
       in: header
@@ -560,7 +560,7 @@ components:
         alreadyProcessed: { type: boolean }
         session:
           anyOf:
-            - $ref: "#/components/schemas/PortalSession"
+            - $ref: "./admin-contract.yaml#/components/schemas/AdminAccount"
             - type: "null"
     HealthStatus:
       type: object

@@ -1,6 +1,5 @@
 import type {
-  AdminAccount, AdminInvoice, AdminLookups, AdminModule, AdminNamedId,
-  AdminPackage, AdminPortalUser, Company, OrderInput, PortalUser,
+  AdminLookups, AdminModule, AdminNamedId,
 } from "@workspace/api-zod";
 import { invalid, type AdminAdapter } from "./protocol";
 
@@ -32,27 +31,3 @@ export async function lookupIds(adapter: AdminAdapter, input: {
   const cityId = find(cities, input.city, "city");
   return { industryId, countryId, stateId, cityId };
 }
-// COMPAT: remove in S3 (portal). Old pages expect userId/companyId and a flat
-// company, whereas Admin returns user.id, company.id and nested location.
-export function browserUser(user: AdminPortalUser, companyId: string): PortalUser {
-  return { ...user, userId: user.id, companyId, status: user.status === "Invited" ? "Invited" : "Active" };
-}
-// COMPAT: remove in S3 (portal). Keep the flat Company envelope and old field names.
-export function browserCompany(account: AdminAccount, packages: AdminPackage[], hrmsPortalUrl: string | null = null): Company {
-  const c = account.company, p = packages.find(p => p.name === c.package);
-  return {
-    ...c, companyId: c.id, name: c.name, industry: c.industry ?? "",
-    country: c.location.country ?? "", state: c.location.state ?? "", city: c.location.city ?? "",
-    packageId: p ? String(p.id) : "", packageName: c.package ?? "", billingCycle: c.billingCycle ?? "monthly",
-    startDate: c.startDate ?? "", endDate: c.endDate ?? "",
-    status: c.status === "Expired" ? "Expired" : c.status === "Expiring Soon" ? "Expiring Soon" : "Active",
-    hrmsPortalUrl: c.hrmsSetupStatus === "Ready" ? hrmsPortalUrl : null,
-    totalPayable: c.totalPayable ?? undefined,
-  };
-}
-// COMPAT: remove in S3 (portal). Preserve companyId on invoices and rewrite
-// receipt URLs to the authenticated gateway, never expose upstream URLs.
-export function browserInvoice(invoice: AdminInvoice, companyId: string) {
-  return { ...invoice, companyId, pdfUrl: `/api/portal/invoices/${encodeURIComponent(invoice.invoiceId)}/pdf` };
-}
-export type OrderMetadata = Omit<OrderInput, "password"> & { createdAt: string; companyId?: string; packageName?: string };

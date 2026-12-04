@@ -281,3 +281,17 @@ mtime_ms = 1796330594422
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/5c05bf82-b5b1-49d0-a225-b6dd24192495/ef723d4e-423f-4e97-a526-8855c49b0a89"
 storage_version_token = "1796330597220332"
 content_type = "text/html"
+
+[[outputs]]
+id = "eaQj4rrSEOOIWKNnd3Tkx"
+uri = "file://generated-artifacts/s3-customer-portal-report.html"
+type = "html"
+title = "S3 customer portal verification report"
+description = "Per-item Pass/Blocked results, changed files, removed shims, browser evidence and untested cases."
+logical_id = "7404a874-16c6-4493-aaf8-900acc6ed766"
+content_hash = "sha256:f8fb9a75db44bdaba6bc563f7b5685999013dce275385ed9b78d7fd333984261"
+size = 91304
+mtime_ms = 1796362065765
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/7404a874-16c6-4493-aaf8-900acc6ed766/cbefff1a-9098-49cd-b762-136a24b0f3bb"
+storage_version_token = "1796362067854509"
+content_type = "text/html"

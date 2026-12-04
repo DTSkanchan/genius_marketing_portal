@@ -7,21 +7,20 @@ import { useLocation } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   useGetPortalMe, getGetPortalMeQueryKey, useGetPortalSubscription, getGetPortalSubscriptionQueryKey,
-  useGetPortalInvoices, getGetPortalInvoicesQueryKey, useGetPackages, getGetPackagesQueryKey,
-  useRenewPortalSubscription, useGetPortalUsers, getGetPortalUsersQueryKey, useInvitePortalUser,
-  useLoginPortal, type Invoice, type PortalUser, type PortalAccount, type PortalUserRole,
+  useGetPortalInvoices, getGetPortalInvoicesQueryKey, useGetGatewayHrmsStatus,
+  useGetPortalUsers, getGetPortalUsersQueryKey, useInvitePortalUser,
+  useLoginPortal, type AdminInvoice, type AdminAccount, type PortalUserRole,
 } from '@workspace/api-client-react';
 import {
-  authRequest, errMessage, formatDate, saveSession, statusOf, useClearPortalCache, useLogout, useLogoutOn401,
+  calendarDate, errMessage, formatDate, loginMessage, retryAfterSeconds, saveSession, statusOf, useClearPortalCache, useLogout, useLogoutOn401,
 } from '@/pages/portal/portalAuth';
+import { usePortalRenewal } from '@/pages/portal/usePortalRenewal';
+import PaymentReceipt from '@/pages/portal/PaymentReceipt';
 
 export type PortalView = 'dashboard' | 'invoices' | 'subscription' | 'users';
-const MONTHS = { monthly: 1, quarterly: 3, annual: 12 } as const;
 
 export const fmtINR = (n: number) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
-const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
-const addMonths = (iso: string, m: number) => { const d = new Date(iso); d.setMonth(d.getMonth() + m); return d.toISOString(); };
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(n);
 
 const StatusCard = ({ text, retry, testId }: { text: string; retry?: () => void; testId: string }) => (
   <section className={retry ? 'card' : 'card portal-loading'} aria-busy={!retry} data-testid={testId}>
@@ -33,25 +32,26 @@ const RetryBtn = ({ onClick, id }: { onClick: () => void; id: string }) => (
   <button className="btn ghost" type="button" onClick={onClick} data-testid={`button-retry-${id}`} style={{ padding: '4px 12px', fontSize: 12 }}>Retry</button>
 );
 
-export function usePortalV3Bindings(view: PortalView, token: string | null) {
-  const [, setLocation] = useLocation();
+export function usePortalV3Bindings(view: PortalView) {
   const qc = useQueryClient();
   const logout = useLogout();
-  const req = authRequest(token);
-  const me = useGetPortalMe({ query: { enabled: !!token, queryKey: getGetPortalMeQueryKey(), retry: false }, request: req });
-  const account: PortalAccount | undefined = me.data;
+  const me = useGetPortalMe({ query: { queryKey: getGetPortalMeQueryKey(), retry: false, refetchInterval: 60_000, staleTime: 0 } });
+  const account: AdminAccount | undefined = me.data;
   const isAdmin = account?.user.role === 'company_admin';
-  const sub = useGetPortalSubscription({ query: { enabled: !!token, queryKey: getGetPortalSubscriptionQueryKey(), retry: false }, request: req });
-  const inv = useGetPortalInvoices({ query: { enabled: !!token, queryKey: getGetPortalInvoicesQueryKey(), retry: false }, request: req });
-  const pkgs = useGetPackages({ query: { enabled: !!sub.data, queryKey: getGetPackagesQueryKey(), retry: false } });
-  const users = useGetPortalUsers({ query: { enabled: !!token && isAdmin, queryKey: getGetPortalUsersQueryKey(), retry: false }, request: req });
-  const renew = useRenewPortalSubscription({ request: req });
-  const invite = useInvitePortalUser({ request: req });
-  useLogoutOn401(me.error, sub.error, inv.error, users.error, renew.error, invite.error);
+  const sub = useGetPortalSubscription({ query: { enabled: !!account && view === 'subscription', queryKey: getGetPortalSubscriptionQueryKey(), retry: false, refetchInterval: 60_000 } });
+  const inv = useGetPortalInvoices({ query: { enabled: !!account, queryKey: getGetPortalInvoicesQueryKey(), retry: false, refetchInterval: 60_000 } });
+  const hrms = useGetGatewayHrmsStatus({ query: { enabled: !!account, queryKey: ['/api/portal/hrms-status'], retry: false, refetchInterval: 60_000 } });
+  const users = useGetPortalUsers({ query: { enabled: !!account && isAdmin && view === 'users', queryKey: getGetPortalUsersQueryKey(), retry: false, refetchInterval: 60_000 } });
+  const invite = useInvitePortalUser();
+  const renew = usePortalRenewal(account, async () => {
+    await Promise.all([qc.invalidateQueries({ queryKey: getGetPortalMeQueryKey() }), qc.invalidateQueries({ queryKey: getGetPortalSubscriptionQueryKey() }), qc.invalidateQueries({ queryKey: getGetPortalInvoicesQueryKey() })]);
+  });
+  useLogoutOn401(me.error, sub.error, inv.error, users.error, hrms.error, invite.error);
 
   const [logoutOpen, setLogoutOpen] = useState(false);
-  const [sheet, setSheet] = useState<Invoice | null>(null);
-  const [renewMsg, setRenewMsg] = useState('');
+  const [sheet, setSheet] = useState<AdminInvoice | null>(null);
+  const [logoutMsg, setLogoutMsg] = useState('');
+  const [logoutPending, setLogoutPending] = useState(false);
   const [inv_name, setInvName] = useState('');
   const [inv_email, setInvEmail] = useState('');
   const [inv_role, setInvRole] = useState<PortalUserRole>('billing_only');
@@ -60,54 +60,44 @@ export function usePortalV3Bindings(view: PortalView, token: string | null) {
   useEffect(() => { setLogoutOpen(false); setSheet(null); }, [view]);
   // Billing Only users cannot access Users.
   const blocked = view === 'users' && !!account && !isAdmin;
-  useEffect(() => { if (blocked) setLocation('/portal/dashboard'); }, [blocked, setLocation]);
-  const current: PortalView = blocked ? 'dashboard' : view;
+  const current = view;
 
   const c = sub.data;
-  const company = c ?? account?.company;
-  const pkg = c ? pkgs.data?.find((p) => String(p.id) === c.packageId) : undefined;
-  const months = c ? MONTHS[c.billingCycle] : 1;
-  const rate = c && pkg ? pkg.prices[c.billingCycle] ?? undefined : undefined;
-  const amountValue = c && rate !== undefined ? rate * c.employeeCount * months : undefined;
-  const formula = c && rate !== undefined ? `${fmtINR(rate)} × ${plural(c.employeeCount, 'employee')} × ${plural(months, 'month')}` : '';
-  const pkgLoading = !!c && !pkgs.isError && !pkgs.data;
+  const company = account?.company;
+  const summary = view === 'subscription' ? c : company;
   const roleLabel = (r: PortalUserRole) => (r === 'company_admin' ? 'Company Admin' : 'Billing Only');
 
-  const gate: ReactNode = account ? null : me.isError
-    ? <StatusCard text="We could not load your account." retry={() => me.refetch()} testId="me" />
+  const gate: ReactNode = blocked ? <StatusCard text="You do not have permission to view Users. Please contact your Company Admin." retry={() => me.refetch()} testId="permission" /> : account ? null : me.isError
+    ? <StatusCard text={errMessage(me.error, "We could not load your account.")} retry={() => me.refetch()} testId="me" />
     : <StatusCard text="Loading your account…" testId="me-loading" />;
-  const subGate: ReactNode = sub.isError
-    ? <StatusCard text="Subscription could not be loaded." retry={() => sub.refetch()} testId="subscription" />
+  const subGate: ReactNode = view !== 'subscription' ? null : sub.isError
+    ? <StatusCard text={errMessage(sub.error, "Subscription could not be loaded.")} retry={() => sub.refetch()} testId="subscription" />
     : !c ? <StatusCard text="Loading subscription…" testId="subscription-loading" /> : null;
-  const modulesGate: ReactNode = pkgs.isError
-    ? <p className="note" data-testid="text-modules-error">Modules could not be loaded. <RetryBtn onClick={() => pkgs.refetch()} id="packages" /></p>
-    : pkgLoading ? <p className="note portal-loading">Loading modules…</p>
-    : !pkg || pkg.features.length === 0 ? <p className="note" data-testid="text-modules-empty">No module details available.</p> : null;
-  const totalAmount: ReactNode = pkgs.isError ? <RetryBtn onClick={() => pkgs.refetch()} id="total" />
-    : pkgLoading ? <span className="portal-loading">…</span>
-    : amountValue === undefined ? 'Not available' : <span data-testid="text-total-payable">{fmtINR(amountValue)}</span>;
+  const modulesGate: ReactNode = !company?.modulesTaken.length ? <p className="note" data-testid="text-modules-empty">No module details available.</p> : null;
+  const totalAmount: ReactNode = company?.totalPayable == null ? 'Not available'
+    : <span data-testid="text-total-payable">{fmtINR(company.totalPayable)}</span>;
 
   const unpaid = inv.data ? inv.data.filter((i) => i.status !== 'Paid').length : undefined;
-  const firstInvoice = inv.data?.reduce<Invoice | undefined>((min, i) => (!min || new Date(i.issuedAt) < new Date(min.issuedAt) ? i : min), undefined);
-  const invErr = <>Could not be loaded <RetryBtn onClick={() => inv.refetch()} id="invoices" /></>;
 
-  const hrmsStatus = company?.hrmsSetupStatus ?? 'Under Review';
+  const hrmsStatus = hrms.data?.hrmsSetupStatus ?? company?.hrmsSetupStatus ?? 'Under Review';
+  const hrmsUrl = hrms.data?.hrmsPortalUrl;
+  const safeHrmsUrl = hrmsStatus === 'Ready' && typeof hrmsUrl === 'string' && /^https:\/\//i.test(hrmsUrl) ? hrmsUrl : null;
   const tableGate = (q: { isError: boolean; data?: unknown[]; refetch: () => unknown }, cols: number, label: string, empty: string): ReactNode =>
-    q.isError ? <tr><td colSpan={cols}>{label} could not be loaded. <RetryBtn onClick={() => q.refetch()} id={label.toLowerCase()} /></td></tr>
+    q.isError ? <tr><td colSpan={cols}>Could not load {label.toLowerCase()}. Please check your access or retry. <RetryBtn onClick={() => q.refetch()} id={label.toLowerCase()} /></td></tr>
       : !q.data ? <tr><td colSpan={cols} className="portal-loading">Loading {label.toLowerCase()}…</td></tr>
       : q.data.length === 0 ? <tr><td colSpan={cols}>{empty}</td></tr> : null;
 
   const submitInvite = (e: FormEvent) => {
     e.preventDefault();
     setInviteMsg('');
-    if (inv_name.trim().length < 2) { setInviteMsg('Enter a name.'); return; }
+    if (!inv_name.trim()) { setInviteMsg('Enter a name.'); return; }
     invite.mutate({ data: { name: inv_name.trim(), email: inv_email.trim(), role: inv_role } }, {
       onSuccess: (u) => {
         setInviteMsg(`${u.email} was invited as ${roleLabel(u.role)}.`);
         setInvName(''); setInvEmail('');
         void qc.invalidateQueries({ queryKey: getGetPortalUsersQueryKey() });
       },
-      onError: (err) => { if (statusOf(err) !== 401) setInviteMsg(errMessage(err, 'Invitation failed.')); },
+      onError: (err) => { if (statusOf(err) !== 401) setInviteMsg(statusOf(err) === 409 ? 'An account with this email already exists.' : errMessage(err, 'Invitation failed.')); },
     });
   };
 
@@ -119,59 +109,55 @@ export function usePortalV3Bindings(view: PortalView, token: string | null) {
     isAdmin,
     crumbs: account ? `${account.user.name} · ${company?.name ?? account.company.name} · ${roleLabel(account.user.role)}` : '',
     companyName: company?.name ?? '',
+    companyIndustry: company?.industry ?? 'Not available',
+    companyLocation: company ? [company.location.city, company.location.state, company.location.country].filter(Boolean).join(', ') || 'Not available' : '',
     userName: account?.user.name ?? '',
     nameLabel: isAdmin ? 'Admin name' : 'Your name',
     subGate,
-    packageName: c?.packageName ?? '',
-    billingLabel: c ? `${c.billingCycle[0].toUpperCase()}${c.billingCycle.slice(1)} Billing` : '',
-    subStatus: c?.status ?? '',
-    modules: pkg?.features.map(f => f.name) ?? [],
+    packageName: summary?.package ?? 'No subscription',
+    billingLabel: summary?.billingCycle ? `${summary.billingCycle[0].toUpperCase()}${summary.billingCycle.slice(1)} Billing` : 'Not available',
+    subStatus: summary?.status ?? 'No subscription',
+    modules: company?.modulesTaken.map(f => f.name) ?? [],
     modulesGate,
-    totalLine: `Per billing cycle, before GST and discounts${formula ? ` (${formula})` : ''}`,
-    renewLine: formula ? `${formula}, before GST and discounts` : 'Per billing cycle, before GST and discounts',
+    totalLine: 'Per billing cycle, after discount, before GST',
+    renewLine: 'Current subscription amount before GST. Renewal totals are confirmed by the API.',
     totalAmount,
-    startDate: c ? formatDate(c.startDate) : '',
-    endDate: c ? formatDate(c.endDate) : '',
-    employees: c ? String(c.employeeCount) : '',
-    paymentDate: (inv.isError ? invErr : !inv.data ? <span className="portal-loading">…</span>
-      : firstInvoice ? formatDate(firstInvoice.issuedAt) : 'No payments yet') as ReactNode,
+    startDate: calendarDate(summary?.startDate ?? null),
+    endDate: calendarDate(summary?.endDate ?? null),
+    employees: company ? String(company.employeeCount) : '',
+    paymentDate: company?.paymentDoneDate ? formatDate(company.paymentDoneDate) : 'No payments yet',
     outstandingCount: unpaid,
-    outstandingOther: (inv.isError ? <div className="val">{invErr}</div>
+    outstandingOther: (inv.isError ? <div className="val">Could not be loaded <RetryBtn onClick={() => inv.refetch()} id="invoices" /></div>
       : unpaid === undefined ? <div className="val portal-loading">…</div>
       : <div className="val" data-testid="text-outstanding">{unpaid} unpaid</div>) as ReactNode,
     hrmsReady: hrmsStatus === 'Ready',
-    hrmsStatus,
-    hrmsLink: (company?.hrmsPortalUrl
-      ? <p><a className="btn" href={company.hrmsPortalUrl} target="_blank" rel="noopener noreferrer" data-testid="link-hrms-portal">Open HRMS Portal</a></p>
+    hrmsStatus: hrms.isError ? 'HRMS status unavailable' : hrmsStatus,
+    hrmsLink: (safeHrmsUrl && !hrms.isError
+      ? <p><a className="btn" href={safeHrmsUrl} target="_blank" rel="noopener noreferrer" data-testid="link-hrms-portal">Open HRMS Portal</a></p>
       : <p>The HRMS portal link is not available yet.</p>) as ReactNode,
     fmtDate: formatDate,
     fmtINR,
-    period: (iso: string) => `${formatDate(iso)} – ${formatDate(addMonths(iso, months))}`,
     invoices: inv.data ?? [],
-    invoicesGate: tableGate(inv, 5, 'Invoices', 'No invoices yet.'),
-    openInvoice: (i: Invoice) => { setLogoutOpen(false); setSheet(i); },
+    invoicesGate: tableGate(inv, 8, 'Invoices', 'No invoices yet.'),
+    openInvoice: (i: AdminInvoice) => { setLogoutOpen(false); setSheet(i); },
     closeInvoice: () => setSheet(null),
     sheet: sheet ? {
-      invoiceNo: sheet.invoiceId, orderId: sheet.orderId, issued: formatDate(sheet.issuedAt), company: company?.name ?? '',
+      invoiceNo: sheet.invoiceNumber, orderId: sheet.orderId, issued: formatDate(sheet.issuedAt), company: company?.name ?? '',
       status: sheet.status, total: fmtINR(sheet.total),
       breakdown: `Subtotal ${fmtINR(sheet.gross)} − Discount ${fmtINR(sheet.discount)} + GST ${fmtINR(sheet.gst)}`,
     } : null,
-    renew: () => {
-      setRenewMsg('');
-      renew.mutate(undefined, {
-        onSuccess: (r) => setLocation(`/checkout?orderId=${encodeURIComponent(r.orderId)}&renewal=true`),
-        onError: (e) => { if (statusOf(e) !== 401) setRenewMsg(errMessage(e, 'Renewal could not be started.')); },
-      });
-    },
-    renewPending: renew.isPending,
-    renewLabel: renew.isPending ? 'Starting renewal…' : 'Renew subscription',
-    renewMsg,
-    users: (users.data ?? []) as PortalUser[],
+    receipt: sheet ? <PaymentReceipt invoiceId={sheet.invoiceId} /> : null,
+    renew: renew.start,
+    renewPending: renew.busy,
+    renewLabel: renew.label,
+    renewMsg: <>{renew.message}{renew.checkStatus && <button className="btn ghost" onClick={renew.checkStatus}>Check status</button>}{renew.message && <> <a href="/contact">Contact support</a></>}</>,
+    users: users.data ?? [],
     usersGate: tableGate(users, 4, 'Users', 'No users yet.'),
     roleLabel,
     inviteForm: (isAdmin ? (
       <section className="card" aria-label="Invite user">
         <h2 className="t">Invite user</h2>
+        <p className="note">Invited users can sign in once the invitation e-mail feature is available.</p>
         <form className="invite" onSubmit={submitInvite}>
           <label>Name<input value={inv_name} onChange={(e) => setInvName(e.target.value)} required data-testid="input-invite-name" /></label>
           <label>Email<input type="email" value={inv_email} onChange={(e) => setInvEmail(e.target.value)} required data-testid="input-invite-email" /></label>
@@ -187,30 +173,50 @@ export function usePortalV3Bindings(view: PortalView, token: string | null) {
     ) : null) as ReactNode,
     openLogout: (e: MouseEvent) => { e.preventDefault(); setSheet(null); setLogoutOpen(true); },
     closeLogout: () => setLogoutOpen(false),
-    confirmLogout: () => logout(),
-    logoutMsg: '',
+    confirmLogout: async () => {
+      if (logoutPending) return;
+      setLogoutPending(true); setLogoutMsg('Signing out…');
+      try { await logout(); } catch (e) { setLogoutMsg(errMessage(e, 'Sign out failed. Please retry.')); }
+      finally { setLogoutPending(false); }
+    },
+    logoutMsg,
   };
 }
 export type PortalV3Bindings = ReturnType<typeof usePortalV3Bindings>;
 
 export function usePortalLoginV3() {
+  useEffect(() => { document.title = 'Sign in | Genius Customer Portal'; }, []);
   const [, setLocation] = useLocation();
   const [email, setEmail] = useState(() => new URLSearchParams(window.location.search).get('email') ?? '');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => new URLSearchParams(window.location.search).has('expired') ? 'Your session expired.' : null);
+  const [retryAt, setRetryAt] = useState(0);
+  const [remaining, setRemaining] = useState(0);
   const login = useLoginPortal({ request: {} });
   const clear = useClearPortalCache();
+  useEffect(() => {
+    if (!retryAt) return;
+    const update = () => setRemaining(Math.max(0, Math.ceil((retryAt - Date.now()) / 1000)));
+    update(); const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, [retryAt]);
   return {
-    email, password, error, pending: login.isPending,
-    signInLabel: login.isPending ? 'Signing in… ' : 'Sign in ',
+    email, password, error, pending: login.isPending || remaining > 0,
+    signInLabel: login.isPending ? 'Signing in… ' : remaining > 0 ? `Try again in ${remaining}s ` : 'Sign in ',
     onEmail: (e: { target: { value: string } }) => setEmail(e.target.value),
     onPassword: (e: { target: { value: string } }) => setPassword(e.target.value),
     submit: (e: FormEvent) => {
       e.preventDefault();
+      if (login.isPending || retryAt > Date.now()) return;
       setError(null);
       login.mutate({ data: { email, password } }, {
-        onSuccess: (res) => { clear(); saveSession(res.token, res.user, res.company); setLocation('/portal/dashboard'); },
-        onError: (err) => setError(statusOf(err) === 401 ? 'Incorrect email or password.' : errMessage(err, 'Sign in failed. Please try again.')),
+        onSuccess: (res) => { clear(); saveSession(res); setPassword(''); setLocation('/portal/dashboard'); },
+        onError: (err) => {
+          if (statusOf(err) === 429) {
+            const seconds = retryAfterSeconds(err); setRetryAt(Date.now() + seconds * 1000); setRemaining(seconds);
+            setError(`Too many attempts. Try again after ${seconds} seconds.`);
+          } else setError(loginMessage(err));
+        },
       });
     },
   };

@@ -132,7 +132,7 @@ export default function Checkout() {
     if (data.status === 'Paid' || data.status === 'UnderReview') {
       store(null); setMessage(''); setError(''); setUncertain(false);
       if (data.status === 'Paid' && 'session' in data && data.session && !data.alreadyProcessed) {
-        clearPortalCache(); saveSession(data.session.token, data.session.user, data.session.company); navigate('/portal/dashboard');
+        clearPortalCache(); saveSession(data.session); navigate('/portal/dashboard');
       }
     }
   }

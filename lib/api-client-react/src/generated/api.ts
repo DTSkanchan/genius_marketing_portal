@@ -59,7 +59,6 @@ import type {
   BdAvailability,
   CheckoutContext,
   CheckoutPayment,
-  Company,
   CouponValidationResult,
   DemoRequest,
   DemoRequestInput,
@@ -68,18 +67,12 @@ import type {
   GetFormStatesParams,
   HealthStatus,
   HealthStatus8c14f5a,
-  InviteUserInput,
-  Invoice,
   Lead,
   LeadInput,
   ModuleContent,
   OtpVerificationInput,
   OtpVerificationResult,
-  PortalAccount,
   PortalLoginInput,
-  PortalLoginResponse,
-  PortalRenewal,
-  PortalUser,
   TrackAck,
   TrackEventInput,
   TrialRequest,
@@ -3699,11 +3692,11 @@ export const getLoginPortalUrl = () => {
 }
 
 /**
- * @summary Prototype customer portal login
+ * @summary Customer portal cookie login; Admin credentials remain server-side
  */
-export const loginPortal = async (portalLoginInput: PortalLoginInput, options?: RequestInit): Promise<PortalLoginResponse> => {
+export const loginPortal = async (portalLoginInput: PortalLoginInput, options?: RequestInit): Promise<AdminAccount> => {
 
-  return customFetch<PortalLoginResponse>(getLoginPortalUrl(),
+  return customFetch<AdminAccount>(getLoginPortalUrl(),
   {
     ...options,
     method: 'POST',
@@ -3748,7 +3741,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type LoginPortalMutationError = ErrorType<void>
 
     /**
- * @summary Prototype customer portal login
+ * @summary Customer portal cookie login; Admin credentials remain server-side
  */
 export const useLoginPortal = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginPortal>>, TError,{data: BodyType<PortalLoginInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -3769,9 +3762,9 @@ export const getGetPortalMeUrl = () => {
   return `/api/portal/me`
 }
 
-export const getPortalMe = async ( options?: RequestInit): Promise<PortalAccount> => {
+export const getPortalMe = async ( options?: RequestInit): Promise<AdminAccount> => {
 
-  return customFetch<PortalAccount>(getGetPortalMeUrl(),
+  return customFetch<AdminAccount>(getGetPortalMeUrl(),
   {
     ...options,
     method: 'GET'
@@ -3840,9 +3833,9 @@ export const getGetPortalInvoicesUrl = () => {
   return `/api/portal/invoices`
 }
 
-export const getPortalInvoices = async ( options?: RequestInit): Promise<Invoice[]> => {
+export const getPortalInvoices = async ( options?: RequestInit): Promise<AdminInvoice[]> => {
 
-  return customFetch<Invoice[]>(getGetPortalInvoicesUrl(),
+  return customFetch<AdminInvoice[]>(getGetPortalInvoicesUrl(),
   {
     ...options,
     method: 'GET'
@@ -3911,9 +3904,9 @@ export const getGetPortalSubscriptionUrl = () => {
   return `/api/portal/subscription`
 }
 
-export const getPortalSubscription = async ( options?: RequestInit): Promise<Company> => {
+export const getPortalSubscription = async ( options?: RequestInit): Promise<AdminSubscription> => {
 
-  return customFetch<Company>(getGetPortalSubscriptionUrl(),
+  return customFetch<AdminSubscription>(getGetPortalSubscriptionUrl(),
   {
     ...options,
     method: 'GET'
@@ -3982,9 +3975,9 @@ export const getRenewPortalSubscriptionUrl = () => {
   return `/api/portal/subscription/renew`
 }
 
-export const renewPortalSubscription = async ( options?: RequestInit): Promise<PortalRenewal> => {
+export const renewPortalSubscription = async ( options?: RequestInit): Promise<AdminCreatedOrder> => {
 
-  return customFetch<PortalRenewal>(getRenewPortalSubscriptionUrl(),
+  return customFetch<AdminCreatedOrder>(getRenewPortalSubscriptionUrl(),
   {
     ...options,
     method: 'POST'
@@ -4047,9 +4040,9 @@ export const getGetPortalUsersUrl = () => {
   return `/api/portal/users`
 }
 
-export const getPortalUsers = async ( options?: RequestInit): Promise<PortalUser[]> => {
+export const getPortalUsers = async ( options?: RequestInit): Promise<AdminPortalUser[]> => {
 
-  return customFetch<PortalUser[]>(getGetPortalUsersUrl(),
+  return customFetch<AdminPortalUser[]>(getGetPortalUsersUrl(),
   {
     ...options,
     method: 'GET'
@@ -4118,14 +4111,14 @@ export const getInvitePortalUserUrl = () => {
   return `/api/portal/users/invite`
 }
 
-export const invitePortalUser = async (inviteUserInput: InviteUserInput, options?: RequestInit): Promise<PortalUser> => {
+export const invitePortalUser = async (adminInviteInput: AdminInviteInput, options?: RequestInit): Promise<AdminPortalUser> => {
 
-  return customFetch<PortalUser>(getInvitePortalUserUrl(),
+  return customFetch<AdminPortalUser>(getInvitePortalUserUrl(),
   {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(inviteUserInput)
+    body: JSON.stringify(adminInviteInput)
   }
 );}
 
@@ -4134,8 +4127,8 @@ export const invitePortalUser = async (inviteUserInput: InviteUserInput, options
 
 
 export const getInvitePortalUserMutationOptions = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof invitePortalUser>>, TError,{data: BodyType<InviteUserInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof invitePortalUser>>, TError,{data: BodyType<InviteUserInput>}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof invitePortalUser>>, TError,{data: BodyType<AdminInviteInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof invitePortalUser>>, TError,{data: BodyType<AdminInviteInput>}, TContext> => {
 
 const mutationKey = ['invitePortalUser'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -4147,7 +4140,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof invitePortalUser>>, {data: BodyType<InviteUserInput>}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof invitePortalUser>>, {data: BodyType<AdminInviteInput>}> = (props) => {
           const {data} = props ?? {};
 
           return  invitePortalUser(data,requestOptions)
@@ -4161,15 +4154,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type InvitePortalUserMutationResult = NonNullable<Awaited<ReturnType<typeof invitePortalUser>>>
-    export type InvitePortalUserMutationBody = BodyType<InviteUserInput>
+    export type InvitePortalUserMutationBody = BodyType<AdminInviteInput>
     export type InvitePortalUserMutationError = ErrorType<void>
 
     export const useInvitePortalUser = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof invitePortalUser>>, TError,{data: BodyType<InviteUserInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof invitePortalUser>>, TError,{data: BodyType<AdminInviteInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof invitePortalUser>>,
         TError,
-        {data: BodyType<InviteUserInput>},
+        {data: BodyType<AdminInviteInput>},
         TContext
       > => {
       return useMutation(getInvitePortalUserMutationOptions(options));

@@ -73,6 +73,10 @@ export class MockAdminAdapter implements AdminAdapter {
     });
     this.users.set(id, { id, companyId, name: "Demo Admin", email: "portal.demo.1791925716@example.com",
       role: "company_admin", status: "Active", hash: passwordHash("PortalDemo@123"), failures: 0, lockedUntil: 0, lastLoginAt: null });
+    // Existing active billing-customer fixture, not an invitation activation path.
+    const billingId = randomUUID();
+    this.users.set(billingId, { id: billingId, companyId, name: "Demo Billing", email: "billing.demo@example.test",
+      role: "billing_only", status: "Active", hash: passwordHash("PortalDemo@123"), failures: 0, lockedUntil: 0, lastLoginAt: null });
     const invoiceId = randomUUID();
     this.invoices.set(invoiceId, { invoiceId, companyId, invoiceNumber: "MOCK/000001",
       orderId: randomUUID(), gross: 14247, discount: 0, gst: 2564, total: 16811,

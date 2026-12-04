@@ -49,10 +49,15 @@ export class PortalSessions {
     let session: Session;
     try { session = this.get(req); } catch (e) { this.clear(req, res); throw e; }
     const rotateOrClear = async () => {
-      try { await this.rotate(session); } catch (e) { this.clear(req, res); throw e; }
+      try { await this.rotate(session); } catch (e) {
+        this.clear(req, res);
+        if (e instanceof AdminFault && e.status === 401) throw e;
+        throw new AdminFault(401, "UNAUTHORIZED", "Your session expired.");
+      }
     };
     try {
-      if (Date.parse(session.credentials.accessTokenExpiresAt) <= Date.now() + 30_000) await rotateOrClear();
+      let refreshed = false;
+      if (Date.parse(session.credentials.accessTokenExpiresAt) <= Date.now() + 30_000) { await rotateOrClear(); refreshed = true; }
       // Capture the generation BEFORE the call so overlapping 401 responses only
       // rotate once, even if another request has already finished its refresh.
       const generation = session.generation;
@@ -60,6 +65,7 @@ export class PortalSessions {
         return await this.adapter.request<T>(method, path, { ...options, accessToken: session.credentials.accessToken });
       } catch (e) {
         if (!(e instanceof AdminFault) || e.status !== 401) throw e;
+        if (refreshed) throw e;
         if (generation === session.generation) await rotateOrClear();
         return await this.adapter.request<T>(method, path, { ...options, accessToken: session.credentials.accessToken });
       }

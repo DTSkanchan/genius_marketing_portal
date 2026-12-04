@@ -5,7 +5,7 @@ description: Agreed limits for self-registration and the customer portal prototy
 
 The approved self-registration work includes company setup, simulated payment and printable invoices, login, renewal, and Company Admin/Billing Only access. Policy Configuration and Client Portal Theme Management are explicitly outside this scope: do not add screens, fields, or stubs for them.
 
-**Why:** Genius requested a bounded prototype for an agreed work estimate, not a complete customer administration platform. Real portal emails, GST-compliant PDF invoices, password recovery, MFA, and production authentication were also deliberately excluded.
+**Why:** Genius requested a bounded prototype for an agreed work estimate, not a complete customer administration platform. The original prototype excluded real portal emails, GST-compliant PDF invoices, password recovery, MFA, and production authentication. The later staged Admin API migration authorizes real Admin-backed gateway authentication, not new identity-provider, recovery, MFA or email-delivery features.
 
 **How to apply:** Preserve these limits for fixes and follow-ups to the prototype unless the user explicitly authorizes new scope. Reuse checkout and the existing orders/payment flow; leave other marketing pages and themes alone during portal work.
 
@@ -32,3 +32,9 @@ The public demo login must remain usable after every mock API restart. Never pub
 **Why:** The user repeatedly could not enter the prototype because the displayed account vanished with in-memory data, blocking client review.
 
 **How to apply:** Automatically recreate the dedicated demo fixture on startup, retain normal password checks and company scoping, and verify the displayed credentials against a restarted API. Explain that user-created test accounts and sessions still reset. This is prototype reliability, not approval for production authentication.
+
+Customer-facing documents are “Payment receipt,” not tax invoices. The Admin endpoint ending in `/pdf` returns printable HTML.
+
+**Why:** The user explicitly required the returned company-scoped receipt for S3; GST tax-invoice fields and PDF generation remain outside the agreed scope.
+
+**How to apply:** Fetch the returned HTML through the authenticated gateway, isolate it from the portal, and provide Print. Do not substitute a locally reconstructed tax invoice or infer PDF bytes from the URL suffix.

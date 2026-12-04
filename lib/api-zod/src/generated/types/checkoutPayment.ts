@@ -5,8 +5,8 @@
  * Browser compatibility contract plus upstream-only Genius Admin contract. WebsiteCustomerPortal paths describe server-to-server calls, not browser proxy routes.
  * OpenAPI spec version: 0.1.0
  */
+import type { AdminAccount } from './adminAccount';
 import type { CheckoutPaymentStatus } from './checkoutPaymentStatus';
-import type { PortalSession } from './portalSession';
 
 /**
  * Admin payment result with server-held credentials replaced by safe account metadata.
@@ -21,5 +21,5 @@ export interface CheckoutPayment {
   /** @nullable */
   invoiceUrl: string | null;
   alreadyProcessed: boolean;
-  session: PortalSession | null;
+  session: AdminAccount | null;
 }

@@ -12,22 +12,18 @@ import {
 } from "@workspace/api-zod";
 import { AdminFault, invalid, type AdminAdapter, type AdminReply } from "../admin/protocol";
 import { PortalSessions } from "../admin/session";
-import { browserCompany, browserInvoice, browserModule, browserUser, lookupIds, type OrderMetadata } from "../admin/compat";
+import { browserModule, lookupIds } from "../admin/compat";
 import { ist } from "../admin/catalogue";
 import { MockAdminAdapter } from "../admin/mock";
 
-// COMPAT: remove in S3 (portal). The old JS guard requires a truthy token field.
-// This constant is NOT an authentication credential. Only the HttpOnly cookie
-// authenticates browser requests; Admin tokens are never serialised.
-const COOKIE_MARKER = "cookie-session";
 const segment = (value: string | string[]) => encodeURIComponent(Array.isArray(value) ? value[0] : value);
 const emptyBody = (b: unknown) => b && typeof b === "object" ? b as Record<string, unknown> : {};
 
 export function createGateway(adapter: AdminAdapter): IRouter {
   const router: IRouter = Router();
   const sessions = new PortalSessions(adapter);
-  const metadata = new Map<string, OrderMetadata>();
-  const renewalCheckouts = new Map<string, CheckoutContext>();
+  const renewalOwners = new Map<string, string>();
+  const renewalOrders = new Map<string, AdminCreatedOrder>();
   const trials = new Map<string, { email: string; trialDays: number; createdAt: string }>();
   const catalogue = async () => (await adapter.request<AdminPackage[]>("GET", "/public/packages")).data;
   function reply<T>(res: Response, result: AdminReply<T>) {
@@ -37,16 +33,14 @@ export function createGateway(adapter: AdminAdapter): IRouter {
   async function account(req: Request, res: Response) {
     const result = await sessions.call<AdminAccount>(req, res, "GET", "/portal/me");
     reply(res, result);
-    const hrms = reply(res, await sessions.call<AdminHrms>(req, res, "GET", "/portal/hrms-status"));
-    return { user: browserUser(result.data.user, result.data.company.id),
-      company: browserCompany(result.data, await catalogue(), hrms.hrmsPortalUrl) };
+    return result.data;
   }
   // Renewal order access remains tenant-scoped regardless of its checkout UI.
   async function renewalAccess(req: Request, res: Response, orderId: string) {
-    const meta = metadata.get(orderId);
-    if (!meta?.companyId) return;
+    const owner = renewalOwners.get(orderId);
+    if (!owner) return;
     const a = await account(req, res);
-    if (a.company.companyId !== meta.companyId || a.user.role !== "company_admin") {
+    if (a.company.id !== owner || a.user.role !== "company_admin") {
       throw new AdminFault(403, "FORBIDDEN", "Only this company's admin can access its renewal order.");
     }
   }
@@ -202,23 +196,18 @@ export function createGateway(adapter: AdminAdapter): IRouter {
     });
     const data = reply(res, result);
     const order: CheckoutPayment = { orderId: data.orderId, status: data.status, companyId: data.companyId,
-      invoiceNumber: data.invoiceNumber, invoiceUrl: receiptUrl(data.invoiceUrl), alreadyProcessed: data.alreadyProcessed, session: null };
-    if (data.session) {
+      invoiceNumber: data.invoiceNumber, invoiceUrl: data.invoiceUrl, alreadyProcessed: data.alreadyProcessed, session: null };
+    if (data.session && !renewalOwners.has(decodeURIComponent(id))) {
       const sessionId = sessions.establish(req, res, data.session);
       // Fetch portal data without copying any Admin credential into the response.
       const previousCookies = req.cookies;
       req.cookies = { ...previousCookies, "__Host-genius_portal": sessionId };
       try {
         const a = await account(req, res);
-        // COMPAT: remove in S3 (portal). First-payment session keeps the old
-        // user/company/token fields, but token is only a non-secret UI marker.
-        order.session = { token: COOKIE_MARKER, ...a };
+        order.session = a;
       } finally { req.cookies = previousCookies; }
     }
     res.json(order);
-  }
-  function receiptUrl(url: string | null) {
-    return url ? `/api/portal/invoices/${encodeURIComponent(url.split("/").at(-2)!)}/pdf` : null;
   }
   router.post("/orders/:orderId/mock-payment", (req, res) => verify(req, res, true));
   router.post("/orders/:orderId/payment/verify", (req, res) => verify(req, res));
@@ -227,16 +216,21 @@ export function createGateway(adapter: AdminAdapter): IRouter {
     await renewalAccess(req, res, decodeURIComponent(id));
     const result = await adapter.request<AdminOrderStatus>("GET", `/orders/${id}`);
     const data = reply(res, result);
-    res.json({ ...data, invoiceUrl: receiptUrl(data.invoiceUrl) });
+    res.json(data);
   });
   router.get("/portal/checkout-orders/:orderId", async (req, res): Promise<void> => {
     const id = decodeURIComponent(segment(req.params.orderId));
     const a = await account(req, res);
-    if (a.user.role !== "company_admin" || metadata.get(id)?.companyId !== a.company.companyId) {
+    if (a.user.role !== "company_admin" || renewalOwners.get(id) !== a.company.id) {
       throw new AdminFault(403, "FORBIDDEN", "Only this company's admin can pay its renewal.");
     }
-    const context = renewalCheckouts.get(id);
-    if (!context) throw new AdminFault(404, "NOT_FOUND", "This checkout context is unavailable. Please return to Subscription.");
+    const order = renewalOrders.get(id);
+    if (!order) throw new AdminFault(404, "NOT_FOUND", "This checkout context is unavailable. Please return to Subscription.");
+    const pkg = (await catalogue()).find(p => p.name === a.company.package);
+    if (!pkg || !a.company.billingCycle) throw new AdminFault(404, "NOT_FOUND", "This plan is unavailable. Please return to Subscription.");
+    const context: CheckoutContext = { order, packageId: pkg.id,
+      billingCycle: ({ monthly: 0, quarterly: 1, annual: 3 } as const)[a.company.billingCycle],
+      employeeCount: a.company.employeeCount, prefill: { name: a.user.name, email: a.user.email, contact: "" } };
     res.json(context);
   });
   router.post("/portal/login", async (req, res): Promise<void> => {
@@ -248,8 +242,7 @@ export function createGateway(adapter: AdminAdapter): IRouter {
     const previous = req.cookies;
     req.cookies = { ...previous, "__Host-genius_portal": id };
     try {
-      // COMPAT: remove in S3 (portal). Preserve the old login response envelope.
-      res.json({ token: COOKIE_MARKER, ...await account(req, res) });
+      res.json(await account(req, res));
     } finally { req.cookies = previous; }
   });
   router.post("/portal/refresh-token", async (req, res): Promise<void> => {
@@ -260,52 +253,51 @@ export function createGateway(adapter: AdminAdapter): IRouter {
   });
   router.get("/portal/me", async (req, res): Promise<void> => { res.json(await account(req, res)); });
   router.get("/portal/invoices", async (req, res): Promise<void> => {
-    const a = await account(req, res);
+    await account(req, res);
     const data = reply(res, await sessions.call<AdminInvoice[]>(req, res, "GET", "/portal/invoices"));
-    res.json(data.map(i => browserInvoice(i, a.company.companyId)));
+    res.json(data);
   });
   router.get("/portal/invoices/:invoiceId/pdf", async (req, res): Promise<void> => {
+    await account(req, res);
+    const invoices = reply(res, await sessions.call<AdminInvoice[]>(req, res, "GET", "/portal/invoices"));
+    const invoiceId = Array.isArray(req.params.invoiceId) ? req.params.invoiceId[0] : req.params.invoiceId;
+    if (!invoices.some(i => i.invoiceId === invoiceId)) throw new AdminFault(403, "FORBIDDEN", "This payment receipt is not available for your company.");
     const html = reply(res, await sessions.call<string>(req, res, "GET", `/portal/invoices/${segment(req.params.invoiceId)}/pdf`));
     res.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'");
     res.set("X-Content-Type-Options", "nosniff");
     res.type("html").send(html);
   });
   router.get("/portal/subscription", async (req, res): Promise<void> => {
-    const a = await account(req, res);
+    await account(req, res);
     const sub = reply(res, await sessions.call<AdminSubscription>(req, res, "GET", "/portal/subscription"));
-    // COMPAT: remove in S3 (portal). Old subscription reads return a Company.
-    res.json({ ...sub, ...a.company });
+    res.json(sub);
   });
   router.get("/portal/hrms-status", async (req, res): Promise<void> => {
     res.json(reply(res, await sessions.call(req, res, "GET", "/portal/hrms-status")));
   });
   router.post("/portal/subscription/renew", async (req, res): Promise<void> => {
     const a = await account(req, res);
-    const data = reply(res, await sessions.call<AdminCreatedOrder>(req, res, "POST", "/portal/subscription/renew"));
-    // COMPAT: remove in S3 (portal). Preserve the 201/orderId renewal response
-    // and checkout metadata required by the existing renewal link.
-    metadata.set(data.orderId, { packageId: a.company.packageId, billingCycle: a.company.billingCycle,
-      company: a.company.name, contactName: a.user.name, email: a.user.email, gateway: "razorpay",
-      industry: a.company.industry, country: a.company.country, state: a.company.state,
-      city: a.company.city, employeeCount: a.company.employeeCount, createdAt: ist(),
-      companyId: a.company.companyId, packageName: a.company.packageName });
-    renewalCheckouts.set(data.orderId, { order: data, packageId: Number(a.company.packageId),
-      billingCycle: ({ monthly: 0, quarterly: 1, annual: 3 } as const)[a.company.billingCycle],
-      employeeCount: a.company.employeeCount, prefill: { name: a.user.name, email: a.user.email, contact: "" } });
-    res.status(201).json({ ...data });
+    if (a.user.role !== "company_admin") throw new AdminFault(403, "FORBIDDEN", "Only a Company Admin can renew.");
+    const data = reply(res, await sessions.call<AdminCreatedOrder>(req, res, "POST", "/portal/subscription/renew",
+      { idempotencyKey: req.get("Idempotency-Key"), retry: false }));
+    renewalOwners.set(data.orderId, a.company.id);
+    // Raw orders also back S2's protected recovery endpoint; no legacy envelope.
+    renewalOrders.set(data.orderId, data);
+    res.json(data);
   });
   router.get("/portal/users", async (req, res): Promise<void> => {
     const a = await account(req, res);
+    if (a.user.role !== "company_admin") throw new AdminFault(403, "FORBIDDEN", "Only a Company Admin can view users.");
     const users = reply(res, await sessions.call<AdminPortalUser[]>(req, res, "GET", "/portal/users"));
-    res.json(users.map(u => browserUser(u, a.company.companyId)));
+    res.json(users);
   });
   router.post("/portal/users/invite", async (req, res): Promise<void> => {
     const parsed = InvitePortalUserBody.safeParse(req.body);
     if (!parsed.success) invalid("body", "Enter a name, email and supported role.");
     const a = await account(req, res);
+    if (a.user.role !== "company_admin") throw new AdminFault(403, "FORBIDDEN", "Only a Company Admin can invite users.");
     const user = reply(res, await sessions.call<AdminPortalUser>(req, res, "POST", "/portal/users/invite", { body: parsed.data }));
-    // COMPAT: remove in S3 (portal). Preserve the invitation's 201 response.
-    res.status(201).json(browserUser(user, a.company.companyId));
+    res.json(user);
   });
   router.post("/track/events", async (req, res): Promise<void> => {
     const parsed = TrackEventBody.safeParse(req.body);

@@ -207,7 +207,7 @@ test("session store: parallel 401 responses refresh once; failed refresh clears 
   await assert.rejects(failed.call(req, res, "GET", "/portal/me"), fault(401, "AUTH_FAILED"));
   assert.equal(cleared, true);
 });
-test("gateway HTTP: S2 order contract, preserved S3/S4 shapes, secure cookies, receipts and logout", async () => {
+test("gateway HTTP: S2 order contract, S3 account, preserved S4 shapes, secure cookies, receipts and logout", async () => {
   const app = express(), mock = new MockAdminAdapter();
   app.use(express.json(), cookieParser());
   app.use("/api", createGateway(mock));
@@ -246,16 +246,17 @@ test("gateway HTTP: S2 order contract, preserved S3/S4 shapes, secure cookies, r
     const second = await call("/orders", body, { "Idempotency-Key": "second-order-before-email-collision" });
     const paid = await call(`/orders/${created.data.orderId}/mock-payment`, {});
     assert.equal(paid.r.status, 200); assert.equal(paid.data.status, "Paid");
-    assert.equal(paid.data.session.token, "cookie-session");
+    assert.equal(paid.data.session.token, undefined);
+    assert.ok(paid.data.session.company.id);
     const flags = paid.r.headers.get("set-cookie")!;
     for (const flag of ["HttpOnly", "Secure", "SameSite=Lax", "Path=/"]) assert.ok(flags.includes(flag));
     assert.equal((await call("/portal/me")).r.status, 200);
     const invoices = await call("/portal/invoices");
-    const receipt = await call(invoices.data[0].pdfUrl.replace("/api", ""));
+    const receipt = await call(`/portal/invoices/${invoices.data[0].invoiceId}/pdf`);
     assert.equal(receipt.r.status, 200); assert.ok(receipt.text.includes("Payment receipt"));
     assert.ok(receipt.r.headers.get("content-security-policy")?.includes("default-src 'none'"));
     const renewal = await call("/portal/subscription/renew", {});
-    assert.equal(renewal.r.status, 201);
+    assert.equal(renewal.r.status, 200);
     const context = await call(`/portal/checkout-orders/${renewal.data.orderId}`);
     assert.equal(context.data.packageId, 25); assert.equal(context.data.billingCycle, 1);
     assert.ok(context.data.order.gatewayOrderId);
@@ -287,6 +288,6 @@ test("gateway HTTP: S2 order contract, preserved S3/S4 shapes, secure cookies, r
     assert.equal(verified.data.sandboxUrl, null);
     await call("/portal/logout", {});
     assert.equal((await call("/portal/me")).r.status, 401);
-    assert.equal((await call("/portal/me", undefined, { Authorization: "Bearer cookie-session" })).r.status, 401);
+    assert.equal((await call("/portal/me", undefined, { Authorization: "Bearer legacy-browser-hint" })).r.status, 401);
   } finally { await new Promise<void>((resolve, reject) => server.close(e => e ? reject(e) : resolve())); }
 });

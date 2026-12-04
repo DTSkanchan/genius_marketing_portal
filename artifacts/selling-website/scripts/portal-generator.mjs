@@ -207,27 +207,37 @@ function dashboardRules(chipIcons) {
     },
     { match: (n) => n.tagName === 'p' && n.parentNode && ancestor(n, (p) => hasClass(p, 'total')), jsx: (n, ctx) => el(n, ctx, { children: ctx.view === 'subscription' ? '{b.renewLine}' : '{b.totalLine}' }) },
     { match: (n) => hasClass(n, 'amount'), jsx: (n, ctx) => el(n, ctx, { children: '{b.totalAmount}' }) },
+    { match: (n) => sectionLabel(n) === 'Account' && ctx_view(n) === 'dashboard', jsx: (n, ctx) => el(n, ctx, {
+      children: kids(n, ctx) + '<div><div className="eyebrow">Industry</div><div className="val" data-testid="text-company-industry">{b.companyIndustry}</div></div><div><div className="eyebrow">Location</div><div className="val sm" data-testid="text-company-location">{b.companyLocation}</div></div><div><div className="eyebrow">Employees</div><div className="val" data-testid="text-company-employees">{b.employees}</div></div>',
+    }) },
     { match: (n) => hasClass(n, 'eyebrow') && norm(textOf(n)) === 'Admin name', jsx: (n, ctx) => el(n, ctx, { children: '{b.nameLabel}' }) },
     { match: (n) => hasClass(n, 'val') && hasClass(n, 'ok'), jsx: (n, ctx) => `{b.outstandingCount === 0 ? (${el(n, ctx, { props: 'data-testid="text-outstanding"' })}) : b.outstandingOther}` },
     {
       match: (n) => hasClass(n, 'val') && prevEl(n) && VAL_BIND[norm(textOf(prevEl(n)))],
       jsx: (n, ctx) => el(n, ctx, { children: `{${VAL_BIND[norm(textOf(prevEl(n)))]}}` }),
     },
-    { match: (n) => hasClass(n, 'badge-muted'), jsx: (n, ctx) => `{!b.hrmsReady && (${el(n, ctx, { children: '{b.hrmsStatus}', props: 'data-testid="status-hrms-setup"' })})}` },
+    { match: (n) => hasClass(n, 'badge-muted'), jsx: (n, ctx) => el(n, ctx, { children: '{b.hrmsStatus}', props: 'data-testid="status-hrms-setup"' }) },
     { match: (n) => n.tagName === 'p' && n.parentNode && hasClass(n.parentNode, 'hrms'), jsx: (n, ctx) => `{b.hrmsReady ? b.hrmsLink : (${el(n, ctx)})}` },
+    { match: (n) => n.tagName === 'thead' && ctx_view(n) === 'invoices', jsx: (n, ctx) => {
+      const tr = elKids(n)[0], th = elKids(tr)[0];
+      return el(n, ctx, { children: el(tr, ctx, { children: ['Number', 'Date (IST)', 'Gross', 'Discount', 'GST', 'Total', 'Status', 'Receipt'].map(label => el(th, ctx, { children: `{${JSON.stringify(label)}}` })).join('') }) });
+    } },
     {
       match: (n) => n.tagName === 'tbody' && ctx_view(n) === 'invoices',
       jsx: (n, ctx) => {
         const tr = elKids(n)[0]; const td = elKids(tr);
         const pill = find(td[4], (x) => hasClass(x, 'pill'));
         const cells = [
-          el(td[0], ctx, { children: '{i.invoiceId}' }),
+          el(td[0], ctx, { children: '{i.invoiceNumber}' }),
           el(td[1], ctx, { children: '{b.fmtDate(i.issuedAt)}' }),
-          el(td[2], ctx, { children: '{b.period(i.issuedAt)}' }),
-          el(td[3], ctx, { children: el(elKids(td[3])[0], ctx, { children: '{b.fmtINR(i.gross)}' }) }),
+          el(td[2], ctx, { children: '{b.fmtINR(i.gross)}' }),
+          el(td[2], ctx, { children: '{b.fmtINR(i.discount)}' }),
+          el(td[2], ctx, { children: '{b.fmtINR(i.gst)}' }),
+          el(td[3], ctx, { children: el(elKids(td[3])[0], ctx, { children: '{b.fmtINR(i.total)}' }) }),
           el(td[4], ctx, { children: el(pill, ctx, { drop: ['class'], props: 'className={i.status === "Paid" ? "pill paid" : "pill"}', children: '{i.status}' }) }),
         ].join('');
-        const row = el(tr, ctx, { props: 'key={i.invoiceId} onClick={() => b.openInvoice(i)} style={{ cursor: "pointer" }} data-testid={"row-invoice-" + i.invoiceId}', children: cells });
+        const receipt = el(td[2], ctx, { children: '<button className="btn ghost" type="button" onClick={() => b.openInvoice(i)}>View receipt</button>' });
+        const row = el(tr, ctx, { props: 'key={i.invoiceId} data-testid={"row-invoice-" + i.invoiceId}', children: cells + receipt });
         return el(n, ctx, { children: `{b.invoicesGate ?? b.invoices.map((i) => (${row}))}` });
       },
     },
@@ -242,7 +252,7 @@ function dashboardRules(chipIcons) {
           el(td[2], ctx, { children: el(pill(2), ctx, { children: '{b.roleLabel(u.role)}' }) }),
           el(td[3], ctx, { children: el(pill(3), ctx, { drop: ['class'], props: 'className={u.status === "Active" ? "pill paid" : "pill"}', children: '{u.status}' }) }),
         ].join('');
-        const row = el(tr, ctx, { props: 'key={u.userId} data-testid={"row-user-" + u.userId}', children: cells });
+        const row = el(tr, ctx, { props: 'key={u.id} data-testid={"row-user-" + u.id}', children: cells });
         return el(n, ctx, { children: `{b.usersGate ?? b.users.map((u) => (${row}))}` });
       },
     },
@@ -288,13 +298,12 @@ function invoicePanel(ctx) {
   ].join('');
   const section = el(card, ctx, {
     drop: ['aria-label'], props: 'aria-label="Invoice" data-testid="invoice-print"',
-    children: el(kv, ctx, { children: items })
-      + el(total, ctx, { children: el(totalText, ctx, { children: el(th2, ctx, { children: '{"Total"}' }) + el(tp, ctx, { children: '{b.sheet.breakdown}' }) }) + el(amount, ctx, { props: 'data-testid="text-invoice-total"', children: '{b.sheet.total}' }) })
-      + el(row, ctx, { children: el(btn, ctx, { drop: ['id'], props: 'onClick={() => window.print()} data-testid="button-print-invoice"', children: '{"Print"}' }) + el(ghost, ctx, { drop: ['data-go'], props: 'onClick={b.closeInvoice} data-testid="button-close-invoice"', children: '{"Back to invoices"}' }) }),
+    children: '{b.receipt}'
+      + el(row, ctx, { children: el(ghost, ctx, { drop: ['data-go'], props: 'onClick={b.closeInvoice} data-testid="button-close-invoice"', children: '{"Back to invoices"}' }) }),
   });
-  const headerJsx = el(header, ctx, { children: convert(crumbs, ctx) + el(h1, ctx, { children: '{"Invoice"}' }) });
-  ctx.titles.invoice = 'Invoice';
-  return `{b.shown === "invoice" && b.sheet && (${el(logoutView, ctx, { drop: ['id', 'hidden', 'data-title'], props: 'id="view-invoice" data-title="Invoice"', children: headerJsx + section })})}`;
+  const headerJsx = el(header, ctx, { children: convert(crumbs, ctx) + el(h1, ctx, { children: '{"Payment receipt"}' }) });
+  ctx.titles.invoice = 'Payment receipt';
+  return `{b.shown === "invoice" && b.sheet && (${el(logoutView, ctx, { drop: ['id', 'hidden', 'data-title'], props: 'id="view-invoice" data-title="Payment receipt"', children: headerJsx + section })})}`;
 }
 function ctx_view(n) { const v = ancestor(n, (p) => hasClass(p, 'view')); return v ? attr(v, 'id').replace('view-', '') : ''; }
 
@@ -347,7 +356,7 @@ function genDashboard() {
     '  const rootRef = useRef<HTMLDivElement>(null);',
     '  useV3Page(rootRef, null, true);',
     '  useEffect(() => {',
-    "    document.title = `${TITLES[b.shown] ?? 'Dashboard'} | Genius Customer Portal`;",
+    "    document.title = `${b.shown === 'logout' ? 'Confirm sign out' : TITLES[b.shown] ?? 'Dashboard'} | Genius Customer Portal`;",
     '    window.scrollTo(0, 0);',
     '  }, [b.shown]);',
     '  return (',
