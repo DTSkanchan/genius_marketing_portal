@@ -87,26 +87,18 @@ function PackageModuleList({
       <ul>
         {visible.map((m) => (
           <li key={m.id} style={{ opacity: 1, transform: 'none' }}>
-            {m.name}
+            <i className="bi bi-check-circle-fill" aria-hidden="true" />
+            <span>{m.name}</span>
           </li>
         ))}
       </ul>
       {hasMore && (
-        <div style={{ marginTop: '12px' }}>
+        <div className="pp-more-wrap">
           <button
             type="button"
+            className="pp-more-btn"
             aria-expanded={expanded}
             onClick={() => setExpanded((prev) => !prev)}
-            style={{
-              background: 'none',
-              border: 'none',
-              padding: '2px 0',
-              cursor: 'pointer',
-              font: '600 0.85rem/1.4 "Inter", sans-serif',
-              color: 'var(--pp-main, #3352dd)',
-              textDecoration: 'underline',
-              textUnderlineOffset: '2px',
-            }}
           >
             {expanded ? 'Show less' : `View more (${hiddenCount})`}
           </button>
@@ -181,47 +173,124 @@ export function HomeCustomPricingCard() {
   );
 }
 
+const cycleSuffix: Record<AdminCycle, string> = {
+  0: '/mo',
+  1: '/qtr',
+  3: '/yr',
+};
+
 /** /pricing `.pp-list` cards (pricing.html markup), bound to the API packages. */
 export function PricingPageCards({ packages }: { packages: Package[] }) {
   const [count, setCount] = useState(10);
   const [cycle, setCycle] = useState<AdminCycle>(1);
   const [coupon, setCoupon] = useState('');
   const [discounts, setDiscounts] = useState<Record<number, { percent: number; message: string; valid: boolean; signature: string }>>({});
+  const [expandedBreakdowns, setExpandedBreakdowns] = useState<Record<number, boolean>>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const query = useGetPackages();
   const modulesQuery = useGetModules();
   const allModules = modulesQuery.data ?? [];
+  const cycleName = cycles.find((c) => c.id === cycle)?.name ?? 'Quarterly';
+  const safeCount = Number.isInteger(count) && count > 0 ? count : 0;
+
+  const toggleBreakdown = (pkgId: number) =>
+    setExpandedBreakdowns((prev) => ({ ...prev, [pkgId]: !prev[pkgId] }));
+
   const apply = async () => {
     setBusy(true); setMessage(''); setDiscounts({});
     try {
       const values = await Promise.all(packages.filter((p) => !p.isCustom).map(async (p) =>
         [p.id, await validateCoupon({ code: coupon.trim(), packageId: p.id, billingCycle: cycle })] as const));
-      setDiscounts(Object.fromEntries(values.map(([id, r]) => [id, { percent: r.valid ? r.discountPercent : 0, message: r.message, valid: r.valid, signature: `${cycle}:${coupon.trim()}` }])));
+      const next = Object.fromEntries(values.map(([id, r]) => [id, { percent: r.valid ? r.discountPercent : 0, message: r.message, valid: r.valid, signature: `${cycle}:${coupon.trim()}` }]));
+      setDiscounts(next);
+      const anyValid = values.some(([, r]) => r.valid);
+      const firstMsg = values[0]?.[1]?.message ?? '';
+      if (anyValid) {
+        setMessage(`${coupon.trim().toUpperCase()} applied.`);
+      } else if (firstMsg) {
+        setMessage(firstMsg);
+      }
     } catch { setMessage('Coupon could not be checked. Please retry.'); }
     finally { setBusy(false); }
   };
+
   return (
     <>
-      <div className="pp-card" style={{ zIndex: packages.length + 1 }}>
-        <div className="pp-info">
-          <label htmlFor="pricing-employees">Employee count</label>
-          <input id="pricing-employees" type="number" min="1" max="1000000" step="1" value={Number.isNaN(count) ? '' : count} onChange={(e) => setCount(e.target.valueAsNumber)} className="form-control" />
+      <div className="pp-controls" style={{ zIndex: packages.length + 1 }} aria-label="Pricing options">
+        <div className="pp-ctrl-group pp-ctrl-employees">
+          <label htmlFor="pricing-employees" className="pp-ctrl-label">Employees</label>
+          <input
+            id="pricing-employees"
+            type="number"
+            min="1"
+            max="1000000"
+            step="1"
+            value={Number.isNaN(count) ? '' : count}
+            onChange={(e) => setCount(e.target.valueAsNumber)}
+            className="pp-ctrl-input"
+          />
         </div>
-        <div className="pp-features">
-          <label htmlFor="pricing-cycle">Billing cycle</label>
-          <select id="pricing-cycle" value={cycle} onChange={(e) => { setCycle(Number(e.target.value) as AdminCycle); setDiscounts({}); trackAnalyticsEvent('cycle_changed', { billing_cycle: e.target.value }); }} className="form-select">
-            {cycles.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-          <label htmlFor="pricing-coupon">Coupon</label>
-          <input id="pricing-coupon" value={coupon} maxLength={50} onChange={(e) => { setCoupon(e.target.value); setDiscounts({}); }} className="form-control" />
+
+        <div className="pp-ctrl-group pp-ctrl-cycle">
+          <span className="pp-ctrl-label" id="pricing-cycle-label">Billing cycle</span>
+          <div className="pp-cycle-pills" role="group" aria-labelledby="pricing-cycle-label">
+            {cycles.map((c) => {
+              const active = cycle === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  aria-pressed={active}
+                  className={active ? 'pp-cycle-pill is-active' : 'pp-cycle-pill'}
+                  onClick={() => {
+                    setCycle(c.id as AdminCycle);
+                    setDiscounts({});
+                    setMessage('');
+                    trackAnalyticsEvent('cycle_changed', { billing_cycle: String(c.id) });
+                  }}
+                >
+                  {c.name}
+                </button>
+              );
+            })}
+          </div>
         </div>
-        <div className="pp-buy"><button type="button" className="pp-btn" disabled={!coupon.trim() || busy} onClick={apply}>{busy ? 'Checking…' : 'Apply'}</button><p role="status">{message}</p></div>
+
+        <div className="pp-ctrl-group pp-ctrl-coupon">
+          <label htmlFor="pricing-coupon" className="pp-ctrl-label">Coupon code</label>
+          <div className="pp-coupon-row">
+            <input
+              id="pricing-coupon"
+              value={coupon}
+              maxLength={50}
+              placeholder="Enter code"
+              onChange={(e) => { setCoupon(e.target.value); setDiscounts({}); setMessage(''); }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && coupon.trim() && !busy) {
+                  e.preventDefault();
+                  void apply();
+                }
+              }}
+              className="pp-ctrl-input"
+            />
+            <button
+              type="button"
+              className="pp-ctrl-apply"
+              disabled={!coupon.trim() || busy}
+              onClick={apply}
+            >
+              {busy ? 'Checking…' : 'Apply'}
+            </button>
+          </div>
+          {message && <p role="status" className="pp-ctrl-status">{message}</p>}
+        </div>
       </div>
+
       {query.isError && (
         <PricingEstimatePanel
           employees={count}
-          cycleName={cycles.find((c) => c.id === cycle)?.name ?? 'Quarterly'}
+          cycleName={cycleName}
           error="Plans could not be loaded right now. Please try again."
           errorAction={
             <button type="button" className="pp-btn" onClick={() => query.refetch()}>
@@ -234,18 +303,20 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
         <PricingEstimatePanel
           isLoading
           employees={count}
-          cycleName={cycles.find((c) => c.id === cycle)?.name ?? 'Quarterly'}
+          cycleName={cycleName}
         />
       )}
       {packages.map((pkg, i) => {
         const applied = discounts[pkg.id]?.signature === `${cycle}:${coupon.trim()}` ? discounts[pkg.id] : undefined;
         const totals = estimate(pkg, count, cycle, applied?.percent ?? 0);
         const price = 'total' in totals ? inr(totals.total) : null;
-        const cycleName = cycles.find((c) => c.id === cycle)?.name ?? 'Quarterly';
         const popular = price !== null && isPopular(pkg, i, packages);
         const fill = popular || price === null;
         const pkgModules = modulesForPackage(allModules, pkg.id);
         const cta = packagePrimaryCta(pkg, checkoutHref(pkg, cycle, count, applied?.valid ? coupon.trim() : ''));
+        const breakdownOpen = !!expandedBreakdowns[pkg.id];
+        const validCouponCode = applied?.valid ? coupon.trim().toUpperCase() : undefined;
+
         return (
           <article key={pkg.id} style={{ zIndex: packages.length - i }} className={popular ? 'pp-card pp-popular' : 'pp-card'} data-testid={`card-plan-${pkg.id}`}>
             {popular && <span className="pp-badge"><i className="bi bi-stars" /> Most popular</span>}
@@ -266,20 +337,36 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
             {' '}
             <div className="pp-buy">
               {pkg.isCustom ? (
-                <div className="pp-price"><span>Contact sales</span></div>
-              ) : (
+                <div className="pp-price"><span>Custom</span></div>
+              ) : busy ? (
                 <PricingEstimatePanel
-                  isCustom={pkg.isCustom}
-                  isLoading={busy}
-                  error={'error' in totals ? totals.error : null}
+                  isLoading
                   employees={count}
                   cycleName={cycleName}
-                  amounts={'total' in totals ? totals : null}
-                  couponCode={applied?.valid ? coupon.trim() : undefined}
+                />
+              ) : 'total' in totals ? (
+                <div className="pp-price-head">
+                  <div className="pp-price">
+                    <span>{price}</span>
+                    <small>{cycleSuffix[cycle]}</small>
+                  </div>
+                  <p className="pp-price-sub">
+                    Incl. 18% GST · {safeCount} {safeCount === 1 ? 'employee' : 'employees'}
+                  </p>
+                  {totals.discount > 0 && (
+                    <span className="pp-savings-pill">
+                      {validCouponCode ? `${validCouponCode} · ` : ''}Saved {inr(totals.discount)}
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <PricingEstimatePanel
+                  error={totals.error}
+                  employees={count}
+                  cycleName={cycleName}
                 />
               )}
-              {applied && !applied.valid && <p role="status" className="gp-estimate-coupon-msg">{applied.message}</p>}
-              {' '}
+
               {pkg.isCustom ? (
                 <Link
                   onClick={() => trackAnalyticsEvent('plan_selected', { package_id: pkg.id })}
@@ -308,7 +395,32 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
                   {cta.label} <i className="bi bi-arrow-right" />
                 </Link>
               ) : <button className="pp-btn" type="button" disabled>Unavailable</button>}
+
+              {!pkg.isCustom && !busy && 'total' in totals && (
+                <button
+                  type="button"
+                  className="pp-breakdown-toggle"
+                  aria-expanded={breakdownOpen}
+                  aria-controls={`breakdown-plan-${pkg.id}`}
+                  onClick={() => toggleBreakdown(pkg.id)}
+                >
+                  <span>{breakdownOpen ? 'Hide breakdown' : 'View breakdown'}</span>
+                  <i className={`bi ${breakdownOpen ? 'bi-chevron-up' : 'bi-chevron-down'}`} aria-hidden="true" />
+                </button>
+              )}
             </div>
+
+            {!pkg.isCustom && !busy && 'total' in totals && breakdownOpen && (
+              <div id={`breakdown-plan-${pkg.id}`} className="pp-breakdown-tray">
+                <PricingEstimatePanel
+                  isCustom={pkg.isCustom}
+                  employees={count}
+                  cycleName={cycleName}
+                  amounts={totals}
+                  couponCode={validCouponCode}
+                />
+              </div>
+            )}
           </article>
         );
       })}

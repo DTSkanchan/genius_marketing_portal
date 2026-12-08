@@ -885,11 +885,226 @@ html .hv3-tdot:hover:not(:disabled), html .hv3-arrow:hover:not(:disabled) { tran
 
 @media (min-width: 992px) {
   .v3-pricing .pp-card {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr) minmax(304px, 1.15fr);
-    gap: 28px;
+    grid-template-columns: 1.12fr 1fr 0.88fr;
+    gap: 36px;
+    align-items: center;
   }
   .v3-pricing .pp-buy {
-    text-align: left;
+    text-align: center;
+    align-items: stretch;
+  }
+}
+
+/* Pricing page controls bar */
+.v3-pricing .pp-controls {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  padding: 20px 24px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #ececf4;
+  border-radius: 22px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+  backdrop-filter: blur(8px);
+}
+
+@media (min-width: 768px) {
+  .v3-pricing .pp-controls {
+    grid-template-columns: 140px auto minmax(220px, 1fr);
+    align-items: start;
+    gap: 20px 24px;
+    padding: 18px 26px;
+  }
+}
+
+.v3-pricing .pp-ctrl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.v3-pricing .pp-ctrl-label {
+  font: 600 0.76rem/1.2 "Inter", "Plus Jakarta Sans", sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.v3-pricing .pp-ctrl-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid #dfe3ef;
+  background: #f8f9fc;
+  color: #111827;
+  font: 500 0.92rem/1 "Inter", "Plus Jakarta Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.v3-pricing .pp-ctrl-input:focus {
+  background: #fff;
+  border-color: var(--pp-main, #3352dd);
+  box-shadow: 0 0 0 3px rgba(51, 82, 221, 0.14);
+}
+
+.v3-pricing .pp-cycle-pills {
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 4px;
+  height: 42px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: #f1f3f9;
+  border: 1px solid #e6e9f4;
+  gap: 4px;
+}
+
+.v3-pricing .pp-cycle-pill {
+  border: none;
+  background: transparent;
+  color: #4b5563;
+  font: 600 0.85rem/1 "Inter", "Plus Jakarta Sans", sans-serif;
+  padding: 0 14px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.v3-pricing .pp-cycle-pill:hover {
+  color: #111827;
+}
+
+.v3-pricing .pp-cycle-pill.is-active {
+  background: #fff;
+  color: var(--pp-main, #3352dd);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.v3-pricing .pp-coupon-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.v3-pricing .pp-ctrl-apply {
+  flex-shrink: 0;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid var(--pp-main, #3352dd);
+  background: #fff;
+  color: var(--pp-main, #3352dd);
+  font: 600 0.86rem/1 "Inter", "Plus Jakarta Sans", sans-serif;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, opacity 0.2s;
+}
+
+.v3-pricing .pp-ctrl-apply:hover:not(:disabled) {
+  background: var(--pp-main, #3352dd);
+  color: #fff;
+}
+
+.v3-pricing .pp-ctrl-apply:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.v3-pricing .pp-ctrl-status {
+  margin: 2px 0 0;
+  font: 500 0.8rem/1.35 "Inter", "Plus Jakarta Sans", sans-serif;
+  color: #374151;
+}
+
+/* Modules included list & View more */
+.v3-pricing .pp-more-wrap {
+  margin-top: 12px;
+  padding-left: 26px;
+}
+
+.v3-pricing .pp-more-btn {
+  background: none;
+  border: none;
+  padding: 2px 0;
+  cursor: pointer;
+  font: 600 0.84rem/1.4 "Inter", sans-serif;
+  color: var(--pp-main, #3352dd);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Right-column clean price + View breakdown toggle */
+.v3-pricing .pp-price-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.v3-pricing .pp-price {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+}
+
+.v3-pricing .pp-price span {
+  font-variant-numeric: tabular-nums;
+}
+
+.v3-pricing .pp-price-sub {
+  margin: 0;
+  font: 400 0.8rem/1.35 "Inter", "Plus Jakarta Sans", sans-serif;
+  color: #6b7280;
+}
+
+.v3-pricing .pp-savings-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  font: 600 0.76rem/1.2 "Inter", "Plus Jakarta Sans", sans-serif;
+}
+
+.v3-pricing .pp-breakdown-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  align-self: center;
+  background: none;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font: 600 0.82rem/1.3 "Inter", "Plus Jakarta Sans", sans-serif;
+  color: var(--pp-main, #3352dd);
+  transition: background 0.18s, color 0.18s;
+}
+
+.v3-pricing .pp-breakdown-toggle:hover {
+  background: rgba(51, 82, 221, 0.08);
+}
+
+.v3-pricing .pp-breakdown-tray {
+  grid-column: 1 / -1;
+  padding-top: 20px;
+  border-top: 1px solid #ececf4;
+}
+
+@media (min-width: 992px) {
+  .v3-pricing .pp-breakdown-tray .gp-estimate-card {
+    max-width: 440px;
+    margin-left: auto;
   }
 }
 
