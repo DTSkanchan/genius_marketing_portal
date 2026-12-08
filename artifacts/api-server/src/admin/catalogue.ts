@@ -1,4 +1,4 @@
-import type { AdminPackage, AdminAvailability } from "@workspace/api-zod";
+import type { AdminPackage, AdminAvailability, AdminModule } from "@workspace/api-zod";
 
 export const cycleNames = { 0: "monthly", 1: "quarterly", 3: "annual" } as const;
 export function ist(date = new Date()): string {
@@ -8,10 +8,11 @@ const bands = [[1, 50, 4999, 14247, 50990], [51, 100, 8999, 25647, 91790],
   [101, 250, 17999, 51297, 183590], [251, 500, 32999, 94047, 336590]];
 // The reference gives exact prices for package 25 only. Package 26 is an explicitly
 // synthetic mock fixture using those same example tiers, not a claim about live prices.
+// Exactly one mock package has isFreeTrial: true with trialDays: 14 so both card CTA states are testable.
 export const mockPackages: AdminPackage[] = [25, 26].map((id, index) => ({
   id, name: index === 0 ? "Essential HR" : "Mock HR Plus",
   tagline: index === 0 ? "Core HR, attendance and statutory payroll for growing teams" : "Mock package for contract testing",
-  isPopular: index === 1, isFreeTrial: false, trialDays: 0, isCustom: false, maxUsers: 500,
+  isPopular: index === 1, isFreeTrial: index === 0, trialDays: index === 0 ? 14 : 0, isCustom: false, maxUsers: 500,
   themeColor: "#2563eb", supportLevel: null,
   prices: { monthly: 4999, quarterly: 14247, annual: 50990 },
   pricingTiers: bands.map(([minUsers, maxUsers, monthly, quarterly, annual], n) => ({
@@ -24,6 +25,17 @@ mockPackages.push({
   trialDays: 0, isCustom: true, maxUsers: null, themeColor: null, supportLevel: null,
   prices: { monthly: null, quarterly: null, annual: null }, pricingTiers: [], features: [],
 });
+export const mockModules: AdminModule[] = [
+  { id: 2, name: "Settings", icon: "settings-icon", description: null, packageIds: [25, 26] },
+  { id: 3, name: "Recruitment", icon: null, description: null, packageIds: [26] },
+  { id: 4, name: "Leave & Attendance", icon: null, description: null, packageIds: [25, 26] },
+  { id: 5, name: "Employee", icon: null, description: null, packageIds: [25, 26] },
+  { id: 6, name: "Performance & Appraisal", icon: null, description: null, packageIds: [26] },
+  { id: 7, name: "Self Service", icon: null, description: null, packageIds: [25, 26] },
+  { id: 44, name: "Payroll", icon: null, description: null, packageIds: [25, 26] },
+  { id: 60, name: "Income Tax", icon: null, description: null, packageIds: [25, 26] },
+  { id: 91, name: "Report", icon: null, description: null, packageIds: [25, 26] },
+];
 export const mockLookups = {
   industries: [{ id: 1, name: "IT Services" }, { id: 2, name: "Technology" }, { id: 3, name: "Manufacturing" }],
   countries: [

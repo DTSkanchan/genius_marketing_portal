@@ -1,20 +1,30 @@
 import { AppLayout } from '@/components/layout/AppLayout';
-import { useGetPackages } from '@workspace/api-client-react';
-import type { AdminPackage as Package } from '@workspace/api-client-react';
+import { useGetModules, useGetPackages } from '@workspace/api-client-react';
+import type { AdminModule, AdminPackage as Package } from '@workspace/api-client-react';
 import { Check, Minus, LayoutGrid } from 'lucide-react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { CSSProperties } from 'react';
 import { getWebsitePackages } from '@/components/pricing/websitePackages';
+import { hasPackageTrial } from '@/lib/package-modules';
 
 export default function Compare() {
-  const { data: packages, isLoading } = useGetPackages();
-  return <CompareView packages={packages} isLoading={isLoading} />;
+  const { data: packages, isLoading: packagesLoading } = useGetPackages();
+  const { data: modules, isLoading: modulesLoading } = useGetModules();
+  return <CompareView packages={packages} modules={modules} isLoading={packagesLoading || modulesLoading} />;
 }
 
 /* The table supports additional public packages without widening the page. */
-export function CompareView({ packages, isLoading }: { packages?: Package[]; isLoading: boolean }) {
+export function CompareView({
+  packages,
+  modules,
+  isLoading,
+}: {
+  packages?: Package[];
+  modules?: AdminModule[];
+  isLoading: boolean;
+}) {
 
   if (isLoading) {
     return (
@@ -26,10 +36,13 @@ export function CompareView({ packages, isLoading }: { packages?: Package[]; isL
     );
   }
 
-  const publicPackages = getWebsitePackages(packages ?? []);
+  const publicPackages = getWebsitePackages(packages ?? [], modules);
 
-  // Extract all unique highlights to form a matrix
-  const allFeatures = Array.from(new Set(publicPackages.flatMap(p => p.comparisonHighlights)));
+  // Preserve A2 sort order across all packages represented in the comparison matrix
+  const packageIdSet = new Set((packages ?? []).map(p => p.id));
+  const allModules = (modules ?? []).filter(m =>
+    Array.isArray(m.packageIds) && m.packageIds.some(id => packageIdSet.has(id)),
+  );
 
   return (
     <AppLayout>
@@ -64,12 +77,24 @@ export function CompareView({ packages, isLoading }: { packages?: Package[]; isL
               <thead>
                 <tr>
                   <th className="p-4 md:p-5 bg-muted border-b border-border sticky left-0 z-20 shadow-[1px_0_0_0_var(--color-border)] align-bottom">
-                    <h2 className="font-display text-3xl font-bold text-foreground mb-2">Features</h2>
+                    <h2 className="font-display text-3xl font-bold text-foreground mb-2">Modules included</h2>
                     <p className="text-sm text-muted-foreground font-normal">Compare what's included</p>
                   </th>
 
-                  {publicPackages.map((pkg, idx) => {
+                  {publicPackages.map((pkg) => {
                     const isHighlighted = pkg.marketingBadges?.length > 0;
+                    const isTrial = hasPackageTrial(pkg);
+                    const isCustomOrUnpriced = pkg.isCustom || pkg.tier === 'custom' || !pkg.prices?.annual;
+                    const ctaHref = isCustomOrUnpriced
+                      ? `/contact?packageId=${pkg.id}`
+                      : isTrial
+                        ? '/trial'
+                        : `/checkout?packageId=${pkg.id}&cycle=3`;
+                    const ctaLabel = isCustomOrUnpriced
+                      ? 'Contact sales'
+                      : isTrial
+                        ? 'Start trial'
+                        : 'Buy now';
                     return (
                       <th key={pkg.id} className={cn(
                         "p-4 md:p-5 border-b border-border text-center relative align-top break-words",
@@ -92,8 +117,8 @@ export function CompareView({ packages, isLoading }: { packages?: Package[]; isL
                               ? "bg-[var(--color-payroll)] hover:bg-[var(--color-payroll)]/90 text-white border-0"
                               : "bg-muted hover:bg-slate-200 dark:hover:bg-slate-700 text-foreground"
                           )}>
-  <Link href={pkg.tier === 'custom' || !pkg.prices?.annual ? '/contact' : `/checkout?packageId=${pkg.id}&cycle=annual`}>
-                            {pkg.tier === 'custom' || !pkg.prices?.annual ? 'Contact Sales' : 'Get Started'}
+  <Link href={ctaHref}>
+                            {ctaLabel}
                           </Link>
 </Button>}
                       </th>
@@ -102,21 +127,21 @@ export function CompareView({ packages, isLoading }: { packages?: Package[]; isL
                 </tr>
               </thead>
               <tbody>
-                {/* Features rows */}
-                {allFeatures.map((feat, i) => (
-                  <tr key={i} className="hover:bg-muted/50 dark:hover:bg-slate-900/50 transition-colors group">
+                {/* Modules rows (A2 sort order) */}
+                {allModules.map((mod) => (
+                  <tr key={mod.id} className="hover:bg-muted/50 dark:hover:bg-slate-900/50 transition-colors group">
                     <td className="p-6 px-8 md:px-10 border-b border-border/50 font-semibold text-foreground sticky left-0 bg-card group-hover:bg-muted/50 dark:group-hover:bg-slate-900/50 z-10 shadow-[1px_0_0_0_var(--color-border)]">
-                      {feat}
+                      {mod.name}
                     </td>
                     {publicPackages.map((pkg) => {
-                      const hasFeat = pkg.comparisonHighlights.includes(feat);
+                      const hasMod = !pkg.pendingDetails && mod.packageIds.includes(Number(pkg.id));
                       const isHighlighted = pkg.marketingBadges?.length > 0;
                       return (
                         <td key={pkg.id} className={cn(
                           "p-6 border-b border-border/50 text-center transition-colors",
                           isHighlighted ? "bg-[var(--color-attendance)]/5 group-hover:bg-[var(--color-attendance)]/10" : ""
                         )}>
-                          {hasFeat ? (
+                          {hasMod ? (
                             <div className="w-8 h-8 rounded-full bg-[var(--color-attendance)]/15 flex items-center justify-center mx-auto">
                               <Check className="w-4 h-4 text-[var(--color-attendance)]" />
                             </div>

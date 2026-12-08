@@ -7,7 +7,7 @@ import type {
 } from "@workspace/api-zod";
 import { logger } from "../lib/logger";
 import { AdminFault, contract, invalid, missing, validateInput, type AdminAdapter, type AdminReply, type CallOptions, type Method } from "./protocol";
-import { cycleNames, ist, mockAvailability, mockCities, mockLookups, mockPackages, mockStates } from "./catalogue";
+import { cycleNames, ist, mockAvailability, mockCities, mockLookups, mockModules, mockPackages, mockStates } from "./catalogue";
 
 type User = AdminPortalUser & { companyId: string; hash: string; failures: number; lockedUntil: number };
 type Order = {
@@ -254,7 +254,7 @@ export class MockAdminAdapter implements AdminAdapter {
     const params = new URLSearchParams(query);
     if (path === "/healthz") return { status: "ok" };
     if (path === "/public/packages") return mockPackages;
-    if (path === "/public/modules") return [{ id: 2, name: "Settings", icon: "settings-icon", description: null, packageIds: [25, 26] }];
+    if (path === "/public/modules") return mockModules;
     if (path === "/public/lookups") return mockLookups;
     if (path === "/public/lookups/states") return Number(params.get("countryId")) === 1 ? mockStates : [];
     if (path === "/public/lookups/cities") return mockCities[Number(params.get("stateId"))] ?? [];
