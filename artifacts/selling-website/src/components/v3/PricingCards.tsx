@@ -133,10 +133,7 @@ export function HomePricingCards() {
   return (
     <>
       {paid.length > 0 && (
-        <div
-          style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'center', marginBottom: '8px' }}
-          aria-label="Home billing cycle"
-        >
+        <div className="pr-cycle-wrap" aria-label="Home billing cycle">
           <div className="pp-cycle-pills" role="group" aria-label="Billing cycle" data-testid="home-cycle-switcher">
             {availableCycles.map((c) => {
               const active = cycle === c.id;
