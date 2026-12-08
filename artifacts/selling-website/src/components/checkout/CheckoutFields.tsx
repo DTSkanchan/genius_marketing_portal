@@ -6,7 +6,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Building, ChevronDown, Mail, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cycles } from '@/lib/checkout/pricing';
+import { offeredCycles } from '@/lib/checkout/pricing';
 import { PhoneField } from '@/components/PhoneField';
 
 export const checkoutSchema = z.object({
@@ -21,7 +21,7 @@ export const checkoutSchema = z.object({
   stateId: z.number().int().positive('Select a state'),
   cityId: z.number().int().positive('Select a city'),
   packageId: z.number().int().positive('Select a package'),
-  billingCycle: z.union([z.literal(0), z.literal(1), z.literal(3)]),
+  billingCycle: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
   employeeCount: z.number({ invalid_type_error: 'Enter a whole employee count' }).int('Enter a whole employee count').min(1).max(1_000_000),
   couponCode: z.string().trim().max(50),
   password: z.string().min(8, 'Use 8–128 characters, including a letter and a digit').max(128).regex(/[A-Za-z]/, 'Include at least one letter').regex(/[0-9]/, 'Include at least one digit'),
@@ -93,7 +93,7 @@ export function CheckoutFields({ form, packages, onSubmit }: { form: UseFormRetu
         {select('stateId', 'State *', states.data ?? [], !country || states.isFetching)}
         {select('cityId', 'City *', cities.data ?? [], !state || cities.isFetching)}
         {select('packageId', 'Package *', packages.map(p => ({ id: p.id, name: p.isCustom ? `${p.name} — Contact Sales` : p.name })))}
-        {select('billingCycle', 'Billing cycle *', [...cycles])}
+        {select('billingCycle', 'Billing cycle *', offeredCycles(packages).map(c => ({ id: c.id, name: c.name })))}
         <FormField control={form.control} name="employeeCount" render={({ field }) => <FormItem>
           <FormLabel>Employee Count *</FormLabel><FormControl><Input {...field} type="number" min={1} max={1000000} step={1}
             value={Number.isNaN(field.value) ? '' : field.value} onChange={e => field.onChange(e.target.valueAsNumber)} className="h-14 rounded-xl bg-muted border-border" /></FormControl><FormMessage />

@@ -60,6 +60,39 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: "./admin-contract.yaml#/components/schemas/AdminNamedId" } }
+  /public/newsletter-subscribe:
+    post:
+      operationId: subscribeNewsletter
+      summary: Subscribe an email address to the newsletter (A24)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "./admin-contract.yaml#/components/schemas/AdminNewsletterSubscribeInput" }
+      responses:
+        "200":
+          description: Subscribed (generic response regardless of prior status)
+          content:
+            application/json:
+              schema: { $ref: "./admin-contract.yaml#/components/schemas/AdminNewsletterSubscribeResult" }
+        "400": { description: Validation error on email }
+        "429": { description: Rate limited }
+  /public/newsletter-unsubscribe:
+    post:
+      operationId: unsubscribeNewsletter
+      summary: Unsubscribe using a signed newsletter token (A25)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "./admin-contract.yaml#/components/schemas/AdminNewsletterUnsubscribeInput" }
+      responses:
+        "200":
+          description: Unsubscribed
+          content:
+            application/json:
+              schema: { $ref: "./admin-contract.yaml#/components/schemas/AdminNewsletterUnsubscribeResult" }
+        "400": { description: Invalid or tampered token }
   /trial-requests/{trialRequestId}/resend-otp:
     post:
       operationId: resendTrialOtp

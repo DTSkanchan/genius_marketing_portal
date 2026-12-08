@@ -53,6 +53,7 @@ export type AdminCycle = typeof AdminCycle[keyof typeof AdminCycle];
 export const AdminCycle = {
   NUMBER_0: 0,
   NUMBER_1: 1,
+  NUMBER_2: 2,
   NUMBER_3: 3,
 } as const;
 
@@ -108,6 +109,7 @@ export type AdminCycleName = typeof AdminCycleName[keyof typeof AdminCycleName];
 export const AdminCycleName = {
   monthly: 'monthly',
   quarterly: 'quarterly',
+  halfYearly: 'halfYearly',
   annual: 'annual',
 } as const;
 
@@ -191,6 +193,11 @@ export interface AdminPrices {
      * @nullable
      */
   quarterly: number | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  halfYearly?: number | null;
   /**
      * @minimum 1
      * @nullable
@@ -1224,6 +1231,35 @@ export interface AdminTrackResult {
 
 export interface AdminOk {
   ok: boolean;
+}
+
+export interface AdminNewsletterSubscribeInput {
+  /**
+     * @maxLength 100
+     * @pattern ^[^\s@]+@[^\s@]+\.[^\s@]+$
+     */
+  email: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  entryPoint: string;
+}
+
+export interface AdminNewsletterSubscribeResult {
+  subscribed: boolean;
+}
+
+export interface AdminNewsletterUnsubscribeInput {
+  /**
+     * @minLength 1
+     * @maxLength 500
+     */
+  token: string;
+}
+
+export interface AdminNewsletterUnsubscribeResult {
+  unsubscribed: boolean;
 }
 
 export type GatewayHealth200Mode = typeof GatewayHealth200Mode[keyof typeof GatewayHealth200Mode];

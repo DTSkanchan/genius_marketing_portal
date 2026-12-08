@@ -14,7 +14,16 @@ import { Input } from '@/components/ui/input';
 import { Lock, CheckCircle, CreditCard } from 'lucide-react';
 import { CheckoutFields, checkoutSchema, type CheckoutValues } from '@/components/checkout/CheckoutFields';
 import { PricingEstimatePanel } from '@/components/pricing/PricingEstimatePanel';
-import { estimate, inr, parseCycle, cycles } from '@/lib/checkout/pricing';
+import {
+  cycleSummaryLabel,
+  estimate,
+  firstOfferedCycle,
+  inr,
+  isBillingCycleValidationError,
+  offeredCycles,
+  parseCycle,
+  RESET_CYCLE_MESSAGE,
+} from '@/lib/checkout/pricing';
 import { openRazorpay, type RazorpayProof } from '@/lib/checkout/razorpay';
 import { verifyAndRecover, retryable } from '@/lib/checkout/recovery';
 import { saveSession, useClearPortalCache, errMessage } from '@/pages/portal/portalAuth';
@@ -27,7 +36,7 @@ function restore(): CheckoutContext | null {
   try {
     const c = JSON.parse(sessionStorage.getItem(CACHE) ?? 'null') as CheckoutContext | null;
     return c && typeof c.order?.orderId === 'string' && typeof c.packageId === 'number' &&
-      [0, 1, 3].includes(c.billingCycle) && typeof c.prefill?.email === 'string' ? c : null;
+      [0, 1, 2, 3].includes(c.billingCycle) && typeof c.prefill?.email === 'string' ? c : null;
   } catch { return null; }
 }
 function store(c: CheckoutContext | null) { try { if (c) sessionStorage.setItem(CACHE, JSON.stringify(c)); else sessionStorage.removeItem(CACHE); } catch { /* Flow remains usable without browser storage. */ } }
@@ -101,11 +110,25 @@ export default function Checkout() {
     try {
       const r = await validateCoupon({ code: b.couponCode.trim(), packageId: b.packageId, billingCycle: b.billingCycle });
       setCoupon({ signature: sig, valid: r.valid, percent: r.valid ? r.discountPercent : 0, message: r.message });
-    } catch (e) { setCoupon({ signature: sig, valid: false, percent: 0, message: errMessage(e, 'Coupon could not be checked. Retry.') }); }
+    } catch (e) {
+      if (isBillingCycleValidationError(e)) {
+        const fallback = firstOfferedCycle(packages.data ?? []);
+        form.setValue('billingCycle', fallback);
+        setError(RESET_CYCLE_MESSAGE);
+        setCoupon(null);
+      } else {
+        setCoupon({ signature: sig, valid: false, percent: 0, message: errMessage(e, 'Coupon could not be checked. Retry.') });
+      }
+    }
     finally { setCouponBusy(false); }
   }
   useEffect(() => {
-    if (packages.data && params.get('coupon') && !autoCoupon.current) { autoCoupon.current = true; void applyCoupon(); }
+    if (!packages.data?.length) return;
+    const offered = offeredCycles(packages.data);
+    if (!offered.some(c => c.id === form.getValues('billingCycle'))) {
+      form.setValue('billingCycle', firstOfferedCycle(packages.data));
+    }
+    if (params.get('coupon') && !autoCoupon.current) { autoCoupon.current = true; void applyCoupon(); }
   }, [packages.data]);
   async function create(data: CheckoutValues) {
     if (!('total' in estimate(packages.data?.find(p => p.id === data.packageId), data.employeeCount, data.billingCycle, percent))) return;
@@ -138,6 +161,13 @@ export default function Checkout() {
       trackAnalyticsEvent('order_created', { location: 'checkout_details', package_id: String(c.packageId), billing_cycle: String(c.billingCycle) });
     } catch (e) {
       const f = e as ApiFailure;
+      if (isBillingCycleValidationError(e)) {
+        form.setValue('billingCycle', firstOfferedCycle(packages.data ?? []));
+        setError(RESET_CYCLE_MESSAGE);
+        form.setError('billingCycle', { message: RESET_CYCLE_MESSAGE });
+        attempt.current = null;
+        return;
+      }
       const text = f.data?.code === 'EMAIL_EXISTS' ? 'An account with this email already exists. Sign in instead.' : errMessage(e, 'The order could not be created. Please retry.');
       setError(text);
       for (const [field, detail] of Object.entries(f.data?.fields ?? {})) {
@@ -219,7 +249,7 @@ export default function Checkout() {
           {!context ? <><h2 className="font-display text-3xl font-bold mb-8">Organization Details</h2><CheckoutFields form={form} packages={packages.data ?? []} onSubmit={create} /></>
             : <><h2 className="font-display text-3xl font-bold mb-8 flex items-center gap-3"><CreditCard /> Secure Payment</h2>
               <p className="break-all">Order: {context.order.orderId}</p>
-              <p className="mt-4">{packages.data?.find(p => p.id === context.packageId)?.name} · {context.employeeCount} employees · {cycles.find(c => c.id === context.billingCycle)?.name}</p>
+              <p className="mt-4">{packages.data?.find(p => p.id === context.packageId)?.name} · {context.employeeCount} employees · {cycleSummaryLabel(context.billingCycle)}</p>
               {health.isLoading && <p role="status">Checking payment mode…</p>}
               {health.isError && <p role="alert">Payment mode could not be confirmed. <button onClick={() => health.refetch()}>Retry</button></p>}
               {health.data?.mode === 'real' && !health.data.adminReachable && <p role="alert">The payment service is unavailable. Please retry later.</p>}
@@ -256,7 +286,7 @@ export default function Checkout() {
                 isLoading={packages.isLoading || couponBusy}
                 error={!context && 'error' in preview ? preview.error : null}
                 employees={context ? context.employeeCount : values.employeeCount}
-                cycleName={cycles.find(c => c.id === (context ? context.billingCycle : values.billingCycle))?.name ?? 'Monthly'}
+                cycleName={cycleSummaryLabel(context ? context.billingCycle : values.billingCycle)}
                 amounts={totals ? { gross: totals.gross, discount: totals.discount, net: totals.gross - totals.discount, gst: totals.gst, total: totals.total } : null}
                 couponCode={!context && coupon?.signature === signature && coupon.valid ? values.couponCode.trim() : undefined}
                 confirmed={!!context}

@@ -16,6 +16,7 @@ import Trial from '@/pages/Trial';
 import Checkout from '@/pages/Checkout';
 import PortalLayout from '@/pages/portal/PortalLayout';
 import PortalLogin from '@/pages/portal/Login';
+import NewsletterUnsubscribe from '@/pages/NewsletterUnsubscribe';
 import { Privacy, Terms } from '@/pages/Legal';
 
 const queryClient = new QueryClient();
@@ -43,6 +44,7 @@ function RootRouter() {
       <Route path="/trial" component={Trial} />
       <Route path="/checkout" component={Checkout} />
       <Route path="/contact" component={Contact} />
+      <Route path="/newsletter/unsubscribe" component={NewsletterUnsubscribe} />
       <Route path="/privacy" component={Privacy} />
       <Route path="/terms" component={Terms} />
       <Route path="/portal/login" component={PortalLogin} />

@@ -1,29 +1,62 @@
 import type { AdminPackage, AdminAvailability, AdminModule } from "@workspace/api-zod";
 
-export const cycleNames = { 0: "monthly", 1: "quarterly", 3: "annual" } as const;
+export const cycleNames = { 0: "monthly", 1: "quarterly", 2: "halfYearly", 3: "annual" } as const;
 export function ist(date = new Date()): string {
   return new Date(date.getTime() + 19_800_000).toISOString().replace("Z", "+05:30");
 }
-const bands = [[1, 50, 4999, 14247, 50990], [51, 100, 8999, 25647, 91790],
-  [101, 250, 17999, 51297, 183590], [251, 500, 32999, 94047, 336590]];
-// The reference gives exact prices for package 25 only. Package 26 is an explicitly
-// synthetic mock fixture using those same example tiers, not a claim about live prices.
+const essentialBands = [
+  [1, 50, 4999, 14247, 26995, 50990],
+  [51, 100, 8999, 25647, 48595, 91790],
+  [101, 250, 17999, 51297, 97195, 183590],
+  [251, 500, 32999, 94047, 178195, 336590],
+] as const;
+const professionalBands = [
+  [1, 50, 9999, 28497, 53995, 101990],
+  [51, 100, 17999, 51297, 97195, 183590],
+  [101, 250, 34999, 99747, 188995, 356990],
+  [251, 500, 64999, 185247, 350995, 662990],
+] as const;
 // Exactly one mock package has isFreeTrial: true with trialDays: 14 so both card CTA states are testable.
-export const mockPackages: AdminPackage[] = [25, 26].map((id, index) => ({
-  id, name: index === 0 ? "Essential HR" : "Mock HR Plus",
-  tagline: index === 0 ? "Core HR, attendance and statutory payroll for growing teams" : "Mock package for contract testing",
-  isPopular: index === 1, isFreeTrial: index === 0, trialDays: index === 0 ? 14 : 0, isCustom: false, maxUsers: 500,
-  themeColor: "#2563eb", supportLevel: null,
-  prices: { monthly: 4999, quarterly: 14247, annual: 50990 },
-  pricingTiers: bands.map(([minUsers, maxUsers, monthly, quarterly, annual], n) => ({
-    tierId: 20 + index * 4 + n, minUsers, maxUsers, prices: { monthly, quarterly, annual },
-  })),
-  features: [{ id: 29, name: "Home", moduleId: 2 }],
-}));
+export const mockPackages: AdminPackage[] = [
+  {
+    id: 25,
+    name: "Essential HR",
+    tagline: "Core HR, attendance and statutory payroll for growing teams",
+    isPopular: false,
+    isFreeTrial: true,
+    trialDays: 14,
+    isCustom: false,
+    maxUsers: 500,
+    themeColor: "#2563eb",
+    supportLevel: null,
+    prices: { monthly: 4999, quarterly: 14247, halfYearly: 26995, annual: 50990 },
+    pricingTiers: essentialBands.map(([minUsers, maxUsers, monthly, quarterly, halfYearly, annual], n) => ({
+      tierId: 20 + n, minUsers, maxUsers, prices: { monthly, quarterly, halfYearly, annual },
+    })),
+    features: [{ id: 29, name: "Home", moduleId: 2 }],
+  },
+  {
+    id: 26,
+    name: "Professional HR",
+    tagline: "Complete HR suite - hiring to exit, performance and custom reporting",
+    isPopular: true,
+    isFreeTrial: false,
+    trialDays: 0,
+    isCustom: false,
+    maxUsers: 500,
+    themeColor: "#7c3aed",
+    supportLevel: null,
+    prices: { monthly: 9999, quarterly: 28497, halfYearly: 53995, annual: 101990 },
+    pricingTiers: professionalBands.map(([minUsers, maxUsers, monthly, quarterly, halfYearly, annual], n) => ({
+      tierId: 24 + n, minUsers, maxUsers, prices: { monthly, quarterly, halfYearly, annual },
+    })),
+    features: [{ id: 29, name: "Home", moduleId: 2 }],
+  },
+];
 mockPackages.push({
   id: 27, name: "Custom Enterprise", tagline: null, isPopular: false, isFreeTrial: false,
   trialDays: 0, isCustom: true, maxUsers: null, themeColor: null, supportLevel: null,
-  prices: { monthly: null, quarterly: null, annual: null }, pricingTiers: [], features: [],
+  prices: { monthly: null, quarterly: null, halfYearly: null, annual: null }, pricingTiers: [], features: [],
 });
 export const mockModules: AdminModule[] = [
   { id: 2, name: "Settings", icon: "settings-icon", description: null, packageIds: [25, 26] },

@@ -36,6 +36,8 @@ const endpoints: [Method, RegExp, Parser | undefined, Parser][] = [
   ["GET", /^\/public\/lookups$/, undefined, schemas.AdminLookupsResponse],
   ["GET", /^\/public\/lookups\/states$/, undefined, schemas.AdminStatesResponse],
   ["GET", /^\/public\/lookups\/cities$/, undefined, schemas.AdminCitiesResponse],
+  ["POST", /^\/public\/newsletter-subscribe$/, schemas.SubscribeNewsletterBody, schemas.SubscribeNewsletterResponse],
+  ["POST", /^\/public\/newsletter-unsubscribe$/, schemas.UnsubscribeNewsletterBody, schemas.UnsubscribeNewsletterResponse],
   ["POST", /^\/leads$/, schemas.AdminLeadBody, schemas.AdminLeadResponse],
   ["POST", /^\/demo-requests$/, schemas.AdminDemoBody, schemas.AdminDemoResponse],
   ["POST", /^\/trial-requests$/, schemas.AdminTrialBody, schemas.AdminTrialResponse],

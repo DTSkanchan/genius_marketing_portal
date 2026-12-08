@@ -39,6 +39,10 @@ import type {
   AdminLookups,
   AdminModule,
   AdminNamedId,
+  AdminNewsletterSubscribeInput,
+  AdminNewsletterSubscribeResult,
+  AdminNewsletterUnsubscribeInput,
+  AdminNewsletterUnsubscribeResult,
   AdminOk,
   AdminOrderInput,
   AdminOrderStatus,
@@ -393,6 +397,148 @@ export function useGetFormCities<TData = Awaited<ReturnType<typeof getFormCities
 
 
 
+
+export const getSubscribeNewsletterUrl = () => {
+
+
+
+
+  return `/api/public/newsletter-subscribe`
+}
+
+/**
+ * @summary Subscribe an email address to the newsletter (A24)
+ */
+export const subscribeNewsletter = async (adminNewsletterSubscribeInput: AdminNewsletterSubscribeInput, options?: RequestInit): Promise<AdminNewsletterSubscribeResult> => {
+
+  return customFetch<AdminNewsletterSubscribeResult>(getSubscribeNewsletterUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(adminNewsletterSubscribeInput)
+  }
+);}
+
+
+
+
+
+export const getSubscribeNewsletterMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof subscribeNewsletter>>, TError,{data: BodyType<AdminNewsletterSubscribeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof subscribeNewsletter>>, TError,{data: BodyType<AdminNewsletterSubscribeInput>}, TContext> => {
+
+const mutationKey = ['subscribeNewsletter'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof subscribeNewsletter>>, {data: BodyType<AdminNewsletterSubscribeInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  subscribeNewsletter(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubscribeNewsletterMutationResult = NonNullable<Awaited<ReturnType<typeof subscribeNewsletter>>>
+    export type SubscribeNewsletterMutationBody = BodyType<AdminNewsletterSubscribeInput>
+    export type SubscribeNewsletterMutationError = ErrorType<void>
+
+    /**
+ * @summary Subscribe an email address to the newsletter (A24)
+ */
+export const useSubscribeNewsletter = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof subscribeNewsletter>>, TError,{data: BodyType<AdminNewsletterSubscribeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof subscribeNewsletter>>,
+        TError,
+        {data: BodyType<AdminNewsletterSubscribeInput>},
+        TContext
+      > => {
+      return useMutation(getSubscribeNewsletterMutationOptions(options));
+    }
+
+export const getUnsubscribeNewsletterUrl = () => {
+
+
+
+
+  return `/api/public/newsletter-unsubscribe`
+}
+
+/**
+ * @summary Unsubscribe using a signed newsletter token (A25)
+ */
+export const unsubscribeNewsletter = async (adminNewsletterUnsubscribeInput: AdminNewsletterUnsubscribeInput, options?: RequestInit): Promise<AdminNewsletterUnsubscribeResult> => {
+
+  return customFetch<AdminNewsletterUnsubscribeResult>(getUnsubscribeNewsletterUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(adminNewsletterUnsubscribeInput)
+  }
+);}
+
+
+
+
+
+export const getUnsubscribeNewsletterMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unsubscribeNewsletter>>, TError,{data: BodyType<AdminNewsletterUnsubscribeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof unsubscribeNewsletter>>, TError,{data: BodyType<AdminNewsletterUnsubscribeInput>}, TContext> => {
+
+const mutationKey = ['unsubscribeNewsletter'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unsubscribeNewsletter>>, {data: BodyType<AdminNewsletterUnsubscribeInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  unsubscribeNewsletter(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UnsubscribeNewsletterMutationResult = NonNullable<Awaited<ReturnType<typeof unsubscribeNewsletter>>>
+    export type UnsubscribeNewsletterMutationBody = BodyType<AdminNewsletterUnsubscribeInput>
+    export type UnsubscribeNewsletterMutationError = ErrorType<void>
+
+    /**
+ * @summary Unsubscribe using a signed newsletter token (A25)
+ */
+export const useUnsubscribeNewsletter = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unsubscribeNewsletter>>, TError,{data: BodyType<AdminNewsletterUnsubscribeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof unsubscribeNewsletter>>,
+        TError,
+        {data: BodyType<AdminNewsletterUnsubscribeInput>},
+        TContext
+      > => {
+      return useMutation(getUnsubscribeNewsletterMutationOptions(options));
+    }
 
 export const getResendTrialOtpUrl = (trialRequestId: string,) => {
 

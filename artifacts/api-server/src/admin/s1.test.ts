@@ -42,9 +42,9 @@ test("mock: employee bands, cycles, integer totals, custom plan and 501 boundary
   await assert.rejects(create(a, { ...orderInput(), employeeCount: 501 }), fault(400, "VALIDATION"));
   await assert.rejects(create(a, { ...orderInput(), employeeCount: 10.5 }), fault(400, "VALIDATION"));
   await assert.rejects(create(a, { ...orderInput(), packageId: 27 }), fault(400, "NOT_PURCHASABLE"));
-  await assert.rejects(a.request("POST", "/orders", { body: { ...orderInput(), billingCycle: 2 } }), fault(400, "VALIDATION"));
+  await assert.rejects(a.request("POST", "/orders", { body: { ...orderInput(), billingCycle: 4 } }), fault(400, "VALIDATION"));
   await assert.rejects(a.request("POST", "/orders", { body: { ...orderInput(), billingCycle: "quarterly" } }), fault(400, "VALIDATION"));
-  assert.deepEqual(mockPackages.find(p => p.isCustom)!.prices, { monthly: null, quarterly: null, annual: null });
+  assert.deepEqual(mockPackages.find(p => p.isCustom)!.prices, { monthly: null, quarterly: null, halfYearly: null, annual: null });
 });
 test("mock: coupon rounding, lookup validation and password rules", async () => {
   const a = new MockAdminAdapter();

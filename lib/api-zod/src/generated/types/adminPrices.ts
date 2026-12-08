@@ -21,5 +21,10 @@ export interface AdminPrices {
      * @minimum 1
      * @nullable
      */
+  halfYearly?: number | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
   annual: number | null;
 }

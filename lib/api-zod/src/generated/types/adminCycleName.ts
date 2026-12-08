@@ -12,5 +12,6 @@ export type AdminCycleName = typeof AdminCycleName[keyof typeof AdminCycleName];
 export const AdminCycleName = {
   monthly: 'monthly',
   quarterly: 'quarterly',
+  halfYearly: 'halfYearly',
   annual: 'annual',
 } as const;

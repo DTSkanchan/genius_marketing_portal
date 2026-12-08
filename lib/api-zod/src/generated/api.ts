@@ -53,6 +53,43 @@ export const GetFormCitiesResponseItem = zod.object({
 export const GetFormCitiesResponse = zod.array(GetFormCitiesResponseItem)
 
 
+/**
+ * @summary Subscribe an email address to the newsletter (A24)
+ */
+export const subscribeNewsletterBodyEmailMax = 100;
+
+
+export const subscribeNewsletterBodyEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+export const subscribeNewsletterBodyEntryPointMax = 100;
+
+
+
+export const SubscribeNewsletterBody = zod.object({
+  "email": zod.string().max(subscribeNewsletterBodyEmailMax).regex(subscribeNewsletterBodyEmailRegExp),
+  "entryPoint": zod.string().min(1).max(subscribeNewsletterBodyEntryPointMax)
+})
+
+export const SubscribeNewsletterResponse = zod.object({
+  "subscribed": zod.boolean()
+})
+
+
+/**
+ * @summary Unsubscribe using a signed newsletter token (A25)
+ */
+export const unsubscribeNewsletterBodyTokenMax = 500;
+
+
+
+export const UnsubscribeNewsletterBody = zod.object({
+  "token": zod.string().min(1).max(unsubscribeNewsletterBodyTokenMax)
+})
+
+export const UnsubscribeNewsletterResponse = zod.object({
+  "unsubscribed": zod.boolean()
+})
+
+
 export const ResendTrialOtpParams = zod.object({
   "trialRequestId": zod.coerce.string()
 })
@@ -119,7 +156,7 @@ export const VerifyGatewayPaymentResponse = zod.object({
 }),
   "employeeCount": zod.number(),
   "package": zod.string().nullable(),
-  "billingCycle": zod.union([zod.enum(['monthly', 'quarterly', 'annual']),zod.null()]),
+  "billingCycle": zod.union([zod.enum(['monthly', 'quarterly', 'halfYearly', 'annual']),zod.null()]),
   "startDate": zod.string().nullable(),
   "endDate": zod.string().nullable(),
   "status": zod.string().nullable(),
@@ -177,7 +214,7 @@ export const MockGatewayPaymentResponse = zod.object({
 }),
   "employeeCount": zod.number(),
   "package": zod.string().nullable(),
-  "billingCycle": zod.union([zod.enum(['monthly', 'quarterly', 'annual']),zod.null()]),
+  "billingCycle": zod.union([zod.enum(['monthly', 'quarterly', 'halfYearly', 'annual']),zod.null()]),
   "startDate": zod.string().nullable(),
   "endDate": zod.string().nullable(),
   "status": zod.string().nullable(),
@@ -212,7 +249,7 @@ export const GetRenewalCheckoutResponse = zod.object({
   "expiresAt": zod.string()
 }),
   "packageId": zod.number(),
-  "billingCycle": zod.union([zod.literal(0),zod.literal(1),zod.literal(3)]),
+  "billingCycle": zod.union([zod.literal(0),zod.literal(1),zod.literal(2),zod.literal(3)]),
   "employeeCount": zod.number(),
   "prefill": zod.object({
   "name": zod.string(),
@@ -255,6 +292,8 @@ export const GetGatewayReceiptResponse = zod.unknown()
 
 
 
+
+
 export const AdminPackagesResponseItem = zod.object({
   "id": zod.number(),
   "name": zod.string(),
@@ -269,6 +308,7 @@ export const AdminPackagesResponseItem = zod.object({
   "prices": zod.object({
   "monthly": zod.number().min(1).nullable(),
   "quarterly": zod.number().min(1).nullable(),
+  "halfYearly": zod.number().min(1).nullish(),
   "annual": zod.number().min(1).nullable()
 }),
   "pricingTiers": zod.array(zod.object({
@@ -278,6 +318,7 @@ export const AdminPackagesResponseItem = zod.object({
   "prices": zod.object({
   "monthly": zod.number().min(1).nullable(),
   "quarterly": zod.number().min(1).nullable(),
+  "halfYearly": zod.number().min(1).nullish(),
   "annual": zod.number().min(1).nullable()
 })
 })),
@@ -324,7 +365,7 @@ export const adminCouponBodyCodeMax = 50;
 export const AdminCouponBody = zod.object({
   "code": zod.string().min(1).max(adminCouponBodyCodeMax),
   "packageId": zod.number(),
-  "billingCycle": zod.union([zod.literal(0),zod.literal(1),zod.literal(3)])
+  "billingCycle": zod.union([zod.literal(0),zod.literal(1),zod.literal(2),zod.literal(3)])
 })
 
 export const AdminCouponResponse = zod.object({
@@ -567,7 +608,7 @@ export const adminCreateOrderBodyPasswordRegExp = new RegExp('^(?=.*[A-Za-z])(?=
 
 export const AdminCreateOrderBody = zod.object({
   "packageId": zod.number(),
-  "billingCycle": zod.union([zod.literal(0),zod.literal(1),zod.literal(3)]),
+  "billingCycle": zod.union([zod.literal(0),zod.literal(1),zod.literal(2),zod.literal(3)]),
   "employeeCount": zod.number().min(1).max(adminCreateOrderBodyEmployeeCountMax),
   "couponCode": zod.string().max(adminCreateOrderBodyCouponCodeMax).nullish(),
   "companyName": zod.string().min(1).max(adminCreateOrderBodyCompanyNameMax),
@@ -746,7 +787,7 @@ export const AdminMeResponse = zod.object({
 }),
   "employeeCount": zod.number(),
   "package": zod.string().nullable(),
-  "billingCycle": zod.union([zod.enum(['monthly', 'quarterly', 'annual']),zod.null()]),
+  "billingCycle": zod.union([zod.enum(['monthly', 'quarterly', 'halfYearly', 'annual']),zod.null()]),
   "startDate": zod.string().nullable(),
   "endDate": zod.string().nullable(),
   "status": zod.string().nullable(),
@@ -786,7 +827,7 @@ export const AdminReceiptResponse = zod.unknown()
 export const AdminSubscriptionResponse = zod.object({
   "subscriptionId": zod.string().uuid(),
   "package": zod.string(),
-  "billingCycle": zod.enum(['monthly', 'quarterly', 'annual']),
+  "billingCycle": zod.enum(['monthly', 'quarterly', 'halfYearly', 'annual']),
   "startDate": zod.string(),
   "endDate": zod.string(),
   "status": zod.string(),
@@ -909,6 +950,8 @@ export const HealthCheckResponse = zod.object({
 
 
 
+
+
 export const GetPackagesResponseItem = zod.object({
   "id": zod.number(),
   "name": zod.string(),
@@ -923,6 +966,7 @@ export const GetPackagesResponseItem = zod.object({
   "prices": zod.object({
   "monthly": zod.number().min(1).nullable(),
   "quarterly": zod.number().min(1).nullable(),
+  "halfYearly": zod.number().min(1).nullish(),
   "annual": zod.number().min(1).nullable()
 }),
   "pricingTiers": zod.array(zod.object({
@@ -932,6 +976,7 @@ export const GetPackagesResponseItem = zod.object({
   "prices": zod.object({
   "monthly": zod.number().min(1).nullable(),
   "quarterly": zod.number().min(1).nullable(),
+  "halfYearly": zod.number().min(1).nullish(),
   "annual": zod.number().min(1).nullable()
 })
 })),
@@ -981,7 +1026,7 @@ export const validateCouponBodyCodeMax = 50;
 export const ValidateCouponBody = zod.object({
   "code": zod.string().min(1).max(validateCouponBodyCodeMax),
   "packageId": zod.number(),
-  "billingCycle": zod.union([zod.literal(0),zod.literal(1),zod.literal(3)])
+  "billingCycle": zod.union([zod.literal(0),zod.literal(1),zod.literal(2),zod.literal(3)])
 })
 
 export const ValidateCouponResponse = zod.object({
@@ -1187,7 +1232,7 @@ export const createOrderBodyPasswordRegExp = new RegExp('^(?=.*[A-Za-z])(?=.*\\d
 
 export const CreateOrderBody = zod.object({
   "packageId": zod.number(),
-  "billingCycle": zod.union([zod.literal(0),zod.literal(1),zod.literal(3)]),
+  "billingCycle": zod.union([zod.literal(0),zod.literal(1),zod.literal(2),zod.literal(3)]),
   "employeeCount": zod.number().min(1).max(createOrderBodyEmployeeCountMax),
   "couponCode": zod.string().max(createOrderBodyCouponCodeMax).nullish(),
   "companyName": zod.string().min(1).max(createOrderBodyCompanyNameMax),
@@ -1271,7 +1316,7 @@ export const LoginPortalResponse = zod.object({
 }),
   "employeeCount": zod.number(),
   "package": zod.string().nullable(),
-  "billingCycle": zod.union([zod.enum(['monthly', 'quarterly', 'annual']),zod.null()]),
+  "billingCycle": zod.union([zod.enum(['monthly', 'quarterly', 'halfYearly', 'annual']),zod.null()]),
   "startDate": zod.string().nullable(),
   "endDate": zod.string().nullable(),
   "status": zod.string().nullable(),
@@ -1306,7 +1351,7 @@ export const GetPortalMeResponse = zod.object({
 }),
   "employeeCount": zod.number(),
   "package": zod.string().nullable(),
-  "billingCycle": zod.union([zod.enum(['monthly', 'quarterly', 'annual']),zod.null()]),
+  "billingCycle": zod.union([zod.enum(['monthly', 'quarterly', 'halfYearly', 'annual']),zod.null()]),
   "startDate": zod.string().nullable(),
   "endDate": zod.string().nullable(),
   "status": zod.string().nullable(),
@@ -1339,7 +1384,7 @@ export const GetPortalInvoicesResponse = zod.array(GetPortalInvoicesResponseItem
 export const GetPortalSubscriptionResponse = zod.object({
   "subscriptionId": zod.string().uuid(),
   "package": zod.string(),
-  "billingCycle": zod.enum(['monthly', 'quarterly', 'annual']),
+  "billingCycle": zod.enum(['monthly', 'quarterly', 'halfYearly', 'annual']),
   "startDate": zod.string(),
   "endDate": zod.string(),
   "status": zod.string(),

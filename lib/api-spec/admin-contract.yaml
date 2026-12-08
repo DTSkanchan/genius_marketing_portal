@@ -57,6 +57,20 @@ paths:
       responses:
         "200": { description: Cities, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AdminNamedId" } } } } }
         default: { $ref: "#/components/responses/AdminFailure" }
+  /public/newsletter-subscribe:
+    post:
+      operationId: adminNewsletterSubscribe
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AdminNewsletterSubscribeInput" } } } }
+      responses:
+        "200": { description: Subscribed, content: { application/json: { schema: { $ref: "#/components/schemas/AdminNewsletterSubscribeResult" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
+  /public/newsletter-unsubscribe:
+    post:
+      operationId: adminNewsletterUnsubscribe
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AdminNewsletterUnsubscribeInput" } } } }
+      responses:
+        "200": { description: Unsubscribed, content: { application/json: { schema: { $ref: "#/components/schemas/AdminNewsletterUnsubscribeResult" } } } }
+        default: { $ref: "#/components/responses/AdminFailure" }
   /leads:
     post:
       operationId: adminLead
@@ -235,14 +249,15 @@ components:
         error: { type: string }
         code: { type: string, enum: [VALIDATION, NOT_PURCHASABLE, OTP_INVALID, OTP_EXPIRED, PAYMENT_INVALID, UNAUTHORIZED, AUTH_FAILED, FORBIDDEN, NOT_FOUND, EMAIL_EXISTS, SLOT_TAKEN, RATE_LIMIT, SERVER_ERROR] }
         fields: { type: object, additionalProperties: { type: string } }
-    AdminCycle: { type: integer, enum: [0, 1, 3] }
-    AdminCycleName: { type: string, enum: [monthly, quarterly, annual] }
+    AdminCycle: { type: integer, enum: [0, 1, 2, 3] }
+    AdminCycleName: { type: string, enum: [monthly, quarterly, halfYearly, annual] }
     AdminPrices:
       type: object
       required: [monthly, quarterly, annual]
       properties:
         monthly: { type: [integer, "null"], minimum: 1 }
         quarterly: { type: [integer, "null"], minimum: 1 }
+        halfYearly: { type: [integer, "null"], minimum: 1 }
         annual: { type: [integer, "null"], minimum: 1 }
     AdminPricingTier:
       type: object
@@ -602,3 +617,22 @@ components:
       type: object
       required: [ok]
       properties: { ok: { type: boolean } }
+    AdminNewsletterSubscribeInput:
+      type: object
+      required: [email, entryPoint]
+      properties:
+        email: { type: string, pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$', maxLength: 100 }
+        entryPoint: { type: string, minLength: 1, maxLength: 100 }
+    AdminNewsletterSubscribeResult:
+      type: object
+      required: [subscribed]
+      properties: { subscribed: { type: boolean } }
+    AdminNewsletterUnsubscribeInput:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string, minLength: 1, maxLength: 500 }
+    AdminNewsletterUnsubscribeResult:
+      type: object
+      required: [unsubscribed]
+      properties: { unsubscribed: { type: boolean } }

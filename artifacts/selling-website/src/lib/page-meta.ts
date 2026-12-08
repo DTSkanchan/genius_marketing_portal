@@ -1,6 +1,7 @@
 export interface PageMeta {
   title: string;
   description: string;
+  noindex?: boolean;
 }
 
 export const DEFAULT_PAGE_META: PageMeta = {
@@ -41,6 +42,11 @@ export const PAGE_META_BY_ROUTE: Record<string, PageMeta> = {
     description:
       'Expert resources to elevate your HR strategy. Data-backed reports, practical templates, and deep-dive guides for modern Indian enterprises.',
   },
+  '/newsletter/unsubscribe': {
+    title: 'Unsubscribe | GeniusPayHR',
+    description: 'Manage your GeniusPayHR newsletter subscription preferences.',
+    noindex: true,
+  },
 };
 
 export function getPageMeta(pathname: string): PageMeta | null {
@@ -63,4 +69,17 @@ export function applyPageMeta(pathname: string) {
   setMetaContent('meta[property="og:description"]', meta.description);
   setMetaContent('meta[name="twitter:title"]', meta.title);
   setMetaContent('meta[name="twitter:description"]', meta.description);
+  const existingRobots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+  if (meta.noindex) {
+    if (existingRobots) {
+      existingRobots.setAttribute('content', 'noindex, nofollow');
+    } else {
+      const robots = document.createElement('meta');
+      robots.setAttribute('name', 'robots');
+      robots.setAttribute('content', 'noindex, nofollow');
+      document.head.appendChild(robots);
+    }
+  } else if (existingRobots) {
+    existingRobots.remove();
+  }
 }

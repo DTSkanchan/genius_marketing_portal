@@ -1,5 +1,5 @@
 import { Link } from 'wouter';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   useGetModules,
   useGetPackages,
@@ -8,7 +8,18 @@ import {
   type AdminModule,
   type AdminPackage as Package,
 } from '@workspace/api-client-react';
-import { cycles, estimate, inr } from '@/lib/checkout/pricing';
+import {
+  cycleMeta,
+  cycleSummaryLabel,
+  estimate,
+  firstOfferedCycle,
+  inr,
+  isBillingCycleValidationError,
+  offeredCycles,
+  packagePriceForCycle,
+  RESET_CYCLE_MESSAGE,
+  UNAVAILABLE_CYCLE_MESSAGE,
+} from '@/lib/checkout/pricing';
 import {
   modulesForPackage,
   packagePrimaryCta,
@@ -17,12 +28,6 @@ import {
 import { PricingEstimatePanel } from '@/components/pricing/PricingEstimatePanel';
 import { trackAnalyticsEvent } from '@/lib/tracking';
 
-/** Monthly price label; never renders a rupee zero. */
-function priceOf(pkg: Package): string | null {
-  if (pkg.isCustom) return null;
-  const band = estimate(pkg, 10, 0);
-  return 'gross' in band ? inr(band.gross) : null;
-}
 const isPopular = (pkg: Package, i: number, list: Package[]) =>
   list.some((p) => p.isPopular)
     ? pkg.isPopular
@@ -113,13 +118,51 @@ export function HomePricingCards() {
   const { packages } = usePublicPackages();
   const modulesQuery = useGetModules();
   const allModules = modulesQuery.data ?? [];
-  const paid = packages.filter((p) => !p.isCustom && priceOf(p) !== null).slice(0, 3);
+  const paid = packages.filter((p) => !p.isCustom).slice(0, 3);
+  const availableCycles = offeredCycles(paid);
+  const [cycle, setCycle] = useState<AdminCycle>(0);
+
+  useEffect(() => {
+    if (paid.length > 0 && !availableCycles.some((c) => c.id === cycle)) {
+      setCycle(firstOfferedCycle(paid));
+    }
+  }, [paid.length, availableCycles, cycle]);
+
+  const activeMeta = cycleMeta(cycle);
+
   return (
     <>
+      {paid.length > 0 && (
+        <div
+          style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'center', marginBottom: '8px' }}
+          aria-label="Home billing cycle"
+        >
+          <div className="pp-cycle-pills" role="group" aria-label="Billing cycle" data-testid="home-cycle-switcher">
+            {availableCycles.map((c) => {
+              const active = cycle === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  aria-pressed={active}
+                  className={active ? 'pp-cycle-pill is-active' : 'pp-cycle-pill'}
+                  onClick={() => {
+                    setCycle(c.id as AdminCycle);
+                    trackAnalyticsEvent('cycle_changed', { billing_cycle: String(c.id) });
+                  }}
+                >
+                  {c.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
       {paid.map((pkg, i) => {
         const popular = isPopular(pkg, i, paid);
         const pkgModules = modulesForPackage(allModules, pkg.id);
-        const cta = packagePrimaryCta(pkg, checkoutHref(pkg));
+        const rawPrice = packagePriceForCycle(pkg, cycle, 10);
+        const cta = packagePrimaryCta(pkg, checkoutHref(pkg, cycle, 10));
         return (
           <article key={pkg.id} className={popular ? 'pr-card pr-popular' : 'pr-card'} data-testid={`card-plan-${pkg.id}`}>
             {popular && <span className="pr-badge">Most popular</span>}
@@ -127,18 +170,36 @@ export function HomePricingCards() {
             {' '}
             <p className="pr-desc">{pkg.tagline}</p>
             {' '}
-            <div className="pr-price"><span>{priceOf(pkg)}</span><small>/mo</small></div>
+            {rawPrice !== null ? (
+              <div className="pr-price"><span>{inr(rawPrice)}</span><small>{activeMeta.suffix}</small></div>
+            ) : (
+              <p className="pr-desc" style={{ fontWeight: 600, color: '#64748b' }} data-testid={`unavailable-cycle-${pkg.id}`}>
+                {UNAVAILABLE_CYCLE_MESSAGE}
+              </p>
+            )}
             {' '}
             <PackageModuleList modules={pkgModules} variant="home" />
             {' '}
-            <Link
-              onClick={() => trackAnalyticsEvent('plan_selected', { package_id: pkg.id, billing_cycle: '0' })}
-              href={cta.href}
-              className={popular ? 'pr-btn pr-btn-fill' : 'pr-btn'}
-              data-testid={`link-plan-${pkg.id}`}
-            >
-              {cta.label}
-            </Link>
+            {rawPrice !== null ? (
+              <Link
+                onClick={() => trackAnalyticsEvent('plan_selected', { package_id: pkg.id, billing_cycle: String(cycle) })}
+                href={cta.href}
+                className={popular ? 'pr-btn pr-btn-fill' : 'pr-btn'}
+                data-testid={`link-plan-${pkg.id}`}
+              >
+                {cta.label}
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className="pr-btn"
+                disabled
+                style={{ opacity: 0.5, cursor: 'not-allowed' }}
+                data-testid={`disabled-plan-${pkg.id}`}
+              >
+                {cta.label}
+              </button>
+            )}
           </article>
         );
       })}
@@ -173,12 +234,6 @@ export function HomeCustomPricingCard() {
   );
 }
 
-const cycleSuffix: Record<AdminCycle, string> = {
-  0: '/mo',
-  1: '/qtr',
-  3: '/yr',
-};
-
 /** /pricing `.pp-list` cards (pricing.html markup), bound to the API packages. */
 export function PricingPageCards({ packages }: { packages: Package[] }) {
   const [count, setCount] = useState(10);
@@ -191,8 +246,16 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
   const query = useGetPackages();
   const modulesQuery = useGetModules();
   const allModules = modulesQuery.data ?? [];
-  const cycleName = cycles.find((c) => c.id === cycle)?.name ?? 'Quarterly';
+  const availableCycles = offeredCycles(packages);
+  const activeMeta = cycleMeta(cycle);
+  const cycleName = cycleSummaryLabel(cycle);
   const safeCount = Number.isInteger(count) && count > 0 ? count : 0;
+
+  useEffect(() => {
+    if (packages.length > 0 && !availableCycles.some((c) => c.id === cycle)) {
+      setCycle(firstOfferedCycle(packages));
+    }
+  }, [packages.length, availableCycles, cycle]);
 
   const toggleBreakdown = (pkgId: number) =>
     setExpandedBreakdowns((prev) => ({ ...prev, [pkgId]: !prev[pkgId] }));
@@ -200,7 +263,9 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
   const apply = async () => {
     setBusy(true); setMessage(''); setDiscounts({});
     try {
-      const values = await Promise.all(packages.filter((p) => !p.isCustom).map(async (p) =>
+      const targets = packages.filter((p) => !p.isCustom && packagePriceForCycle(p, cycle, count) !== null);
+      const list = targets.length > 0 ? targets : packages.filter((p) => !p.isCustom);
+      const values = await Promise.all(list.map(async (p) =>
         [p.id, await validateCoupon({ code: coupon.trim(), packageId: p.id, billingCycle: cycle })] as const));
       const next = Object.fromEntries(values.map(([id, r]) => [id, { percent: r.valid ? r.discountPercent : 0, message: r.message, valid: r.valid, signature: `${cycle}:${coupon.trim()}` }]));
       setDiscounts(next);
@@ -211,7 +276,14 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
       } else if (firstMsg) {
         setMessage(firstMsg);
       }
-    } catch { setMessage('Coupon could not be checked. Please retry.'); }
+    } catch (err) {
+      if (isBillingCycleValidationError(err)) {
+        setCycle(firstOfferedCycle(packages));
+        setMessage(RESET_CYCLE_MESSAGE);
+      } else {
+        setMessage('Coupon could not be checked. Please retry.');
+      }
+    }
     finally { setBusy(false); }
   };
 
@@ -234,8 +306,8 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
 
         <div className="pp-ctrl-group pp-ctrl-cycle">
           <span className="pp-ctrl-label" id="pricing-cycle-label">Billing cycle</span>
-          <div className="pp-cycle-pills" role="group" aria-labelledby="pricing-cycle-label">
-            {cycles.map((c) => {
+          <div className="pp-cycle-pills" role="group" aria-labelledby="pricing-cycle-label" data-testid="pricing-cycle-switcher">
+            {availableCycles.map((c) => {
               const active = cycle === c.id;
               return (
                 <button
@@ -348,7 +420,7 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
                 <div className="pp-price-head">
                   <div className="pp-price">
                     <span>{price}</span>
-                    <small>{cycleSuffix[cycle]}</small>
+                    <small>{activeMeta.suffix}</small>
                   </div>
                   <p className="pp-price-sub">
                     Incl. 18% GST · {safeCount} {safeCount === 1 ? 'employee' : 'employees'}
@@ -358,6 +430,12 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
                       {validCouponCode ? `${validCouponCode} · ` : ''}Saved {inr(totals.discount)}
                     </span>
                   )}
+                </div>
+              ) : 'unavailableCycle' in totals && totals.unavailableCycle ? (
+                <div className="pp-price-head" data-testid={`unavailable-cycle-${pkg.id}`}>
+                  <p className="pp-price-sub" style={{ fontWeight: 600, color: '#475569' }}>
+                    {UNAVAILABLE_CYCLE_MESSAGE}
+                  </p>
                 </div>
               ) : (
                 <PricingEstimatePanel
@@ -376,6 +454,10 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
                 >
                   {cta.label} <i className="bi bi-arrow-right" />
                 </Link>
+              ) : 'unavailableCycle' in totals && totals.unavailableCycle ? (
+                <button className="pp-btn" type="button" disabled data-testid={`disabled-plan-${pkg.id}`}>
+                  {cta.label}
+                </button>
               ) : cta.kind === 'trial' ? (
                 <Link
                   onClick={() => trackAnalyticsEvent('plan_selected', { package_id: pkg.id, billing_cycle: String(cycle) })}

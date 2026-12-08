@@ -7,12 +7,13 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { FileText, Download, Lock, CheckCircle2, BookOpen, Presentation, Calculator } from 'lucide-react';
+import { FileText, Download, Lock, CheckCircle2, BookOpen, Presentation, Calculator, Mail } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { leadAttribution, publicFormError } from '@/lib/public-forms';
 import { useToast } from '@/hooks/use-toast';
 import { PhoneField, usePhoneCountries } from '@/components/PhoneField';
 import { extractPhoneServerError, validateNationalPhone } from '@/lib/phone';
+import { useNewsletterForm } from '@/hooks/useNewsletterForm';
 
 const leadSchema = z.object({
   contactName: z.string().min(2, "Name required"),
@@ -68,6 +69,11 @@ export default function Resources() {
   const [phoneCountryId, setPhoneCountryId] = useState<number | null>(null);
   const createLead = useCreateLead();
   const { countries, defaultIndiaId } = usePhoneCountries();
+  const newsletter = useNewsletterForm('resources-newsletter');
+  const newsletterIsError =
+    newsletter.state.status === 'validation_error' ||
+    newsletter.state.status === 'rate_limited' ||
+    newsletter.state.status === 'network_error';
 
   const form = useForm<z.infer<typeof leadSchema>>({
     resolver: zodResolver(leadSchema),
@@ -161,6 +167,57 @@ export default function Resources() {
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Newsletter Subscribe */}
+          <div className="max-w-3xl mx-auto mt-20 bg-card border border-border rounded-3xl p-8 md:p-12 shadow-xl text-center">
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[var(--color-core-hr)]/10 text-[var(--color-core-hr)] mb-5">
+              <Mail className="w-6 h-6" />
+            </div>
+            <h2 className="font-display text-3xl font-bold text-foreground mb-3">
+              Stay ahead with our HR newsletter
+            </h2>
+            <p className="text-muted-foreground mb-8 max-w-xl mx-auto">
+              Monthly payroll compliance updates, HR templates, and practical insights delivered to your inbox.
+            </p>
+            <form
+              onSubmit={newsletter.onSubmit}
+              noValidate
+              data-entry-point="resources-newsletter"
+              className="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto"
+            >
+              <Input
+                type="email"
+                value={newsletter.email}
+                onChange={(e) => newsletter.setEmail(e.target.value)}
+                placeholder="you@company.com"
+                aria-label="Email address"
+                disabled={newsletter.isSubmitting}
+                className="h-12 rounded-xl bg-muted border-border flex-1"
+                required
+              />
+              <Button
+                type="submit"
+                disabled={newsletter.isSubmitting}
+                data-testid="button-resources-newsletter"
+                className="h-12 px-7 rounded-xl font-bold bg-[var(--color-core-hr)] hover:bg-[var(--color-core-hr)]/90 text-white border-0"
+              >
+                {newsletter.isSubmitting ? 'Subscribing…' : 'Subscribe'}
+              </Button>
+            </form>
+            {newsletter.state.message && (
+              <p
+                role={newsletterIsError ? 'alert' : 'status'}
+                aria-live="polite"
+                data-testid="status-resources-newsletter"
+                className={cn(
+                  'mt-4 text-sm font-semibold',
+                  newsletterIsError ? 'text-red-600' : 'text-emerald-700',
+                )}
+              >
+                {newsletter.state.message}
+              </p>
+            )}
           </div>
         </div>
       </div>

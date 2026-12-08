@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useCreateLead, useSubscribeMockNewsletter } from '@workspace/api-client-react';
+import { useCreateLead } from '@workspace/api-client-react';
 import { useToast } from '@/hooks/use-toast';
 import { leadAttribution, publicFormError } from '@/lib/public-forms';
 import { usePhoneCountries } from '@/components/PhoneField';
@@ -55,7 +55,7 @@ export function useHomeV3Handlers() {
           phoneCountryId: country.id,
           company,
           notes,
-          entryPoint: 'Contact Form',
+          entryPoint: 'contact-us',
         },
       },
       {
@@ -86,28 +86,5 @@ export function useHomeV3Handlers() {
     phoneError,
     setPhoneError,
     isSubmitting: createLead.isPending,
-  };
-}
-
-/** MOCK ONLY newsletter: email-only acknowledgement, never forwarded to Admin leads. */
-export function useNewsletterSubmit() {
-  const subscribe = useSubscribeMockNewsletter();
-  const { toast } = useToast();
-  return (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (subscribe.isPending) return;
-    const form = e.currentTarget;
-    const email = val(form, 'newsletterEmail');
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
-      toast({ title: 'Enter a valid email address', variant: 'destructive' });
-      return;
-    }
-    subscribe.mutate(
-      { data: { email } },
-      {
-        onSuccess: () => { toast({ title: 'Subscribed. Thank you!' }); form.reset(); },
-        onError: () => toast({ title: 'Subscription failed. Please try again.', variant: 'destructive' }),
-      },
-    );
   };
 }

@@ -1,13 +1,21 @@
+import { useEffect, useState, type CSSProperties } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useGetModules, useGetPackages } from '@workspace/api-client-react';
-import type { AdminModule, AdminPackage as Package } from '@workspace/api-client-react';
+import type { AdminCycle, AdminModule, AdminPackage as Package } from '@workspace/api-client-react';
 import { Check, Minus, LayoutGrid } from 'lucide-react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import type { CSSProperties } from 'react';
 import { getWebsitePackages } from '@/components/pricing/websitePackages';
 import { hasPackageTrial } from '@/lib/package-modules';
+import {
+  cycleMeta,
+  firstOfferedCycle,
+  inr,
+  offeredCycles,
+  packagePriceForCycle,
+  UNAVAILABLE_CYCLE_MESSAGE,
+} from '@/lib/checkout/pricing';
 
 export default function Compare() {
   const { data: packages, isLoading: packagesLoading } = useGetPackages();
@@ -26,6 +34,16 @@ export function CompareView({
   isLoading: boolean;
 }) {
 
+  const rawPackages = packages ?? [];
+  const availableCycles = offeredCycles(rawPackages);
+  const [cycle, setCycle] = useState<AdminCycle>(() => firstOfferedCycle(rawPackages, 3));
+
+  useEffect(() => {
+    if (rawPackages.length > 0 && !availableCycles.some(c => c.id === cycle)) {
+      setCycle(firstOfferedCycle(rawPackages));
+    }
+  }, [rawPackages.length, availableCycles, cycle]);
+
   if (isLoading) {
     return (
       <AppLayout>
@@ -36,7 +54,8 @@ export function CompareView({
     );
   }
 
-  const publicPackages = getWebsitePackages(packages ?? [], modules);
+  const publicPackages = getWebsitePackages(rawPackages, modules);
+  const activeMeta = cycleMeta(cycle);
 
   // Preserve A2 sort order across all packages represented in the comparison matrix
   const packageIdSet = new Set((packages ?? []).map(p => p.id));
@@ -70,7 +89,35 @@ export function CompareView({
       {/* Comparison Table Section */}
       <div className="py-24 pb-32 relative bg-muted">
         <div className="container mx-auto px-4 max-w-[1536px]">
-          <p className="mb-6 text-sm text-muted-foreground">Provisional pricing and features — final content pending client approval.</p>
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+            <p className="text-sm text-muted-foreground">Provisional pricing and features — final content pending client approval.</p>
+            <div
+              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl sm:rounded-full bg-card border border-border shadow-sm self-start md:self-auto shrink-0"
+              role="group"
+              aria-label="Billing cycle"
+              data-testid="compare-cycle-switcher"
+            >
+              {availableCycles.map(c => {
+                const active = cycle === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setCycle(c.id as AdminCycle)}
+                    className={cn(
+                      'px-4 py-1.5 rounded-full text-sm font-semibold transition-all whitespace-nowrap',
+                      active
+                        ? 'bg-[var(--color-core-hr)] text-white shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    {c.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           <div role="region" aria-label="Package comparison, scrollable" tabIndex={0} className="bg-card overflow-x-auto relative z-10 rounded-[3rem] border-0 shadow-2xl" data-testid="comparison-scroll">
             <table className="comparison-table text-left border-collapse" style={{ '--package-count': Math.max(1, publicPackages.length) } as CSSProperties}>
               <colgroup><col style={{ width: '200px' }} />{publicPackages.map(pkg => <col key={pkg.id} />)}</colgroup>
@@ -84,13 +131,16 @@ export function CompareView({
                   {publicPackages.map((pkg) => {
                     const isHighlighted = pkg.marketingBadges?.length > 0;
                     const isTrial = hasPackageTrial(pkg);
-                    const isCustomOrUnpriced = pkg.isCustom || pkg.tier === 'custom' || !pkg.prices?.annual;
-                    const ctaHref = isCustomOrUnpriced
+                    const rawPkg = rawPackages.find(p => String(p.id) === pkg.id);
+                    const isCustomPlan = pkg.isCustom || pkg.tier === 'custom';
+                    const cyclePrice = rawPkg ? packagePriceForCycle(rawPkg, cycle) : null;
+                    const unavailableCycle = !isCustomPlan && cyclePrice === null;
+                    const ctaHref = isCustomPlan
                       ? `/contact?packageId=${pkg.id}`
                       : isTrial
                         ? '/trial'
-                        : `/checkout?packageId=${pkg.id}&cycle=3`;
-                    const ctaLabel = isCustomOrUnpriced
+                        : `/checkout?packageId=${pkg.id}&cycle=${cycle}`;
+                    const ctaLabel = isCustomPlan
                       ? 'Contact sales'
                       : isTrial
                         ? 'Start trial'
@@ -109,18 +159,44 @@ export function CompareView({
                           </div>
                         )}
                         <h3 className="font-display text-2xl font-bold mb-2 text-foreground">{pkg.name}</h3>
-                        <p className="text-sm text-muted-foreground font-medium mb-8 bg-muted py-1.5 px-3 rounded-full inline-block">{pkg.employeeLimits}</p>
+                        <p className="text-sm text-muted-foreground font-medium mb-4 bg-muted py-1.5 px-3 rounded-full inline-block">{pkg.employeeLimits}</p>
 
-                        <Button asChild className={cn(
-                            "w-full rounded-2xl h-12 font-bold transition-all shadow-sm",
-                            isHighlighted
-                              ? "bg-[var(--color-payroll)] hover:bg-[var(--color-payroll)]/90 text-white border-0"
-                              : "bg-muted hover:bg-slate-200 dark:hover:bg-slate-700 text-foreground"
-                          )}>
-  <Link href={ctaHref}>
+                        <div className="mb-6 min-h-[2.5rem] flex items-center justify-center">
+                          {isCustomPlan ? (
+                            <span className="text-lg font-bold text-foreground">Custom</span>
+                          ) : cyclePrice !== null ? (
+                            <span className="font-display text-2xl font-extrabold text-foreground">
+                              {inr(cyclePrice)}
+                              <span className="text-xs font-medium text-muted-foreground ml-1">{activeMeta.suffix}</span>
+                            </span>
+                          ) : (
+                            <span className="text-xs font-semibold text-muted-foreground" data-testid={`compare-unavailable-${pkg.id}`}>
+                              {UNAVAILABLE_CYCLE_MESSAGE}
+                            </span>
+                          )}
+                        </div>
+
+                        {unavailableCycle ? (
+                          <Button
+                            type="button"
+                            disabled
+                            data-testid={`compare-disabled-${pkg.id}`}
+                            className="w-full rounded-2xl h-12 font-bold bg-muted text-muted-foreground"
+                          >
                             {ctaLabel}
-                          </Link>
-</Button>
+                          </Button>
+                        ) : (
+                          <Button asChild className={cn(
+                              "w-full rounded-2xl h-12 font-bold transition-all shadow-sm",
+                              isHighlighted
+                                ? "bg-[var(--color-payroll)] hover:bg-[var(--color-payroll)]/90 text-white border-0"
+                                : "bg-muted hover:bg-slate-200 dark:hover:bg-slate-700 text-foreground"
+                            )}>
+                            <Link href={ctaHref}>
+                              {ctaLabel}
+                            </Link>
+                          </Button>
+                        )}
                       </th>
                     );
                   })}

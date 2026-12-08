@@ -54,7 +54,7 @@ export default function Contact() {
         ...data,
         phone: data.phone.trim(),
         phoneCountryId: country.id,
-        entryPoint: 'Contact Form'
+        entryPoint: 'contact-us'
       }
     }, {
       onSuccess: () => {

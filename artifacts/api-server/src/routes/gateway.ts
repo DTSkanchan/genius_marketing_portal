@@ -2,10 +2,12 @@ import { randomUUID } from "node:crypto";
 import { Router, type Request, type Response, type IRouter } from "express";
 import {
   CreateLeadBody, CreateDemoRequestBody, CreateTrialRequestBody, VerifyTrialOtpBody,
-  CreateOrderBody, LoginPortalBody, InvitePortalUserBody, TrackEventBody, ValidateCouponBody, SubscribeMockNewsletterBody,
+  CreateOrderBody, LoginPortalBody, InvitePortalUserBody, TrackEventBody, ValidateCouponBody,
+  SubscribeMockNewsletterBody, SubscribeNewsletterBody, UnsubscribeNewsletterBody,
   type AdminAccount, type AdminAvailability, type AdminCreatedOrder, type AdminDemoResult,
   type AdminHrms, type AdminInvoice, type AdminLeadResult, type AdminLookups, type AdminModule,
-  type AdminNamedId, type AdminOrderInput, type AdminOrderStatus, type AdminOtpResult,
+  type AdminNamedId, type AdminNewsletterSubscribeResult, type AdminNewsletterUnsubscribeResult,
+  type AdminOrderInput, type AdminOrderStatus, type AdminOtpResult,
   type AdminPackage, type AdminPaymentResult, type AdminPortalUser, type AdminSession,
   type AdminSubscription, type AdminTrialResult,
   type CheckoutContext, type CheckoutPayment,
@@ -22,6 +24,23 @@ export function createGateway(adapter: AdminAdapter): IRouter {
   const sessions = new PortalSessions(adapter);
   const renewalOwners = new Map<string, string>();
   const renewalOrders = new Map<string, AdminCreatedOrder>();
+  const newsletterRateLimits = new Map<string, { count: number; until: number }>();
+  const NEWSLETTER_MAX_PER_MIN = 5;
+  const NEWSLETTER_WINDOW_MS = 60_000;
+  function enforceNewsletterRateLimit(req: Request) {
+    const forwarded = req.get("x-forwarded-for")?.split(",")[0]?.trim();
+    const ip = forwarded || req.ip || req.socket.remoteAddress || "unknown";
+    const now = Date.now();
+    let entry = newsletterRateLimits.get(ip);
+    if (!entry || entry.until <= now) {
+      entry = { count: 0, until: now + NEWSLETTER_WINDOW_MS };
+      newsletterRateLimits.set(ip, entry);
+    }
+    if (++entry.count > NEWSLETTER_MAX_PER_MIN) {
+      const retryAfter = String(Math.max(1, Math.ceil((entry.until - now) / 1000)));
+      throw new AdminFault(429, "RATE_LIMIT", "Please try again in a minute", {}, undefined, retryAfter);
+    }
+  }
   const catalogue = async () => (await adapter.request<AdminPackage[]>("GET", "/public/packages")).data;
   function reply<T>(res: Response, result: AdminReply<T>) {
     res.set("X-Request-Id", result.requestId);
@@ -95,10 +114,34 @@ export function createGateway(adapter: AdminAdapter): IRouter {
   }
   router.post("/public/coupons/validate", async (req, res): Promise<void> => {
     const parsed = ValidateCouponBody.safeParse(req.body);
-    if (!parsed.success) invalid("code", "Enter a coupon and select a package and billing cycle.");
+    if (!parsed.success) {
+      const hasCycleIssue = parsed.error.issues.some(i => i.path[0] === "billingCycle");
+      if (hasCycleIssue) invalid("billingCycle", "That billing period is not available for this plan.");
+      invalid("code", "Enter a coupon and select a package and billing cycle.");
+    }
     res.json(reply(res, await adapter.request("POST", "/public/coupons/validate", {
       body: parsed.data,
     })));
+  });
+  router.post("/public/newsletter-subscribe", async (req, res): Promise<void> => {
+    enforceNewsletterRateLimit(req);
+    const parsed = SubscribeNewsletterBody.safeParse(req.body);
+    if (!parsed.success) {
+      const firstField = String(parsed.error.issues[0]?.path[0] ?? "email");
+      invalid(firstField === "entryPoint" ? "entryPoint" : "email", "Enter a valid email address.");
+    }
+    const result = await adapter.request<AdminNewsletterSubscribeResult>("POST", "/public/newsletter-subscribe", {
+      body: parsed.data,
+    });
+    res.json(reply(res, result));
+  });
+  router.post("/public/newsletter-unsubscribe", async (req, res): Promise<void> => {
+    const parsed = UnsubscribeNewsletterBody.safeParse(req.body);
+    if (!parsed.success) invalid("token", "This unsubscribe link is not valid.");
+    const result = await adapter.request<AdminNewsletterUnsubscribeResult>("POST", "/public/newsletter-unsubscribe", {
+      body: parsed.data,
+    });
+    res.json(reply(res, result));
   });
   router.post("/leads", async (req, res): Promise<void> => {
     const parsed = CreateLeadBody.safeParse(req.body);
@@ -209,7 +252,7 @@ export function createGateway(adapter: AdminAdapter): IRouter {
     const pkg = (await catalogue()).find(p => p.name === a.company.package);
     if (!pkg || !a.company.billingCycle) throw new AdminFault(404, "NOT_FOUND", "This plan is unavailable. Please return to Subscription.");
     const context: CheckoutContext = { order, packageId: pkg.id,
-      billingCycle: ({ monthly: 0, quarterly: 1, annual: 3 } as const)[a.company.billingCycle],
+      billingCycle: ({ monthly: 0, quarterly: 1, halfYearly: 2, annual: 3 } as const)[a.company.billingCycle],
       employeeCount: a.company.employeeCount, prefill: { name: a.user.name, email: a.user.email, contact: "" } };
     res.json(context);
   });
