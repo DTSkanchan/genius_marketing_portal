@@ -38,8 +38,9 @@ export class RealAdminAdapter implements AdminAdapter {
     const safeText = (text: string) => sensitive.reduce((result, secret) => result.split(secret).join("[redacted]"), text);
     let base: URL;
     try {
-      base = new URL(this.config.baseUrl.replace(/\/+$/, "") + "/");
+      base = new URL(this.config.baseUrl.trim().replace(/\/+$/, "") + "/");
       if (base.protocol !== "https:" || base.username || base.password || base.search || base.hash) throw new Error();
+      if (base.pathname === "/") base.pathname = "/api/WebsiteCustomerPortal/";
       if (!base.pathname.endsWith("/api/WebsiteCustomerPortal/")) throw new Error();
       if (!this.config.apiKey) throw new Error();
     } catch {

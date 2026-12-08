@@ -26,3 +26,4 @@ channel = "stable-25_05"
 
 [userenv.shared]
 ADMIN_MODE = "real"
+ADMIN_BASE_URL = "https://acre-tray-train-impose.trycloudflare.com"
