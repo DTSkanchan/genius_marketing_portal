@@ -14,6 +14,7 @@ import {
   packagePrimaryCta,
   partitionPackageModules,
 } from '@/lib/package-modules';
+import { PricingEstimatePanel } from '@/components/pricing/PricingEstimatePanel';
 import { trackAnalyticsEvent } from '@/lib/tracking';
 
 /** Monthly price label; never renders a rupee zero. */
@@ -217,12 +218,30 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
         </div>
         <div className="pp-buy"><button type="button" className="pp-btn" disabled={!coupon.trim() || busy} onClick={apply}>{busy ? 'Checking…' : 'Apply'}</button><p role="status">{message}</p></div>
       </div>
-      {query.isError && <p role="alert">Plans could not be loaded. <button type="button" onClick={() => query.refetch()}>Retry</button></p>}
-      {query.isLoading && <p role="status">Loading plans…</p>}
+      {query.isError && (
+        <PricingEstimatePanel
+          employees={count}
+          cycleName={cycles.find((c) => c.id === cycle)?.name ?? 'Quarterly'}
+          error="Plans could not be loaded right now. Please try again."
+          errorAction={
+            <button type="button" className="pp-btn" onClick={() => query.refetch()}>
+              Retry
+            </button>
+          }
+        />
+      )}
+      {query.isLoading && (
+        <PricingEstimatePanel
+          isLoading
+          employees={count}
+          cycleName={cycles.find((c) => c.id === cycle)?.name ?? 'Quarterly'}
+        />
+      )}
       {packages.map((pkg, i) => {
         const applied = discounts[pkg.id]?.signature === `${cycle}:${coupon.trim()}` ? discounts[pkg.id] : undefined;
         const totals = estimate(pkg, count, cycle, applied?.percent ?? 0);
         const price = 'total' in totals ? inr(totals.total) : null;
+        const cycleName = cycles.find((c) => c.id === cycle)?.name ?? 'Quarterly';
         const popular = price !== null && isPopular(pkg, i, packages);
         const fill = popular || price === null;
         const pkgModules = modulesForPackage(allModules, pkg.id);
@@ -246,11 +265,20 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
             </div>
             {' '}
             <div className="pp-buy">
-              {pkg.isCustom ? <div className="pp-price"><span>Contact sales</span></div> : 'total' in totals ? <>
-                <div className="pp-price"><span>{price}</span><small>Estimate</small></div>
-                <dl><dt>Gross</dt><dd>{inr(totals.gross)}</dd><dt>Discount</dt><dd>{inr(totals.discount)}</dd><dt>Net</dt><dd>{inr(totals.net)}</dd><dt>GST (18%)</dt><dd>{inr(totals.gst)}</dd></dl>
-              </> : <p role="alert">{totals.error}</p>}
-              {applied && <p role="status">{applied.message}</p>}
+              {pkg.isCustom ? (
+                <div className="pp-price"><span>Contact sales</span></div>
+              ) : (
+                <PricingEstimatePanel
+                  isCustom={pkg.isCustom}
+                  isLoading={busy}
+                  error={'error' in totals ? totals.error : null}
+                  employees={count}
+                  cycleName={cycleName}
+                  amounts={'total' in totals ? totals : null}
+                  couponCode={applied?.valid ? coupon.trim() : undefined}
+                />
+              )}
+              {applied && !applied.valid && <p role="status" className="gp-estimate-coupon-msg">{applied.message}</p>}
               {' '}
               {pkg.isCustom ? (
                 <Link

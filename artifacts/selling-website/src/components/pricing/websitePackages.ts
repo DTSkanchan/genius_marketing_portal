@@ -1,19 +1,18 @@
 import type { AdminModule, AdminPackage, Package } from '@workspace/api-client-react';
-import { modulesForPackage } from '@/lib/package-modules';
+import { modulesForPackage } from '../../lib/package-modules';
 
 export type WebsitePackage = Omit<Package, 'prices'> & {
   prices: AdminPackage['prices'];
   isFreeTrial: boolean;
   isCustom: boolean;
-  pendingDetails?: true;
 };
 
-/** Keep unsupplied package details honest; these slots are never purchasable. */
+/** Return only real packages supplied by the public packages API. */
 export function getWebsitePackages(
   packages: AdminPackage[],
   allModules?: AdminModule[],
 ): WebsitePackage[] {
-  const visible: WebsitePackage[] = packages.map(p => {
+  return packages.map(p => {
     const moduleNames = modulesForPackage(allModules, p.id).map(m => m.name);
     return {
       id: String(p.id),
@@ -32,26 +31,4 @@ export function getWebsitePackages(
       marketingBadges: p.isPopular ? ['Most popular'] : [],
     };
   });
-  if (!visible.length) return visible;
-  while (visible.length < 6) {
-    const number = visible.length + 1;
-    visible.push({
-      id: `pending-package-${number}`,
-      name: `Package ${number}`,
-      tier: 'custom',
-      prices: { monthly: null, quarterly: null, annual: null },
-      modules: [],
-      employeeLimits: 'Pending',
-      trialDays: 0,
-      isFreeTrial: false,
-      isCustom: true,
-      supportLevel: 'Pending',
-      isPubliclyListed: true,
-      publicDescription: 'Package name, pricing and features are pending client confirmation.',
-      comparisonHighlights: [],
-      marketingBadges: [],
-      pendingDetails: true,
-    });
-  }
-  return visible;
 }

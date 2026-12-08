@@ -111,7 +111,7 @@ export function CompareView({
                         <h3 className="font-display text-2xl font-bold mb-2 text-foreground">{pkg.name}</h3>
                         <p className="text-sm text-muted-foreground font-medium mb-8 bg-muted py-1.5 px-3 rounded-full inline-block">{pkg.employeeLimits}</p>
 
-                        {pkg.pendingDetails ? <p className="text-sm font-semibold text-muted-foreground">Details pending — not available for checkout</p> : <Button asChild className={cn(
+                        <Button asChild className={cn(
                             "w-full rounded-2xl h-12 font-bold transition-all shadow-sm",
                             isHighlighted
                               ? "bg-[var(--color-payroll)] hover:bg-[var(--color-payroll)]/90 text-white border-0"
@@ -120,7 +120,7 @@ export function CompareView({
   <Link href={ctaHref}>
                             {ctaLabel}
                           </Link>
-</Button>}
+</Button>
                       </th>
                     );
                   })}
@@ -134,7 +134,7 @@ export function CompareView({
                       {mod.name}
                     </td>
                     {publicPackages.map((pkg) => {
-                      const hasMod = !pkg.pendingDetails && mod.packageIds.includes(Number(pkg.id));
+                      const hasMod = mod.packageIds.includes(Number(pkg.id));
                       const isHighlighted = pkg.marketingBadges?.length > 0;
                       return (
                         <td key={pkg.id} className={cn(

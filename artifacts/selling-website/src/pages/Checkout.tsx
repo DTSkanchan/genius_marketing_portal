@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Lock, CheckCircle, CreditCard } from 'lucide-react';
 import { CheckoutFields, checkoutSchema, type CheckoutValues } from '@/components/checkout/CheckoutFields';
+import { PricingEstimatePanel } from '@/components/pricing/PricingEstimatePanel';
 import { estimate, inr, parseCycle, cycles } from '@/lib/checkout/pricing';
 import { openRazorpay, type RazorpayProof } from '@/lib/checkout/razorpay';
 import { verifyAndRecover, retryable } from '@/lib/checkout/recovery';
@@ -235,15 +236,33 @@ export default function Checkout() {
         <div className="lg:col-span-5 min-w-0"><div className="bg-card border border-border rounded-3xl p-8 shadow-xl">
           <h2 className="font-display text-2xl font-bold mb-6">Plan Summary {!context && <small className="text-sm">Estimate</small>}</h2>
           <p className="mb-6 font-bold">{context ? packages.data?.find(p => p.id === context.packageId)?.name : selected?.name}</p>
-          {context || 'total' in preview ? <>
-            {!context && <><label htmlFor="checkout-coupon">Coupon</label><div className="flex gap-2 mb-4"><Input id="checkout-coupon" maxLength={50} {...form.register('couponCode')} /><Button type="button" variant="outline" onClick={applyCoupon} disabled={couponBusy || !values.couponCode.trim()}>Apply</Button></div>{coupon?.signature === signature && <p role="status">{coupon.message}</p>}</>}
-            {totals && <><dl className="space-y-4 py-6">
-              <div className="flex justify-between"><dt>Gross</dt><dd>{inr(totals.gross)}</dd></div>
-              <div className="flex justify-between"><dt>Discount</dt><dd>{inr(totals.discount)}</dd></div>
-              <div className="flex justify-between"><dt>Net</dt><dd>{inr(totals.gross - totals.discount)}</dd></div>
-              <div className="flex justify-between"><dt>GST (18%)</dt><dd>{inr(totals.gst)}</dd></div>
-            </dl><div className="flex flex-wrap gap-3 justify-between items-end mb-8"><span className="font-bold">{context ? 'Total due today' : 'Estimated total'}</span><strong className="text-5xl font-display font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-core-hr)] to-[var(--color-payroll)]">{inr(totals.total)}</strong></div></>}
-          </> : <p role="alert" className="mb-6">{preview.error}{selected?.isCustom && <Link href="/contact" className="block underline">Contact Sales</Link>}</p>}
+          {!context && !selected?.isCustom && <>
+            <label htmlFor="checkout-coupon">Coupon</label>
+            <div className="flex gap-2 mb-4">
+              <Input id="checkout-coupon" maxLength={50} {...form.register('couponCode')} />
+              <Button type="button" variant="outline" onClick={applyCoupon} disabled={couponBusy || !values.couponCode.trim()}>Apply</Button>
+            </div>
+            {coupon?.signature === signature && <p role="status" className="mb-4 text-sm">{coupon.message}</p>}
+          </>}
+          {selected?.isCustom && !context ? (
+            <div className="mb-6">
+              <p className="font-semibold mb-2">Contact Sales for this plan.</p>
+              <Link href="/contact" className="underline">Contact Sales</Link>
+            </div>
+          ) : (
+            <div className="mb-6">
+              <PricingEstimatePanel
+                isCustom={!!selected?.isCustom && !context}
+                isLoading={packages.isLoading || couponBusy}
+                error={!context && 'error' in preview ? preview.error : null}
+                employees={context ? context.employeeCount : values.employeeCount}
+                cycleName={cycles.find(c => c.id === (context ? context.billingCycle : values.billingCycle))?.name ?? 'Monthly'}
+                amounts={totals ? { gross: totals.gross, discount: totals.discount, net: totals.gross - totals.discount, gst: totals.gst, total: totals.total } : null}
+                couponCode={!context && coupon?.signature === signature && coupon.valid ? values.couponCode.trim() : undefined}
+                confirmed={!!context}
+              />
+            </div>
+          )}
           {!context && <Button type="submit" form="checkout-form" className="w-full h-16 rounded-2xl text-lg font-bold bg-slate-900 dark:bg-white text-white dark:text-foreground shadow-xl hover:-translate-y-0.5 transition-transform" disabled={busy === 'creating' || !('total' in preview) || couponBusy}>{busy === 'creating' ? 'Processing…' : 'Continue to Secure Payment'}</Button>}
         </div></div>
       </div>}
