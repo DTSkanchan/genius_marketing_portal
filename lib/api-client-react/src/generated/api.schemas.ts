@@ -740,8 +740,8 @@ export interface AdminCountry {
   name: string;
   /** @nullable */
   code: string | null;
-  /** @nullable */
-  phoneCode: string | null;
+  /** @minLength 1 */
+  phoneCode: string;
 }
 
 export interface AdminLookups {
@@ -770,6 +770,7 @@ export interface AdminLeadInput {
      * @maxLength 30
      */
   phone: string;
+  phoneCountryId: number;
   /**
      * @maxLength 100
      * @nullable
@@ -889,6 +890,7 @@ export interface AdminTrialInput {
      * @maxLength 30
      */
   mobile: string;
+  phoneCountryId: number;
   /**
      * @minLength 1
      * @maxLength 200
@@ -918,6 +920,10 @@ export interface AdminTrialResult {
   trialRequestId: string;
   otpVerified: boolean;
   provisioningStatus: string;
+  /** @nullable */
+  mobile?: string | null;
+  /** @nullable */
+  phoneCode?: string | null;
 }
 
 export interface AdminOtpInput {
@@ -964,10 +970,12 @@ export interface AdminOrderInput {
      */
   email: string;
   /**
-     * @maxLength 50
+     * @maxLength 30
      * @nullable
      */
   phone?: string | null;
+  /** @nullable */
+  phoneCountryId?: number | null;
   /**
      * @maxLength 20
      * @nullable

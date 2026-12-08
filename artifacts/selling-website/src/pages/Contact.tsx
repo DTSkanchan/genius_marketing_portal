@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { useState } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -12,18 +12,22 @@ import { useToast } from '@/hooks/use-toast';
 import { Mail, MapPin, Phone, MessageSquare, Send } from 'lucide-react';
 import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
 import { leadAttribution, publicFormError } from '@/lib/public-forms';
+import { PhoneField, usePhoneCountries } from '@/components/PhoneField';
+import { extractPhoneServerError, validateNationalPhone } from '@/lib/phone';
 
 const contactSchema = z.object({
   contactName: z.string().min(2, "Name is required"),
   email: z.string().email("Valid email required"),
   company: z.string().min(2, "Company name required"),
-  phone: z.string().trim().min(1, "Phone number is required").refine(v => v.replace(/\D/g, "").length >= 10, "Enter a valid phone number (at least 10 digits)"),
+  phone: z.string().trim(),
   notes: z.string().min(10, "Please provide more details"),
 });
 
 export default function Contact() {
   const createLead = useCreateLead();
   const { toast } = useToast();
+  const { countries, defaultIndiaId } = usePhoneCountries();
+  const [phoneCountryId, setPhoneCountryId] = useState<number | null>(null);
 
   const form = useForm<z.infer<typeof contactSchema>>({
     resolver: zodResolver(contactSchema),
@@ -37,10 +41,19 @@ export default function Contact() {
   });
 
   const onSubmit = (data: z.infer<typeof contactSchema>) => {
+    const resolvedCountryId = phoneCountryId ?? defaultIndiaId;
+    const country = countries.find(c => c.id === resolvedCountryId);
+    const phoneErr = validateNationalPhone(data.phone, country);
+    if (phoneErr || !country) {
+      form.setError('phone', { message: phoneErr ?? 'Select a country code for the phone number.' });
+      return;
+    }
     createLead.mutate({
       data: {
         ...leadAttribution(),
         ...data,
+        phone: data.phone.trim(),
+        phoneCountryId: country.id,
         entryPoint: 'Contact Form'
       }
     }, {
@@ -53,7 +66,12 @@ export default function Contact() {
         form.reset();
       },
       onError: (error) => {
-        toast({ title: "Error", description: publicFormError(error), variant: "destructive" });
+        const serverPhoneErr = extractPhoneServerError(error);
+        if (serverPhoneErr) {
+          form.setError('phone', { message: serverPhoneErr });
+        } else {
+          toast({ title: "Error", description: publicFormError(error), variant: "destructive" });
+        }
       }
     });
   };
@@ -127,22 +145,23 @@ export default function Contact() {
                       <FormMessage />
                     </FormItem>
                   )} />
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <FormField control={form.control} name="email" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-foreground font-semibold">Work Email *</FormLabel>
-                        <FormControl><Input className="h-14 rounded-xl bg-muted border-border" type="email" placeholder="john@company.com" {...field} /></FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )} />
-                    <FormField control={form.control} name="phone" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-foreground font-semibold">Phone Number *</FormLabel>
-                        <FormControl><Input className="h-14 rounded-xl bg-muted border-border" type="tel" inputMode="tel" aria-required="true" placeholder="+91..." {...field} /></FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )} />
-                  </div>
+                  <FormField control={form.control} name="email" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-foreground font-semibold">Work Email *</FormLabel>
+                      <FormControl><Input className="h-14 rounded-xl bg-muted border-border" type="email" placeholder="john@company.com" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                  <FormField control={form.control} name="phone" render={({ field, fieldState }) => (
+                    <PhoneField
+                      value={field.value}
+                      countryId={phoneCountryId}
+                      onValueChange={v => { field.onChange(v); form.clearErrors('phone'); }}
+                      onCountryChange={id => { setPhoneCountryId(id); form.clearErrors('phone'); }}
+                      error={fieldState.error?.message}
+                      disabled={createLead.isPending}
+                    />
+                  )} />
                   <FormField control={form.control} name="company" render={({ field }) => (
                     <FormItem>
                       <FormLabel className="text-foreground font-semibold">Company Name *</FormLabel>

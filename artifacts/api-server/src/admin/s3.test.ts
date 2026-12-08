@@ -31,7 +31,7 @@ async function fixture() {
   }
   async function customer() {
     const input = { companyName: `S3 Company ${randomUUID()}`, contactName: 'S3 Test', email: `${randomUUID()}@example.test`,
-      phone: '9000000000', password: 'StrongTest123', industryId: 1, countryId: 1, stateId: 12, cityId: 340,
+      phone: '9000000000', phoneCountryId: 1, password: 'StrongTest123', industryId: 1, countryId: 1, stateId: 12, cityId: 340,
       packageId: 25, billingCycle: 1, employeeCount: 10, couponCode: 'WELCOME10' };
     const order = await call('/orders', input);
     assert.equal(order.r.status, 200);

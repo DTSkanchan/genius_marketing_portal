@@ -10,4 +10,8 @@ export interface AdminTrialResult {
   trialRequestId: string;
   otpVerified: boolean;
   provisioningStatus: string;
+  /** @nullable */
+  mobile?: string | null;
+  /** @nullable */
+  phoneCode?: string | null;
 }

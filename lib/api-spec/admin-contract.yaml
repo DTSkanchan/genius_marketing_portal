@@ -318,7 +318,7 @@ components:
     AdminCountry:
       type: object
       required: [id, name, code, phoneCode]
-      properties: { id: { type: integer }, name: { type: string }, code: { type: [string, "null"] }, phoneCode: { type: [string, "null"] } }
+      properties: { id: { type: integer }, name: { type: string }, code: { type: [string, "null"] }, phoneCode: { type: string, minLength: 1 } }
     AdminLookups:
       type: object
       required: [industries, countries]
@@ -327,12 +327,13 @@ components:
         countries: { type: array, items: { $ref: "#/components/schemas/AdminCountry" } }
     AdminLeadInput:
       type: object
-      required: [company, contactName, email, phone]
+      required: [company, contactName, email, phone, phoneCountryId]
       properties:
         company: { type: string, minLength: 1, maxLength: 200 }
         contactName: { type: string, minLength: 1, maxLength: 100 }
         email: { type: string, pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$', maxLength: 100 }
         phone: { type: string, minLength: 1, maxLength: 30 }
+        phoneCountryId: { type: integer }
         entryPoint: { type: [string, "null"], maxLength: 100 }
         countryId: { type: [integer, "null"] }
         stateId: { type: [integer, "null"] }
@@ -373,11 +374,12 @@ components:
         slots: { type: array, items: { $ref: "#/components/schemas/AdminSlot" } }
     AdminTrialInput:
       type: object
-      required: [leadId, email, mobile, companyName, trialDays]
+      required: [leadId, email, mobile, phoneCountryId, companyName, trialDays]
       properties:
         leadId: { type: string, format: uuid }
         email: { type: string, pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$', maxLength: 100 }
         mobile: { type: string, minLength: 1, maxLength: 30 }
+        phoneCountryId: { type: integer }
         companyName: { type: string, minLength: 1, maxLength: 200 }
         companySize: { type: [integer, "null"], minimum: 1, maximum: 1000000 }
         industryId: { type: [integer, "null"] }
@@ -390,6 +392,8 @@ components:
         trialRequestId: { type: string, format: uuid }
         otpVerified: { type: boolean }
         provisioningStatus: { type: string }
+        mobile: { type: [string, "null"] }
+        phoneCode: { type: [string, "null"] }
     AdminOtpInput:
       type: object
       required: [trialRequestId, otp]
@@ -414,7 +418,8 @@ components:
         companyName: { type: string, minLength: 1, maxLength: 300 }
         contactName: { type: string, minLength: 1, maxLength: 200 }
         email: { type: string, pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$', maxLength: 256 }
-        phone: { type: [string, "null"], maxLength: 50 }
+        phone: { type: [string, "null"], maxLength: 30 }
+        phoneCountryId: { type: [integer, "null"] }
         gstin: { type: [string, "null"], maxLength: 20 }
         industryId: { type: [integer, "null"] }
         countryId: { type: [integer, "null"] }

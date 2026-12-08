@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useCreateLead, useCreateTrialRequest, useVerifyTrialOtp, useResendTrialOtp } from '@workspace/api-client-react';
 import { leadAttribution, publicFormError } from './public-forms';
+import { extractPhoneServerError, formatInternationalPhone } from './phone';
 import { trackAnalyticsEvent } from './tracking';
 
 export type TrialDetails = {
   contactName: string; companyName: string; email: string; mobile: string;
+  phoneCountryId: number; phoneCode?: string;
   companySize: string; industry: string;
 };
 export const OTP_VALID_MS = 300_000;
@@ -14,7 +16,8 @@ export const secondsLeft = (until: number, now: number) => Math.max(0, Math.ceil
 export function useTrialRequest() {
   const lead = useCreateLead(), create = useCreateTrialRequest(), verifyOtp = useVerifyTrialOtp(), resendOtp = useResendTrialOtp();
   const [step, setStep] = useState(1), [requestId, setRequestId] = useState('');
-  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
+  const [displayMobile, setDisplayMobile] = useState('');
+  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [phoneError, setPhoneError] = useState<string | null>(null), [notice, setNotice] = useState('');
   const [now, setNow] = useState(Date.now), [expiresAt, setExpiresAt] = useState(0), [resendAt, setResendAt] = useState(0);
   const [resends, setResends] = useState<number[]>([]);
   useEffect(() => {
@@ -30,7 +33,13 @@ export function useTrialRequest() {
     setNow(time); setExpiresAt(time + OTP_VALID_MS); setResendAt(time + OTP_COOLDOWN_MS);
   }
   function failed(e: unknown) {
-    setError(publicFormError(e));
+    const pErr = extractPhoneServerError(e);
+    if (pErr && step === 1) {
+      setPhoneError(pErr);
+      setError('');
+    } else {
+      setError(publicFormError(e));
+    }
     const response = e as { data?: { code?: string }; headers?: Headers; status?: number };
     if (response.data?.code === 'OTP_EXPIRED') setExpiresAt(Date.now());
     if (response.status === 429) {
@@ -41,18 +50,22 @@ export function useTrialRequest() {
   }
   async function signup(data: TrialDetails) {
     if (busy) return;
-    setBusy(true); setError(''); setNotice('');
+    setBusy(true); setError(''); setPhoneError(null); setNotice('');
     try {
       const contact = await lead.mutateAsync({ data: {
         ...leadAttribution(), company: data.companyName.trim(), contactName: data.contactName.trim(),
-        email: data.email.trim(), phone: data.mobile.trim(), industryId: Number(data.industry),
+        email: data.email.trim(), phone: data.mobile.trim(), phoneCountryId: data.phoneCountryId,
+        industryId: Number(data.industry),
         employeeCount: Number(data.companySize), entryPoint: 'Free trial', interest: 'Core HR, Payroll',
       } });
       const result = await create.mutateAsync({ data: {
-        leadId: contact.leadId, companyName: data.companyName.trim(), email: data.email.trim(), mobile: data.mobile.trim(),
+        leadId: contact.leadId, companyName: data.companyName.trim(), email: data.email.trim(),
+        mobile: data.mobile.trim(), phoneCountryId: data.phoneCountryId,
         companySize: Number(data.companySize), industryId: Number(data.industry), modulesRequested: 'Core HR, Payroll', trialDays: 14,
       } });
-      setRequestId(result.trialRequestId); sent(); setStep(2);
+      setRequestId(result.trialRequestId);
+      setDisplayMobile(formatInternationalPhone(result.phoneCode ?? data.phoneCode, result.mobile ?? data.mobile));
+      sent(); setStep(2);
       trackAnalyticsEvent('trial_requested', { location: 'trial_form' });
     } catch (e) { failed(e); } finally { setBusy(false); }
   }
@@ -76,5 +89,8 @@ export function useTrialRequest() {
       sent(); setNotice('A new code was sent. Use the latest code.'); return true;
     } catch (e) { failed(e); return false; } finally { setBusy(false); }
   }
-  return { step, busy, error, notice, signup, verify, resend, cooldown, validity, resendsLeft: Math.max(0, 3 - recent.length) };
+  return {
+    step, busy, error, phoneError, clearPhoneError: () => setPhoneError(null),
+    notice, displayMobile, signup, verify, resend, cooldown, validity, resendsLeft: Math.max(0, 3 - recent.length),
+  };
 }

@@ -5,7 +5,7 @@ import { createGateway } from '../routes/gateway';
 import { MockAdminAdapter } from './mock';
 import { AdminFault } from './protocol';
 
-const contact = { company: 'S4 Test', contactName: 'Test Contact', email: 's4@example.test', phone: '9000080001', entryPoint: 'Contact Form' };
+const contact = { company: 'S4 Test', contactName: 'Test Contact', email: 's4@example.test', phone: '9000080001', phoneCountryId: 1, entryPoint: 'Contact Form' };
 async function fixture(run: (call: (path: string, body?: unknown) => Promise<{status: number; body: any; retryAfter: string | null}>, mock: MockAdminAdapter) => Promise<void>) {
   const mock = new MockAdminAdapter(), app = express();
   app.use(express.json(), createGateway(mock));
@@ -60,7 +60,7 @@ test('S4 demo uses exact offset-bearing A3 slots; cardinality, working hours, mo
   assert.match(conflict.body.error, /That slot was just taken/);
 }));
 test('S4 trial requires lead first, handles wrong/expired/resent OTP and stays pending BD review', async () => fixture(async (call, mock) => {
-  const body = { companyName: contact.company, email: contact.email, mobile: contact.phone, trialDays: 14, companySize: 10, industryId: 1, modulesRequested: 'Core HR, Payroll' };
+  const body = { companyName: contact.company, email: contact.email, mobile: contact.phone, phoneCountryId: 1, trialDays: 14, companySize: 10, industryId: 1, modulesRequested: 'Core HR, Payroll' };
   assert.equal((await call('/trial-requests', body)).status, 400);
   const lead = (await call('/leads', contact)).body;
   const trial = await call('/trial-requests', { ...body, leadId: lead.leadId });
@@ -83,7 +83,7 @@ test('S4 trial requires lead first, handles wrong/expired/resent OTP and stays p
 }));
 test('S4 mock server enforces three resends per mobile per hour', async () => fixture(async (call, mock) => {
   const lead = (await call('/leads', contact)).body;
-  const trial = (await call('/trial-requests', { leadId: lead.leadId, companyName: contact.company, email: contact.email, mobile: contact.phone, trialDays: 14 })).body;
+  const trial = (await call('/trial-requests', { leadId: lead.leadId, companyName: contact.company, email: contact.email, mobile: contact.phone, phoneCountryId: 1, trialDays: 14 })).body;
   const state = mock.trials.get(trial.trialRequestId)!;
   for (let i = 0; i < 3; i++) { state.sent[state.sent.length - 1] = Date.now() - 30_001; assert.equal((await call(`/trial-requests/${trial.trialRequestId}/resend-otp`, {})).status, 200); }
   state.sent[state.sent.length - 1] = Date.now() - 30_001;
@@ -100,4 +100,45 @@ test('S4 tracking accepts Admin integer package IDs and newsletter never calls r
     const response = await fetch(`http://127.0.0.1:${(server.address() as {port: number}).port}/mock/newsletter`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'newsletter@example.test' }) });
     assert.equal(response.status, 200); assert.deepEqual(await response.json(), { accepted: true, mock: true }); assert.equal(calls, 0);
   } finally { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); }
+}));
+
+test('S6 mock phone validation, country rules, optional order phone, and 24h demo deduplication', async () => fixture(async call => {
+  // Missing phoneCountryId rejected on phoneCountryId field
+  const missingCountry = await call('/leads', { company: 'S6 Test', contactName: 'Test', email: 's6a@example.test', phone: '9876543210' });
+  assert.equal(missingCountry.status, 400);
+  assert.equal(missingCountry.body.code, 'VALIDATION');
+  assert.ok(missingCountry.body.fields.phoneCountryId);
+
+  // Unknown phoneCountryId rejected
+  const unknownCountry = await call('/leads', { company: 'S6 Test', contactName: 'Test', email: 's6a@example.test', phone: '9876543210', phoneCountryId: 999 });
+  assert.equal(unknownCountry.status, 400);
+  assert.ok(unknownCountry.body.fields.phoneCountryId);
+
+  // India: 9 digits rejected, 10 digits starting with 5 rejected, + prefix rejected
+  for (const bad of ['987654321', '5876543210', '+919876543210']) {
+    const r = await call('/leads', { company: 'S6 Test', contactName: 'Test', email: 's6a@example.test', phone: bad, phoneCountryId: 1 });
+    assert.equal(r.status, 400);
+    assert.ok(r.body.fields.phone);
+  }
+
+  // Non-India (UAE id 2): 9 digits accepted, 6 digits rejected
+  const uaeOk = await call('/leads', { company: 'S6 UAE', contactName: 'Test', email: 's6uae@example.test', phone: '501234567', phoneCountryId: 2 });
+  assert.equal(uaeOk.status, 200);
+  const uaeShort = await call('/leads', { company: 'S6 UAE', contactName: 'Test', email: 's6uae2@example.test', phone: '501234', phoneCountryId: 2 });
+  assert.equal(uaeShort.status, 400);
+  assert.ok(uaeShort.body.fields.phone);
+
+  // 24-hour demo deduplication: same email, mode, and slots returns original demoRequestId
+  const owner = (await call('/public/demo-availability')).body[0];
+  const slots = owner.slots.slice(0, 2).map((s: object) => ({ ...s, bdUserId: owner.bdUserId }));
+  const demo1 = await call('/demo-requests', { leadId: uaeOk.body.leadId, mode: 'online', preferredSlots: slots });
+  assert.equal(demo1.status, 200);
+  const demo2 = await call('/demo-requests', { leadId: uaeOk.body.leadId, mode: 'online', preferredSlots: slots });
+  assert.equal(demo2.status, 200);
+  assert.equal(demo2.body.demoRequestId, demo1.body.demoRequestId);
+
+  // Trial returns formatted "+<code> <national>" mobile
+  const trial = await call('/trial-requests', { leadId: uaeOk.body.leadId, companyName: 'S6 UAE', email: 's6uae@example.test', mobile: '501234567', phoneCountryId: 2, trialDays: 14 });
+  assert.equal(trial.status, 200);
+  assert.equal(trial.body.mobile, '+971 501234567');
 }));

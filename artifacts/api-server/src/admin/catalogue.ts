@@ -28,7 +28,11 @@ export const mockLookups = {
   industries: [{ id: 1, name: "IT Services" }, { id: 2, name: "Technology" }, { id: 3, name: "Manufacturing" }],
   countries: [
     { id: 1, name: "India", code: "IN", phoneCode: "+91" },
-    { id: 65, name: "United Arab Emirates", code: null, phoneCode: null },
+    { id: 2, name: "United Arab Emirates", code: "AE", phoneCode: "+971" },
+    { id: 3, name: "United States", code: "US", phoneCode: "+1" },
+    { id: 4, name: "United Kingdom", code: "GB", phoneCode: "+44" },
+    { id: 5, name: "Singapore", code: "SG", phoneCode: "+65" },
+    { id: 6, name: "Australia", code: "AU", phoneCode: "+61" },
   ],
 };
 export const mockStates = [{ id: 12, name: "Karnataka" }, { id: 13, name: "West Bengal" }, { id: 14, name: "Maharashtra" }];

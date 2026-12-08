@@ -11,6 +11,6 @@ export interface AdminCountry {
   name: string;
   /** @nullable */
   code: string | null;
-  /** @nullable */
-  phoneCode: string | null;
+  /** @minLength 1 */
+  phoneCode: string;
 }

@@ -15,7 +15,7 @@ import { mockPackages } from "./catalogue";
 const orderInput = (email = `${crypto.randomUUID()}@example.test`): AdminOrderInput => ({
   packageId: 25, billingCycle: 1, employeeCount: 10, companyName: "Test Company",
   contactName: "Test User", email, password: "StrongTest123", industryId: 2,
-  countryId: 1, stateId: 13, cityId: 341, phone: "9000000001",
+  countryId: 1, stateId: 13, cityId: 341, phone: "9000000001", phoneCountryId: 1,
 });
 const create = async (a: MockAdminAdapter, b = orderInput(), key?: string) =>
   (await a.request<AdminCreatedOrder>("POST", "/orders", { body: b, idempotencyKey: key })).data;
@@ -116,7 +116,7 @@ test("mock: tenant isolation, billing role, renewal session null", async () => {
 });
 test("mock: lead deduplication, valid demo slots and OTP lifecycle", async () => {
   const a = new MockAdminAdapter();
-  const input = { company: "Test", contactName: "Test", email: "lead@example.test", phone: "9000000000" };
+  const input = { company: "Test", contactName: "Test", email: "lead@example.test", phone: "9000000000", phoneCountryId: 1 };
   const lead = (await a.request<{ leadId: string }>("POST", "/leads", { body: input })).data;
   const repeated = await a.request<{ leadId: string; isExisting: boolean }>("POST", "/leads", { body: { ...input, email: "other@example.test" } });
   assert.equal(repeated.data.isExisting, true); assert.equal(repeated.data.leadId, lead.leadId);
@@ -128,7 +128,7 @@ test("mock: lead deduplication, valid demo slots and OTP lifecycle", async () =>
     body: { leadId: lead.leadId, mode: "online", preferredSlots: avail.slots.slice(0, count) },
   });
   const trial = (await a.request<{ trialRequestId: string }>("POST", "/trial-requests", {
-    body: { leadId: lead.leadId, email: input.email, mobile: input.phone, companyName: "Test", trialDays: 14 },
+    body: { leadId: lead.leadId, email: input.email, mobile: input.phone, phoneCountryId: 1, companyName: "Test", trialDays: 14 },
   })).data;
   const otp = (value: string) => a.request("POST", "/trial-requests/verify-otp", { body: { ...trial, otp: value } });
   await assert.rejects(otp("999999"), fault(400, "OTP_INVALID"));
@@ -157,7 +157,7 @@ test("real adapter: tracing/auth headers, idempotent retries only, timeout and e
   let attempts = 0;
   const noRetry = new RealAdminAdapter({ baseUrl: "https://admin.example.test/api/WebsiteCustomerPortal", apiKey: "canary",
     fetch: async () => { attempts++; throw new Error("internal-details"); } });
-  await assert.rejects(noRetry.request("POST", "/leads", { body: { company: "X", contactName: "Y", email: "a@b.test", phone: "1" } }), fault(502, "SERVER_ERROR"));
+  await assert.rejects(noRetry.request("POST", "/leads", { body: { company: "X", contactName: "Y", email: "a@b.test", phone: "9000000001", phoneCountryId: 1 } }), fault(502, "SERVER_ERROR"));
   assert.equal(attempts, 1);
   const portal = new RealAdminAdapter({ baseUrl: "https://admin.example.test/api/WebsiteCustomerPortal", apiKey: "canary",
     fetch: async (_u, init) => {
@@ -280,9 +280,9 @@ test("gateway HTTP: migrated S2/S3/S4 contracts, secure cookies, receipts and lo
     assert.equal(forbiddenMock.status, 403);
     const blocked = await call("/portal/users/invite", { name: "X", email: "x@b.test", role: "billing_only" }, { Origin: "https://attacker.example" });
     assert.equal(blocked.r.status, 403);
-    const trialLead = await call("/leads", { company: "Trial Company", contactName: "Trial Contact", email: "trial@example.test", phone: "9000000002", entryPoint: "Free trial" });
+    const trialLead = await call("/leads", { company: "Trial Company", contactName: "Trial Contact", email: "trial@example.test", phone: "9000000002", phoneCountryId: 1, entryPoint: "Free trial" });
     const trial = await call("/trial-requests", { leadId: trialLead.data.leadId, companyName: "Trial Company", companySize: 10,
-      email: "trial@example.test", mobile: "9000000002", industryId: 1, modulesRequested: "Core HR, Payroll", trialDays: 14 });
+      email: "trial@example.test", mobile: "9000000002", phoneCountryId: 1, industryId: 1, modulesRequested: "Core HR, Payroll", trialDays: 14 });
     assert.equal(trial.r.status, 200);
     const verified = await call("/trial-requests/verify-otp", { trialRequestId: trial.data.trialRequestId, otp: "123456" });
     assert.equal(verified.r.status, 200); assert.equal(verified.data.provisioningStatus, "Pending BD Review");

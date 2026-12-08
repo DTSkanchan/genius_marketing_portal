@@ -36,10 +36,12 @@ export interface AdminOrderInput {
      */
   email: string;
   /**
-     * @maxLength 50
+     * @maxLength 30
      * @nullable
      */
   phone?: string | null;
+  /** @nullable */
+  phoneCountryId?: number | null;
   /**
      * @maxLength 20
      * @nullable

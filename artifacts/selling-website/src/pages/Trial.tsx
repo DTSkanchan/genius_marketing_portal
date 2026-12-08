@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useGetFormLookups } from '@workspace/api-client-react';
 import { useForm } from 'react-hook-form';
@@ -9,11 +10,13 @@ import { Button } from '@/components/ui/button';
 import { Rocket, ShieldCheck, ArrowRight, CheckCircle, ExternalLink, Shield, Lock, Layers } from 'lucide-react';
 import { Link } from 'wouter';
 import { useTrialRequest } from '@/lib/useTrialRequest';
+import { PhoneField, usePhoneCountries } from '@/components/PhoneField';
+import { validateNationalPhone } from '@/lib/phone';
 
 const signupSchema = z.object({
   contactName: z.string().trim().min(1, "Contact name required").max(100),
   email: z.string().email("Valid email required"),
-  mobile: z.string().min(10, "Mobile required"),
+  mobile: z.string().trim(),
   companyName: z.string().min(2, "Company required"),
   companySize: z.string().regex(/^\d+$/, "Enter employee count").refine(v => Number(v) >= 1 && Number(v) <= 1000000, "Enter 1 to 1,000,000 employees"),
   industry: z.string().min(1, "Select industry"),
@@ -27,6 +30,8 @@ export default function Trial() {
   const trial = useTrialRequest();
   const { step } = trial;
   const lookups = useGetFormLookups();
+  const { countries, defaultIndiaId } = usePhoneCountries();
+  const [phoneCountryId, setPhoneCountryId] = useState<number | null>(null);
 
   const signupForm = useForm<z.infer<typeof signupSchema>>({
     resolver: zodResolver(signupSchema),
@@ -38,7 +43,16 @@ export default function Trial() {
     defaultValues: { otp: '' }
   });
 
-  const onSignupSubmit = (data: z.infer<typeof signupSchema>) => trial.signup(data);
+  const onSignupSubmit = (data: z.infer<typeof signupSchema>) => {
+    const resolvedCountryId = phoneCountryId ?? defaultIndiaId;
+    const country = countries.find(c => c.id === resolvedCountryId);
+    const phoneErr = validateNationalPhone(data.mobile, country);
+    if (phoneErr || !country) {
+      signupForm.setError('mobile', { message: phoneErr ?? 'Select a country code for the phone number.' });
+      return;
+    }
+    return trial.signup({ ...data, phoneCountryId: country.id, phoneCode: country.phoneCode });
+  };
   const onOtpSubmit = (data: z.infer<typeof otpSchema>) => trial.verify(data.otp);
 
   return (
@@ -157,12 +171,16 @@ export default function Trial() {
                         <FormMessage />
                       </FormItem>
                     )} />
-                    <FormField control={signupForm.control} name="mobile" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-foreground font-semibold">Mobile Number *</FormLabel>
-                        <FormControl><Input className="h-14 rounded-xl bg-muted border-border" placeholder="+91..." {...field} /></FormControl>
-                        <FormMessage />
-                      </FormItem>
+                    <FormField control={signupForm.control} name="mobile" render={({ field, fieldState }) => (
+                      <PhoneField
+                        name="mobile"
+                        value={field.value}
+                        countryId={phoneCountryId}
+                        onValueChange={v => { field.onChange(v); signupForm.clearErrors('mobile'); trial.clearPhoneError(); }}
+                        onCountryChange={id => { setPhoneCountryId(id); signupForm.clearErrors('mobile'); trial.clearPhoneError(); }}
+                        error={fieldState.error?.message ?? trial.phoneError}
+                        disabled={trial.busy}
+                      />
                     )} />
 
                     {lookups.isError && <p role="alert">Industries could not be loaded. <button type="button" className="underline" onClick={() => lookups.refetch()}>Retry</button></p>}
@@ -185,7 +203,7 @@ export default function Trial() {
                 </div>
                 <h3 className="font-display text-4xl font-extrabold mb-4 text-foreground">Security Check</h3>
                 <p className="text-muted-foreground mb-10 text-lg leading-relaxed">
-                  Enter the 6-digit OTP sent to your mobile. Codes are valid for 5 minutes.
+                  Enter the 6-digit OTP sent to {trial.displayMobile || 'your mobile'}. Codes are valid for 5 minutes.
                 </p>
 
                 <Form {...otpForm}>

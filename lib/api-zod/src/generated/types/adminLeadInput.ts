@@ -27,6 +27,7 @@ export interface AdminLeadInput {
      * @maxLength 30
      */
   phone: string;
+  phoneCountryId: number;
   /**
      * @maxLength 100
      * @nullable

@@ -102,7 +102,10 @@ export function createGateway(adapter: AdminAdapter): IRouter {
   });
   router.post("/leads", async (req, res): Promise<void> => {
     const parsed = CreateLeadBody.safeParse(req.body);
-    if (!parsed.success) invalid("body", "Enter company, contact, email and phone.");
+    if (!parsed.success) {
+      throw new AdminFault(400, "VALIDATION", "Enter company, contact, email and phone.",
+        Object.fromEntries(parsed.error.issues.map(i => [String(i.path[0] ?? "body"), i.path[0] === "phoneCountryId" ? "Select a country code for the phone number." : i.message])));
+    }
     const b = parsed.data;
     for (const field of ["company", "contactName", "email", "phone"] as const) {
       if (!b[field].trim()) invalid(field, "This field is required.");
@@ -126,7 +129,10 @@ export function createGateway(adapter: AdminAdapter): IRouter {
   });
   router.post("/trial-requests", async (req, res): Promise<void> => {
     const parsed = CreateTrialRequestBody.safeParse(req.body);
-    if (!parsed.success) invalid("body", "Enter the required trial details.");
+    if (!parsed.success) {
+      throw new AdminFault(400, "VALIDATION", "Enter the required trial details.",
+        Object.fromEntries(parsed.error.issues.map(i => [String(i.path[0] ?? "body"), i.path[0] === "phoneCountryId" ? "Select a country code for the phone number." : i.message])));
+    }
     const b = parsed.data;
     const result = await adapter.request<AdminTrialResult>("POST", "/trial-requests", {
       body: b,

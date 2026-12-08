@@ -1,7 +1,9 @@
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useCreateLead, useSubscribeMockNewsletter } from '@workspace/api-client-react';
 import { useToast } from '@/hooks/use-toast';
 import { leadAttribution, publicFormError } from '@/lib/public-forms';
+import { usePhoneCountries } from '@/components/PhoneField';
+import { extractPhoneServerError, validateNationalPhone } from '@/lib/phone';
 
 const val = (form: HTMLFormElement, id: string) =>
   ((form.querySelector('#' + id) as HTMLInputElement | HTMLTextAreaElement | null)?.value ?? '').trim();
@@ -12,6 +14,10 @@ const mark = (form: HTMLFormElement, id: string, bad: boolean) =>
 export function useHomeV3Handlers() {
   const createLead = useCreateLead();
   const { toast } = useToast();
+  const { countries, defaultIndiaId } = usePhoneCountries();
+  const [phone, setPhone] = useState('');
+  const [phoneCountryId, setPhoneCountryId] = useState<number | null>(null);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
 
   const onContactSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -19,35 +25,68 @@ export function useHomeV3Handlers() {
     if (createLead.isPending) return;
     const contactName = val(form, 'fullName');
     const email = val(form, 'email');
-    const phone = val(form, 'phone');
     const company = val(form, 'company');
     const notes = val(form, 'message');
     const checks: Array<[string, boolean]> = [
       ['fullName', !contactName],
       ['company', !company],
       ['email', !/^\S+@\S+\.\S+$/.test(email)],
-      ['phone', phone.replace(/\D/g, '').length < 10],
       ['message', !notes],
     ];
     checks.forEach(([id, bad]) => mark(form, id, bad));
+    const resolvedCountryId = phoneCountryId ?? defaultIndiaId;
+    const country = countries.find(c => c.id === resolvedCountryId);
+    const phoneValidation = validateNationalPhone(phone, country);
+    setPhoneError(phoneValidation);
     const firstBad = checks.find(([, bad]) => bad);
-    if (firstBad) {
-      toast({
-        title: firstBad[0] === 'phone' ? (phone ? 'Enter a valid phone number (at least 10 digits)' : 'Phone number is required') : 'Please complete the required fields',
-        variant: 'destructive',
-      });
+    if (firstBad || phoneValidation || !country) {
+      if (firstBad) {
+        toast({ title: 'Please complete the required fields', variant: 'destructive' });
+      }
       return;
     }
     createLead.mutate(
-      { data: { ...leadAttribution(), contactName, email, phone, company, notes, entryPoint: 'Contact Form' } },
       {
-        onSuccess: () => { toast({ title: 'Message sent! Our team will reach out shortly.' }); form.reset(); },
-        onError: (e) => toast({ title: publicFormError(e), variant: 'destructive' }),
+        data: {
+          ...leadAttribution(),
+          contactName,
+          email,
+          phone: phone.trim(),
+          phoneCountryId: country.id,
+          company,
+          notes,
+          entryPoint: 'Contact Form',
+        },
+      },
+      {
+        onSuccess: () => {
+          toast({ title: 'Message sent! Our team will reach out shortly.' });
+          form.reset();
+          setPhone('');
+          setPhoneError(null);
+        },
+        onError: (err) => {
+          const phoneErr = extractPhoneServerError(err);
+          if (phoneErr) {
+            setPhoneError(phoneErr);
+          } else {
+            toast({ title: publicFormError(err), variant: 'destructive' });
+          }
+        },
       },
     );
   };
 
-  return { onContactSubmit };
+  return {
+    onContactSubmit,
+    phone,
+    setPhone,
+    phoneCountryId,
+    setPhoneCountryId,
+    phoneError,
+    setPhoneError,
+    isSubmitting: createLead.isPending,
+  };
 }
 
 /** MOCK ONLY newsletter: email-only acknowledgement, never forwarded to Admin leads. */

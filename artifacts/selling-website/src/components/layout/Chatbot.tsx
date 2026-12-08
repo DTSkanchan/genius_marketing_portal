@@ -5,6 +5,8 @@ import { Input } from '@/components/ui/input';
 import { useCreateLead } from '@workspace/api-client-react';
 import { Link } from 'wouter';
 import { leadAttribution, publicFormError } from '@/lib/public-forms';
+import { PhoneField, usePhoneCountries } from '@/components/PhoneField';
+import { extractPhoneServerError, validateNationalPhone } from '@/lib/phone';
 
 export function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
@@ -13,8 +15,12 @@ export function Chatbot() {
   ]);
   const [input, setInput] = useState('');
   const createLead = useCreateLead();
+  const { countries, defaultIndiaId } = usePhoneCountries();
   const [contactOpen, setContactOpen] = useState(false);
   const [contactError, setContactError] = useState('');
+  const [chatPhone, setChatPhone] = useState('');
+  const [chatPhoneCountryId, setChatPhoneCountryId] = useState<number | null>(null);
+  const [chatPhoneError, setChatPhoneError] = useState<string | null>(null);
 
   const handleSend = () => {
     if (!input.trim()) return;
@@ -67,26 +73,52 @@ export function Chatbot() {
                 </div>
               </div>
             ))}
-            {contactOpen && <form className="space-y-3" onSubmit={event => {
+            {contactOpen && <form className="space-y-3" noValidate onSubmit={event => {
               event.preventDefault(); if (createLead.isPending) return;
               const form = event.currentTarget, fields = new FormData(form);
               const read = (key: string) => String(fields.get(key) ?? '').trim();
-              if (['company', 'contactName', 'email', 'phone'].some(key => !read(key))) { setContactError('Complete all four contact fields.'); return; }
+              const resolvedCountryId = chatPhoneCountryId ?? defaultIndiaId;
+              const country = countries.find(c => c.id === resolvedCountryId);
+              const phoneErr = validateNationalPhone(chatPhone, country);
+              setChatPhoneError(phoneErr);
+              if (['company', 'contactName', 'email'].some(key => !read(key))) { setContactError('Complete all required contact fields.'); return; }
+              if (phoneErr || !country) { setContactError(''); return; }
               setContactError('');
               createLead.mutate({ data: {
                 ...leadAttribution(), company: read('company'), contactName: read('contactName'),
-                email: read('email'), phone: read('phone'), entryPoint: 'Chatbot',
+                email: read('email'), phone: chatPhone.trim(), phoneCountryId: country.id, entryPoint: 'Chatbot',
                 notes: 'Contact requested through the chat assistant.',
               } }, {
-                onSuccess: () => { setContactOpen(false); setMessages(previous => [...previous, { role: 'bot', content: 'Request received. Our team will reach out shortly.' }]); },
-                onError: error => setContactError(publicFormError(error)),
+                onSuccess: () => {
+                  setContactOpen(false);
+                  setChatPhone('');
+                  setChatPhoneError(null);
+                  setMessages(previous => [...previous, { role: 'bot', content: 'Request received. Our team will reach out shortly.' }]);
+                },
+                onError: error => {
+                  const serverPhoneErr = extractPhoneServerError(error);
+                  if (serverPhoneErr) {
+                    setChatPhoneError(serverPhoneErr);
+                    setContactError('');
+                  } else {
+                    setContactError(publicFormError(error));
+                  }
+                },
               });
             }}>
               <Input name="company" required maxLength={200} aria-label="Chat company" placeholder="Company *" />
               <Input name="contactName" required maxLength={100} aria-label="Chat contact name" placeholder="Contact name *" />
               <Input name="email" required type="email" maxLength={100} aria-label="Chat email" placeholder="Email *" />
-              <Input name="phone" required type="tel" maxLength={30} aria-label="Chat phone" placeholder="Phone *" />
-              {contactError && <p role="alert">{contactError}</p>}
+              <PhoneField
+                variant="compact"
+                value={chatPhone}
+                countryId={chatPhoneCountryId}
+                onValueChange={v => { setChatPhone(v); setChatPhoneError(null); }}
+                onCountryChange={id => { setChatPhoneCountryId(id); setChatPhoneError(null); }}
+                error={chatPhoneError}
+                disabled={createLead.isPending}
+              />
+              {contactError && <p role="alert" className="text-xs text-destructive">{contactError}</p>}
               <Button type="submit" disabled={createLead.isPending}>{createLead.isPending ? 'Sending…' : 'Send contact details'}</Button>
             </form>}
             {messages.length > 1 && messages[messages.length - 1].role === 'bot' && messages[messages.length - 1].content.includes('demo') && (

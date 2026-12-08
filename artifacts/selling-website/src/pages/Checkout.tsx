@@ -18,6 +18,8 @@ import { openRazorpay, type RazorpayProof } from '@/lib/checkout/razorpay';
 import { verifyAndRecover, retryable } from '@/lib/checkout/recovery';
 import { saveSession, useClearPortalCache, errMessage } from '@/pages/portal/portalAuth';
 import { trackAnalyticsEvent } from '@/lib/tracking';
+import { usePhoneCountries } from '@/components/PhoneField';
+import { extractPhoneServerError, validateNationalPhone } from '@/lib/phone';
 
 const CACHE = 'genius_checkout_order';
 function restore(): CheckoutContext | null {
@@ -51,9 +53,10 @@ export default function Checkout() {
   const clearPortalCache = useClearPortalCache();
   const packages = useGetPackages({ query: { queryKey: getGetPackagesQueryKey(), retry: false } });
   const health = useGatewayHealth({ query: { queryKey: getGatewayHealthQueryKey(), retry: false, refetchInterval: 30_000 } });
+  const { countries: phoneCountries, defaultIndiaId } = usePhoneCountries();
   const form = useForm<CheckoutValues>({
     resolver: zodResolver(checkoutSchema),
-    defaultValues: { companyName: '', contactName: '', email: '', phone: '', gstin: '', industryId: 0, countryId: 0, stateId: 0, cityId: 0,
+    defaultValues: { companyName: '', contactName: '', email: '', phone: '', phoneCountryId: null, gstin: '', industryId: 0, countryId: 0, stateId: 0, cityId: 0,
       employeeCount: Number(params.get('employees') ?? 10), packageId: Number(params.get('packageId') ?? 0),
       billingCycle: parseCycle(params.get('cycle')), couponCode: params.get('coupon') ?? '', password: '', confirmPassword: '' },
   });
@@ -106,15 +109,29 @@ export default function Checkout() {
   async function create(data: CheckoutValues) {
     if (!('total' in estimate(packages.data?.find(p => p.id === data.packageId), data.employeeCount, data.billingCycle, percent))) return;
     if (context && !expired) return;
+    const trimmedPhone = data.phone.trim();
+    const resolvedPhoneCountryId = data.phoneCountryId ?? defaultIndiaId;
+    const phoneCountry = phoneCountries.find(c => c.id === resolvedPhoneCountryId);
+    const phoneErr = validateNationalPhone(trimmedPhone, phoneCountry, { optional: true });
+    if (phoneErr) {
+      form.setError('phone', { message: phoneErr });
+      return;
+    }
     setBusy('creating'); setError(''); form.clearErrors();
-    const { confirmPassword: _, ...input } = data;
-    const body: AdminOrderInput = { ...input, gstin: input.gstin || undefined, couponCode: coupon?.signature === signature && coupon.valid ? input.couponCode : undefined };
+    const { confirmPassword: _, phone: _rawPhone, phoneCountryId: _rawPhoneCountryId, ...input } = data;
+    const body: AdminOrderInput = {
+      ...input,
+      phone: trimmedPhone ? trimmedPhone : undefined,
+      phoneCountryId: trimmedPhone && phoneCountry ? phoneCountry.id : undefined,
+      gstin: input.gstin || undefined,
+      couponCode: coupon?.signature === signature && coupon.valid ? input.couponCode : undefined,
+    };
     const fingerprint = JSON.stringify(body);
     if (attempt.current?.body !== fingerprint) attempt.current = { body: fingerprint, key: crypto.randomUUID() };
     try {
       const order = await createOrder(body, { headers: { 'Idempotency-Key': attempt.current.key } });
       const c: CheckoutContext = { order, packageId: data.packageId, billingCycle: data.billingCycle, employeeCount: data.employeeCount,
-        prefill: { name: data.contactName, email: data.email, contact: data.phone } };
+        prefill: { name: data.contactName, email: data.email, contact: trimmedPhone } };
       setResult(null); setContext(c); store(c); attempt.current = null;
       form.resetField('password'); form.resetField('confirmPassword');
       trackAnalyticsEvent('order_created', { location: 'checkout_details', package_id: String(c.packageId), billing_cycle: String(c.billingCycle) });
@@ -122,7 +139,15 @@ export default function Checkout() {
       const f = e as ApiFailure;
       const text = f.data?.code === 'EMAIL_EXISTS' ? 'An account with this email already exists. Sign in instead.' : errMessage(e, 'The order could not be created. Please retry.');
       setError(text);
-      for (const [field, detail] of Object.entries(f.data?.fields ?? {})) if (field in form.getValues()) form.setError(field as keyof CheckoutValues, { message: detail });
+      for (const [field, detail] of Object.entries(f.data?.fields ?? {})) {
+        if (field === 'phone' || field === 'mobile' || field === 'phoneCountryId') {
+          form.setError('phone', { message: detail });
+        } else if (field in form.getValues()) {
+          form.setError(field as keyof CheckoutValues, { message: detail });
+        }
+      }
+      const serverPhoneErr = extractPhoneServerError(e);
+      if (serverPhoneErr) form.setError('phone', { message: serverPhoneErr });
       if (f.data?.code === 'EMAIL_EXISTS') form.setError('email', { message: text });
       if (!retryable(e)) attempt.current = null;
     } finally { setBusy('idle'); }

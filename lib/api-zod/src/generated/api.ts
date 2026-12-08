@@ -14,6 +14,9 @@ export const GatewayHealthResponse = zod.object({
 })
 
 
+
+
+
 export const GetFormLookupsResponse = zod.object({
   "industries": zod.array(zod.object({
   "id": zod.number(),
@@ -23,7 +26,7 @@ export const GetFormLookupsResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "code": zod.string().nullable(),
-  "phoneCode": zod.string().nullable()
+  "phoneCode": zod.string().min(1)
 }))
 })
 
@@ -57,7 +60,9 @@ export const ResendTrialOtpParams = zod.object({
 export const ResendTrialOtpResponse = zod.object({
   "trialRequestId": zod.string().uuid(),
   "otpVerified": zod.boolean(),
-  "provisioningStatus": zod.string()
+  "provisioningStatus": zod.string(),
+  "mobile": zod.string().nullish(),
+  "phoneCode": zod.string().nullish()
 })
 
 
@@ -329,6 +334,9 @@ export const AdminCouponResponse = zod.object({
 })
 
 
+
+
+
 export const AdminLookupsResponse = zod.object({
   "industries": zod.array(zod.object({
   "id": zod.number(),
@@ -338,7 +346,7 @@ export const AdminLookupsResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "code": zod.string().nullable(),
-  "phoneCode": zod.string().nullable()
+  "phoneCode": zod.string().min(1)
 }))
 })
 
@@ -404,6 +412,7 @@ export const AdminLeadBody = zod.object({
   "contactName": zod.string().min(1).max(adminLeadBodyContactNameMax),
   "email": zod.string().max(adminLeadBodyEmailMax).regex(adminLeadBodyEmailRegExp),
   "phone": zod.string().min(1).max(adminLeadBodyPhoneMax),
+  "phoneCountryId": zod.number(),
   "entryPoint": zod.string().max(adminLeadBodyEntryPointMax).nullish(),
   "countryId": zod.number().nullish(),
   "stateId": zod.number().nullish(),
@@ -478,6 +487,7 @@ export const AdminTrialBody = zod.object({
   "leadId": zod.string().uuid(),
   "email": zod.string().max(adminTrialBodyEmailMax).regex(adminTrialBodyEmailRegExp),
   "mobile": zod.string().min(1).max(adminTrialBodyMobileMax),
+  "phoneCountryId": zod.number(),
   "companyName": zod.string().min(1).max(adminTrialBodyCompanyNameMax),
   "companySize": zod.number().min(1).max(adminTrialBodyCompanySizeMax).nullish(),
   "industryId": zod.number().nullish(),
@@ -488,7 +498,9 @@ export const AdminTrialBody = zod.object({
 export const AdminTrialResponse = zod.object({
   "trialRequestId": zod.string().uuid(),
   "otpVerified": zod.boolean(),
-  "provisioningStatus": zod.string()
+  "provisioningStatus": zod.string(),
+  "mobile": zod.string().nullish(),
+  "phoneCode": zod.string().nullish()
 })
 
 
@@ -516,7 +528,9 @@ export const AdminResendOtpParams = zod.object({
 export const AdminResendOtpResponse = zod.object({
   "trialRequestId": zod.string().uuid(),
   "otpVerified": zod.boolean(),
-  "provisioningStatus": zod.string()
+  "provisioningStatus": zod.string(),
+  "mobile": zod.string().nullish(),
+  "phoneCode": zod.string().nullish()
 })
 
 
@@ -540,7 +554,7 @@ export const adminCreateOrderBodyEmailMax = 256;
 
 
 export const adminCreateOrderBodyEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
-export const adminCreateOrderBodyPhoneMax = 50;
+export const adminCreateOrderBodyPhoneMax = 30;
 
 export const adminCreateOrderBodyGstinMax = 20;
 
@@ -560,6 +574,7 @@ export const AdminCreateOrderBody = zod.object({
   "contactName": zod.string().min(1).max(adminCreateOrderBodyContactNameMax),
   "email": zod.string().max(adminCreateOrderBodyEmailMax).regex(adminCreateOrderBodyEmailRegExp),
   "phone": zod.string().max(adminCreateOrderBodyPhoneMax).nullish(),
+  "phoneCountryId": zod.number().nullish(),
   "gstin": zod.string().max(adminCreateOrderBodyGstinMax).nullish(),
   "industryId": zod.number().nullish(),
   "countryId": zod.number().nullish(),
@@ -1018,6 +1033,7 @@ export const CreateLeadBody = zod.object({
   "contactName": zod.string().min(1).max(createLeadBodyContactNameMax),
   "email": zod.string().max(createLeadBodyEmailMax).regex(createLeadBodyEmailRegExp),
   "phone": zod.string().min(1).max(createLeadBodyPhoneMax),
+  "phoneCountryId": zod.number(),
   "entryPoint": zod.string().max(createLeadBodyEntryPointMax).nullish(),
   "countryId": zod.number().nullish(),
   "stateId": zod.number().nullish(),
@@ -1098,6 +1114,7 @@ export const CreateTrialRequestBody = zod.object({
   "leadId": zod.string().uuid(),
   "email": zod.string().max(createTrialRequestBodyEmailMax).regex(createTrialRequestBodyEmailRegExp),
   "mobile": zod.string().min(1).max(createTrialRequestBodyMobileMax),
+  "phoneCountryId": zod.number(),
   "companyName": zod.string().min(1).max(createTrialRequestBodyCompanyNameMax),
   "companySize": zod.number().min(1).max(createTrialRequestBodyCompanySizeMax).nullish(),
   "industryId": zod.number().nullish(),
@@ -1108,7 +1125,9 @@ export const CreateTrialRequestBody = zod.object({
 export const CreateTrialRequestResponse = zod.object({
   "trialRequestId": zod.string().uuid(),
   "otpVerified": zod.boolean(),
-  "provisioningStatus": zod.string()
+  "provisioningStatus": zod.string(),
+  "mobile": zod.string().nullish(),
+  "phoneCode": zod.string().nullish()
 })
 
 
@@ -1155,7 +1174,7 @@ export const createOrderBodyEmailMax = 256;
 
 
 export const createOrderBodyEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
-export const createOrderBodyPhoneMax = 50;
+export const createOrderBodyPhoneMax = 30;
 
 export const createOrderBodyGstinMax = 20;
 
@@ -1175,6 +1194,7 @@ export const CreateOrderBody = zod.object({
   "contactName": zod.string().min(1).max(createOrderBodyContactNameMax),
   "email": zod.string().max(createOrderBodyEmailMax).regex(createOrderBodyEmailRegExp),
   "phone": zod.string().max(createOrderBodyPhoneMax).nullish(),
+  "phoneCountryId": zod.number().nullish(),
   "gstin": zod.string().max(createOrderBodyGstinMax).nullish(),
   "industryId": zod.number().nullish(),
   "countryId": zod.number().nullish(),

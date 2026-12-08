@@ -4,6 +4,8 @@ import {
 } from '@workspace/api-client-react';
 import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
 import { leadAttribution, publicFormError } from '@/lib/public-forms';
+import { usePhoneCountries } from '@/components/PhoneField';
+import { extractPhoneServerError, validateNationalPhone } from '@/lib/phone';
 
 /*
  * Port of the BookDemo.html step script (same ids, classes, go(), validation and `err`/`sel`/`show`/`on`
@@ -21,17 +23,37 @@ const modeOf = (text: string) => /phone call/i.test(text)
   ? null : /on-?site/i.test(text) ? 'onsite' : 'online';
 type OfferedSlot = AdminSlot & { bdUserId: string };
 
-export function useDemoV3Runtime(rootRef: RefObject<HTMLElement | null>) {
+export interface DemoPhoneBridge {
+  phone: string;
+  phoneCountryId: number | null;
+  setPhoneError: (msg: string | null) => void;
+}
+
+export function useDemoV3Runtime(
+  rootRef: RefObject<HTMLElement | null>,
+  phoneBridge: RefObject<DemoPhoneBridge>,
+) {
   const { data: availability, isLoading, isError } = useGetDemoAvailability();
+  const { countries, defaultIndiaId } = usePhoneCountries();
   const createLead = useCreateLead();
   const createDemo = useCreateDemoRequest();
-  const api = useRef({ createLead: createLead.mutate, createDemo: createDemo.mutate });
+  const api = useRef({
+    createLead: createLead.mutate,
+    createDemo: createDemo.mutate,
+    countries,
+    defaultIndiaId,
+  });
   const booking = useRef<{
     leadId: string | null;
     busy: boolean;
     selected: Array<OfferedSlot & { label: string }>;
   }>({ leadId: null, busy: false, selected: [] });
-  api.current = { createLead: createLead.mutate, createDemo: createDemo.mutate };
+  api.current = {
+    createLead: createLead.mutate,
+    createDemo: createDemo.mutate,
+    countries,
+    defaultIndiaId,
+  };
 
   useEffect(() => {
     const root = rootRef.current;
@@ -63,36 +85,67 @@ export function useDemoV3Runtime(rootRef: RefObject<HTMLElement | null>) {
     }
     $('s2').querySelector('.sub')!.textContent = 'Choose 2 or 3 available slots (IST). Our team will confirm one.';
 
+    const s1Submit = $('s1').querySelector<HTMLButtonElement>('button[type="submit"]');
+    const setStep1Busy = (busy: boolean) => {
+      state.busy = busy;
+      if (s1Submit) s1Submit.disabled = busy;
+    };
+
     on($('s1'), 'submit', (e) => {
       e.preventDefault();
       if (state.busy) return;
       let ok = true;
-      ['name', 'company', 'email', 'phone'].forEach((id) => {
+      ['name', 'company', 'email'].forEach((id) => {
         const el = $<HTMLInputElement>(id);
-        const bad = !el.value.trim() || (id === 'email' && !/^\S+@\S+\.\S+$/.test(el.value)) || (id === 'phone' && el.value.replace(/\D/g, '').length < 10);
+        const bad = !el.value.trim() || (id === 'email' && !/^\S+@\S+\.\S+$/.test(el.value));
         el.classList.toggle('err', bad); if (bad) ok = false;
       });
-      if (!ok) return;
+      const bridge = phoneBridge.current;
+      const resolvedCountryId = bridge.phoneCountryId ?? api.current.defaultIndiaId;
+      const country = api.current.countries.find(c => c.id === resolvedCountryId);
+      const phoneValidation = validateNationalPhone(bridge.phone, country);
+      bridge.setPhoneError(phoneValidation);
+      if (phoneValidation) ok = false;
+      if (!ok || !country) return;
+
       const modeInput = $<HTMLSelectElement>('mode');
       const mode = modeOf(modeInput.value);
       modeInput.setCustomValidity(mode ? '' : 'Phone-call demos are not supported by booking yet. Choose Online or On-site.');
       if (!mode) { modeInput.reportValidity(); return; }
-      state.busy = true;
+      setStep1Busy(true);
       leadError!.textContent = '';
       api.current.createLead(
-        { data: { ...leadAttribution(), contactName: $<HTMLInputElement>('name').value.trim(), company: $<HTMLInputElement>('company').value.trim(), email: $<HTMLInputElement>('email').value.trim(), phone: $<HTMLInputElement>('phone').value.trim(), entryPoint: 'Demo Booking' } },
+        {
+          data: {
+            ...leadAttribution(),
+            contactName: $<HTMLInputElement>('name').value.trim(),
+            company: $<HTMLInputElement>('company').value.trim(),
+            email: $<HTMLInputElement>('email').value.trim(),
+            phone: bridge.phone.trim(),
+            phoneCountryId: country.id,
+            entryPoint: 'Demo Booking',
+          },
+        },
         {
           onSuccess: (lead) => {
             state.leadId = lead.leadId;
             trackAnalyticsEvent('demo_lead_submitted', { theme: analyticsTheme(null), location: 'demo_form', mode });
             go(1);
           },
-          onError: (error) => { leadError!.textContent = publicFormError(error); },
-          onSettled: () => { state.busy = false; },
+          onError: (error) => {
+            const phoneErr = extractPhoneServerError(error);
+            if (phoneErr) {
+              bridge.setPhoneError(phoneErr);
+              leadError!.textContent = '';
+            } else {
+              leadError!.textContent = publicFormError(error);
+            }
+          },
+          onSettled: () => { setStep1Busy(false); },
         },
       );
     });
-    ['name', 'company', 'email', 'phone'].forEach((id) => on($(id), 'input', (e) => (e.target as HTMLElement).classList.remove('err')));
+    ['name', 'company', 'email'].forEach((id) => on($(id), 'input', (e) => (e.target as HTMLElement).classList.remove('err')));
     on($('mode'), 'change', () => $<HTMLSelectElement>('mode').setCustomValidity(''));
 
     // Days and slots from Admin availability (same `.day` / `.slot` chip markup as the design).
@@ -144,16 +197,17 @@ export function useDemoV3Runtime(rootRef: RefObject<HTMLElement | null>) {
 
     const back = $('back');
     back.onclick = () => go(0);
-    const confirm = $('confirm');
+    const confirm = $<HTMLButtonElement>('confirm');
     confirm.onclick = () => {
       if (state.busy) return;
       if (!state.leadId) { go(0); return; }
       if (selected.length < 2 || selected.length > 3) { $('pickerr').textContent = 'Please choose 2 to 3 time slots.'; return; }
       $('pickerr').textContent = '';
       state.busy = true;
+      confirm.disabled = true;
       const modeText = $<HTMLSelectElement>('mode').value;
       const mode = modeOf(modeText);
-      if (!mode) { state.busy = false; go(0); return; }
+      if (!mode) { state.busy = false; confirm.disabled = false; go(0); return; }
       api.current.createDemo(
         { data: { leadId: state.leadId, preferredSlots: selected.map(({ start, end, bdUserId }) => ({ start, end, bdUserId })), mode } },
         {
@@ -165,7 +219,7 @@ export function useDemoV3Runtime(rootRef: RefObject<HTMLElement | null>) {
             go(2);
           },
           onError: error => { $('pickerr').textContent = publicFormError(error); },
-          onSettled: () => { state.busy = false; },
+          onSettled: () => { state.busy = false; confirm.disabled = false; },
         },
       );
     };

@@ -13,7 +13,7 @@ const fixture = () => ({
   industries: [{ id: 1, name: "IT Services" }],
   countries: [
     { id: 1, name: "India", code: "IN", phoneCode: "+91" },
-    { id: 2, name: "Country without metadata", code: null, phoneCode: null },
+    { id: 2, name: "United Arab Emirates", code: null, phoneCode: "+971" },
   ],
 });
 const adapter = (body: unknown) => new RealAdminAdapter({
@@ -74,7 +74,7 @@ test("real lookup gateway: returned country and state IDs drive dependent GET re
     const returnedCountry = returnedLookups.countries.find(row => row.id === country.id);
     assert.ok(returnedCountry);
     assert.equal(returnedCountry.code, null);
-    assert.equal(returnedCountry.phoneCode, null);
+    assert.equal(returnedCountry.phoneCode, "+971");
     const stateResponse = await fetch(`${base}/states?countryId=${returnedCountry.id}`);
     assert.equal(stateResponse.status, 200);
     const returnedStates = AdminStatesResponse.parse(await stateResponse.json());
@@ -93,6 +93,8 @@ test("real lookups: missing keys, wrong types and malformed industry/country ide
   const changes = [
     (b: any) => { delete b.countries[1].code; },
     (b: any) => { delete b.countries[1].phoneCode; },
+    (b: any) => { b.countries[1].phoneCode = null; },
+    (b: any) => { b.countries[1].phoneCode = ""; },
     (b: any) => { b.countries[1].code = 44; },
     (b: any) => { b.countries[1].phoneCode = 44; },
     (b: any) => { b.countries[1].id = null; },
@@ -114,13 +116,12 @@ test("real lookups: missing keys, wrong types and malformed industry/country ide
   }
 });
 
-test("mock countries response preserves null metadata in both Admin and browser contracts", async () => {
+test("mock countries response requires non-null phoneCode and omits ids 65 and 66", async () => {
   const result = await new MockAdminAdapter().request("GET", "/public/lookups");
   for (const schema of [AdminLookupsResponse, GetFormLookupsResponse]) {
     const parsed = schema.parse(result.data);
-    const country = parsed.countries.find(row => row.id === 65);
-    assert.deepEqual(country, { id: 65, name: "United Arab Emirates", code: null, phoneCode: null });
-    assert.equal(parsed.countries.filter(row => row.code === null && row.phoneCode === null).length, 1);
+    assert.equal(parsed.countries.some(row => row.id === 65 || row.id === 66), false);
+    assert.ok(parsed.countries.every(row => typeof row.phoneCode === "string" && row.phoneCode.length > 0));
     assert.deepEqual(parsed.countries.find(row => row.id === 1), { id: 1, name: "India", code: "IN", phoneCode: "+91" });
   }
 });

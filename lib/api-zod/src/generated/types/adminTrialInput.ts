@@ -18,6 +18,7 @@ export interface AdminTrialInput {
      * @maxLength 30
      */
   mobile: string;
+  phoneCountryId: number;
   /**
      * @minLength 1
      * @maxLength 200

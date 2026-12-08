@@ -11,12 +11,14 @@ import { FileText, Download, Lock, CheckCircle2, BookOpen, Presentation, Calcula
 import { cn } from '@/lib/utils';
 import { leadAttribution, publicFormError } from '@/lib/public-forms';
 import { useToast } from '@/hooks/use-toast';
+import { PhoneField, usePhoneCountries } from '@/components/PhoneField';
+import { extractPhoneServerError, validateNationalPhone } from '@/lib/phone';
 
 const leadSchema = z.object({
   contactName: z.string().min(2, "Name required"),
   email: z.string().email("Valid email required"),
   company: z.string().min(2, "Company required"),
-  phone: z.string().min(10, "Phone required")
+  phone: z.string().trim(),
 });
 
 const resources = [
@@ -63,7 +65,9 @@ export default function Resources() {
 
   const [selectedResource, setSelectedResource] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [phoneCountryId, setPhoneCountryId] = useState<number | null>(null);
   const createLead = useCreateLead();
+  const { countries, defaultIndiaId } = usePhoneCountries();
 
   const form = useForm<z.infer<typeof leadSchema>>({
     resolver: zodResolver(leadSchema),
@@ -71,10 +75,19 @@ export default function Resources() {
   });
 
   const onSubmit = (data: z.infer<typeof leadSchema>) => {
+    const resolvedCountryId = phoneCountryId ?? defaultIndiaId;
+    const country = countries.find(c => c.id === resolvedCountryId);
+    const phoneErr = validateNationalPhone(data.phone, country);
+    if (phoneErr || !country) {
+      form.setError('phone', { message: phoneErr ?? 'Select a country code for the phone number.' });
+      return;
+    }
     createLead.mutate({
       data: {
         ...leadAttribution(),
         ...data,
+        phone: data.phone.trim(),
+        phoneCountryId: country.id,
         entryPoint: 'Gated Content',
         interest: resources.find(r => r.id === selectedResource)?.title || 'Resources',
       }
@@ -82,7 +95,14 @@ export default function Resources() {
       onSuccess: () => {
         setIsSuccess(true);
       },
-      onError: error => toast({ title: publicFormError(error), variant: 'destructive' }),
+      onError: error => {
+        const serverPhoneErr = extractPhoneServerError(error);
+        if (serverPhoneErr) {
+          form.setError('phone', { message: serverPhoneErr });
+        } else {
+          toast({ title: publicFormError(error), variant: 'destructive' });
+        }
+      },
     });
   };
 
@@ -194,11 +214,15 @@ export default function Resources() {
                         <FormMessage />
                       </FormItem>
                     )} />
-                    <FormField control={form.control} name="phone" render={({ field }) => (
-                      <FormItem>
-                        <FormControl><Input className="h-14 rounded-xl bg-muted border-border" placeholder="Phone Number *" {...field} /></FormControl>
-                        <FormMessage />
-                      </FormItem>
+                    <FormField control={form.control} name="phone" render={({ field, fieldState }) => (
+                      <PhoneField
+                        value={field.value}
+                        countryId={phoneCountryId}
+                        onValueChange={v => { field.onChange(v); form.clearErrors('phone'); }}
+                        onCountryChange={id => { setPhoneCountryId(id); form.clearErrors('phone'); }}
+                        error={fieldState.error?.message}
+                        disabled={createLead.isPending}
+                      />
                     )} />
                     <Button type="submit" className="w-full rounded-2xl h-14 text-lg font-bold mt-6 bg-[var(--color-compliance)] hover:bg-[var(--color-compliance)]/90 text-white border-0 shadow-lg shadow-[var(--color-compliance)]/20" disabled={createLead.isPending}>
                       {createLead.isPending ? "Processing..." : "Download Now"}

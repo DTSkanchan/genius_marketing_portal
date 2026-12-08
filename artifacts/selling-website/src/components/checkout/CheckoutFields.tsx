@@ -4,15 +4,17 @@ import type { UseFormReturn } from 'react-hook-form';
 import { useGetFormLookups, useGetFormStates, useGetFormCities, getGetFormLookupsQueryKey, getGetFormStatesQueryKey, getGetFormCitiesQueryKey, type AdminPackage } from '@workspace/api-client-react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Building, ChevronDown, Mail, Phone, User } from 'lucide-react';
+import { Building, ChevronDown, Mail, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cycles } from '@/lib/checkout/pricing';
+import { PhoneField } from '@/components/PhoneField';
 
 export const checkoutSchema = z.object({
   companyName: z.string().trim().min(1, 'Company required').max(300),
   contactName: z.string().trim().min(1, 'Name required').max(200),
   email: z.string().trim().email('Valid email required').max(256),
-  phone: z.string().trim().min(10, 'Enter a phone number of at least 10 characters').max(50),
+  phone: z.string().trim().max(30),
+  phoneCountryId: z.number().int().nullable(),
   gstin: z.string().trim().toUpperCase().refine(v => !v || /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(v), 'Enter a valid 15-character GSTIN'),
   industryId: z.number().int().positive('Select an industry'),
   countryId: z.number().int().positive('Select a country'),
@@ -31,16 +33,17 @@ export function CheckoutFields({ form, packages, onSubmit }: { form: UseFormRetu
   const [showPassword, setShowPassword] = useState(false);
   const lookups = useGetFormLookups({ query: { queryKey: getGetFormLookupsQueryKey(), retry: false } });
   const country = form.watch('countryId'), state = form.watch('stateId');
+  const phoneCountryId = form.watch('phoneCountryId');
   const states = useGetFormStates({ countryId: country }, { query: { queryKey: getGetFormStatesQueryKey({ countryId: country }), enabled: country > 0, retry: false } });
   const cities = useGetFormCities({ stateId: state }, { query: { queryKey: getGetFormCitiesQueryKey({ stateId: state }), enabled: state > 0, retry: false } });
-  const text = (name: 'companyName' | 'contactName' | 'email' | 'phone' | 'gstin' | 'password' | 'confirmPassword', label: string, type = 'text') => (
+  const text = (name: 'companyName' | 'contactName' | 'email' | 'gstin' | 'password' | 'confirmPassword', label: string, type = 'text') => (
     <FormField key={name} control={form.control} name={name} render={({ field }) => <FormItem>
       <FormLabel className="text-foreground font-semibold flex items-center gap-2">
-        {name === 'companyName' ? <Building className="w-4 h-4" /> : name === 'contactName' ? <User className="w-4 h-4" /> : name === 'email' ? <Mail className="w-4 h-4" /> : name === 'phone' ? <Phone className="w-4 h-4" /> : null}
+        {name === 'companyName' ? <Building className="w-4 h-4" /> : name === 'contactName' ? <User className="w-4 h-4" /> : name === 'email' ? <Mail className="w-4 h-4" /> : null}
         {label}
       </FormLabel>
       <FormControl><Input {...field} type={type} maxLength={name.includes('assword') ? 128 : name === 'gstin' ? 15 : undefined}
-        autoComplete={name.includes('assword') ? 'new-password' : name === 'email' ? 'email' : name === 'phone' ? 'tel' : name === 'contactName' ? 'name' : name === 'companyName' ? 'organization' : 'off'} className="h-14 rounded-xl bg-muted border-border" /></FormControl>
+        autoComplete={name.includes('assword') ? 'new-password' : name === 'email' ? 'email' : name === 'contactName' ? 'name' : name === 'companyName' ? 'organization' : 'off'} className="h-14 rounded-xl bg-muted border-border" /></FormControl>
       <FormMessage />
     </FormItem>} />
   );
@@ -67,7 +70,21 @@ export function CheckoutFields({ form, packages, onSubmit }: { form: UseFormRetu
     </FormItem>} />
   );
   return <Form {...form}><form id="checkout-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-    <div className="grid md:grid-cols-2 gap-6">{text('contactName', 'Full Name *')}{text('companyName', 'Company *')}{text('email', 'Billing Email *', 'email')}{text('phone', 'Phone *', 'tel')}</div>
+    <div className="grid md:grid-cols-2 gap-6">
+      {text('contactName', 'Full Name *')}
+      {text('companyName', 'Company *')}
+      {text('email', 'Billing Email *', 'email')}
+      <FormField control={form.control} name="phone" render={({ field, fieldState }) => (
+        <PhoneField
+          optional
+          value={field.value}
+          countryId={phoneCountryId}
+          onValueChange={v => { field.onChange(v); form.clearErrors('phone'); }}
+          onCountryChange={id => { form.setValue('phoneCountryId', id); form.clearErrors('phone'); }}
+          error={fieldState.error?.message}
+        />
+      )} />
+    </div>
     <div className="border-t border-border pt-8"><h4 className="font-display text-2xl font-bold mb-6">Tax Information</h4>{text('gstin', 'GSTIN (Optional)')}</div>
     <div className="border-t border-border pt-8"><h4 className="font-display text-2xl font-bold mb-6">Company Setup</h4>
       <div className="grid md:grid-cols-2 gap-6">
