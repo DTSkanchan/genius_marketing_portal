@@ -90,9 +90,9 @@ export default function Contact() {
 
             {/* Left Side: Vibe & Info */}
             <div>
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 mb-8 backdrop-blur-md">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/85 border border-black/10 shadow-sm mb-8 backdrop-blur-md">
                 <MessageSquare className="w-4 h-4 text-[var(--color-core-hr)]" />
-                <span className="text-sm font-bold tracking-wide uppercase text-white">Get in Touch</span>
+                <span className="text-sm font-bold tracking-wide uppercase text-foreground">Get in Touch</span>
               </div>
               <h1 className="font-display text-5xl md:text-7xl font-extrabold mb-8 leading-[1.1]">
                 Let's talk about <br/>
