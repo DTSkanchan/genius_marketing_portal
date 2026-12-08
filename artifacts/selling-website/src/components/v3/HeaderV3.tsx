@@ -7,19 +7,89 @@ import { useEffect, useRef } from 'react';
 import { useLocation } from 'wouter';
 import Collapse from 'bootstrap/js/dist/collapse';
 
-/** Shared design header. `active` = nav-link text marked active in each design file. */
-export default function HeaderV3({ active = "", variant = "home" }: { active?: string; variant?: "home" | "modules" | "pricing" | "demo" }) {
+/** Shared public site header across all non-logged-in pages. */
+const NAV_LINKS = [
+  { label: 'Modules', href: '/modules' },
+  { label: 'Pricing', href: '/pricing' },
+  { label: 'Performance', href: '/modules#performance' },
+  { label: 'Testimonials', href: '/#testimonials' },
+  { label: 'Compare', href: '/compare' },
+  { label: 'Contact', href: '/contact' },
+] as const;
+
+function resolveActiveLink(location: string): string {
+  if (location === '/modules' || location.startsWith('/modules/')) return 'Modules';
+  if (location === '/pricing') return 'Pricing';
+  if (location === '/compare') return 'Compare';
+  if (location === '/contact') return 'Contact';
+  return '';
+}
+
+export default function HeaderV3(_props: {
+  active?: string;
+  variant?: 'home' | 'modules' | 'pricing' | 'demo';
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [location] = useLocation();
-  useEffect(() => { const el = ref.current?.querySelector(".navbar-collapse"); if (el) Collapse.getInstance(el)?.hide(); }, [location]);
-  return <div ref={ref} className="v3-header-boundary">{renderHeader(variant, active)}</div>;
-}
-function renderHeader(variant: string, active: string) {
-  switch (variant) {
-    case "home": return (<header className="site-header">{" "}<nav className="navbar navbar-expand-lg py-3">{" "}<div className="container">{" "}<Link className="navbar-brand d-flex align-items-center gap-2 me-lg-4" href="/">{" "}<img src={v3img("logo.png")} className="brand_logo" alt="GeniusPayHR" />{" "}</Link>{" "}<button className="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">{" "}<span className="navbar-toggler-icon" />{" "}</button>{" "}<div className="collapse navbar-collapse mt-3" id="mainNav">{" "}<ul className="navbar-nav me-auto mb-2 mb-lg-0">{" "}<li className="nav-item"><Link className={active === "Modules" ? "nav-link active" : "nav-link"} href="/modules">{"Modules"}</Link></li>{" "}<li className="nav-item"><Link className={active === "Pricing" ? "nav-link active" : "nav-link"} href="/pricing">{"Pricing"}</Link></li>{" "}<li className="nav-item"><Link className={active === "Performance" ? "nav-link active" : "nav-link"} href="/modules#performance">{"Performance"}</Link></li>{" "}<li className="nav-item"><Link className={active === "Testimonials" ? "nav-link active" : "nav-link"} href="/#testimonials">{"Testimonials"}</Link></li>{" "}<li className="nav-item"><Link className={active === "Compare" ? "nav-link active" : "nav-link"} href="/compare">{"Compare"}</Link></li>{" "}<li className="nav-item"><Link className={active === "Contact" ? "nav-link active" : "nav-link"} href="/contact">{"Contact"}</Link></li>{" "}</ul>{" "}<div className="header-actions d-flex align-items-center gap-3">{" "}<Link className="btn btn-support" href="/demo">{" "}<span className="phone-circle"><i className="bi bi-telephone" /></span>{" "}<span>{" "}<strong>{"Book Demo"}</strong>{" "}</span>{" "}</Link>{" "}<Link className="btn btn-signin d-inline-flex align-items-center gap-1" href="/portal/login">{" "}<i className="bi bi-box-arrow-in-right" />{" Customer Login "}</Link>{" "}<Link className="btn btn-signup" href="/pricing">{"Sign Up"}</Link>{" "}</div>{" "}</div>{" "}</div>{" "}</nav>{" "}</header>);
-    case "modules": return (<header className="site-header">{" "}<nav className="navbar navbar-expand-lg py-3">{" "}<div className="container">{" "}<Link className="navbar-brand d-flex align-items-center gap-2 me-lg-4" href="/">{" "}<img src={v3img("logo.png")} className="brand_logo" alt="GeniusPayHR" />{" "}</Link>{" "}<button className="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">{" "}<span className="navbar-toggler-icon" />{" "}</button>{" "}<div className="collapse navbar-collapse mt-3" id="mainNav">{" "}<ul className="navbar-nav me-auto mb-2 mb-lg-0">{" "}<li className="nav-item"><Link className={active === "Modules" ? "nav-link active" : "nav-link"} href="/modules">{"Modules"}</Link></li>{" "}<li className="nav-item"><Link className={active === "Pricing" ? "nav-link active" : "nav-link"} href="/pricing">{"Pricing"}</Link></li>{" "}<li className="nav-item"><Link className={active === "Performance" ? "nav-link active" : "nav-link"} href="/modules#performance">{"Performance"}</Link></li>{" "}<li className="nav-item"><Link className={active === "Compare" ? "nav-link active" : "nav-link"} href="/compare">{"Compare"}</Link></li>{" "}<li className="nav-item"><Link className={active === "Contact" ? "nav-link active" : "nav-link"} href="/contact">{"Contact"}</Link></li>{" "}</ul>{" "}<div className="header-actions d-flex align-items-center gap-3">{" "}<Link className="btn btn-support" href="/demo">{" "}<span className="phone-circle"><i className="bi bi-telephone" /></span>{" "}<span><strong>{"Book Demo"}</strong></span>{" "}</Link>{" "}<Link className="btn btn-signin d-inline-flex align-items-center gap-1" href="/portal/login">{" "}<i className="bi bi-box-arrow-in-right" />{" Customer Login "}</Link>{" "}<Link className="btn btn-signup" href="/pricing">{"Sign Up"}</Link>{" "}</div>{" "}</div>{" "}</div>{" "}</nav>{" "}</header>);
-    case "pricing": return (<header className="site-header">{" "}<nav className="navbar navbar-expand-lg py-3">{" "}<div className="container">{" "}<Link className="navbar-brand d-flex align-items-center gap-2 me-lg-4" href="/">{" "}<img src={v3img("logo.png")} className="brand_logo" alt="GeniusPayHR" />{" "}</Link>{" "}<button className="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">{" "}<span className="navbar-toggler-icon" />{" "}</button>{" "}<div className="collapse navbar-collapse mt-3" id="mainNav">{" "}<ul className="navbar-nav me-auto mb-2 mb-lg-0">{" "}<li className="nav-item"><Link className={active === "Modules" ? "nav-link active" : "nav-link"} href="/modules">{"Modules"}</Link></li>{" "}<li className="nav-item"><Link className={active === "Pricing" ? "nav-link active" : "nav-link"} href="/pricing">{"Pricing"}</Link></li>{" "}<li className="nav-item"><Link className={active === "Testimonials" ? "nav-link active" : "nav-link"} href="/#testimonials">{"Testimonials"}</Link></li>{" "}<li className="nav-item"><Link className={active === "Contact" ? "nav-link active" : "nav-link"} href="/contact">{"Contact"}</Link></li>{" "}</ul>{" "}<div className="header-actions d-flex align-items-center gap-3">{" "}<Link className="btn btn-support" href="/demo">{" "}<span className="phone-circle"><i className="bi bi-telephone" /></span>{" "}<span><strong>{"Book Demo"}</strong></span>{" "}</Link>{" "}<Link className="btn btn-signin d-inline-flex align-items-center gap-1" href="/portal/login">{" "}<i className="bi bi-box-arrow-in-right" />{" Customer Login "}</Link>{" "}<Link className="btn btn-signup" href="/pricing">{"Sign Up"}</Link>{" "}</div>{" "}</div>{" "}</div>{" "}</nav>{" "}</header>);
-    case "demo": return (<header className="site-header">{" "}<nav className="navbar navbar-expand-lg py-3">{" "}<div className="container">{" "}<Link className="navbar-brand d-flex align-items-center gap-2 me-lg-4" href="/">{" "}<img src={v3img("logo.png")} className="brand_logo" alt="GeniusPayHR" />{" "}</Link>{" "}<button className="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">{" "}<span className="navbar-toggler-icon" />{" "}</button>{" "}<div className="collapse navbar-collapse mt-3" id="mainNav">{" "}<ul className="navbar-nav me-auto mb-2 mb-lg-0">{" "}<li className="nav-item"><Link className={active === "Modules" ? "nav-link active" : "nav-link"} href="/modules">{"Modules"}</Link></li>{" "}<li className="nav-item"><Link className={active === "Pricing" ? "nav-link active" : "nav-link"} href="/pricing">{"Pricing"}</Link></li>{" "}<li className="nav-item"><Link className={active === "Testimonials" ? "nav-link active" : "nav-link"} href="/#testimonials">{"Testimonials"}</Link></li>{" "}<li className="nav-item"><Link className={active === "Contact" ? "nav-link active" : "nav-link"} href="/contact">{"Contact"}</Link></li>{" "}</ul>{" "}<div className="header-actions d-flex align-items-center gap-3">{" "}<Link className="btn btn-support" href="/demo">{" "}<span className="phone-circle"><i className="bi bi-telephone" /></span>{" "}<span><strong>{"Book Demo"}</strong></span>{" "}</Link>{" "}<Link className="btn btn-signin d-inline-flex align-items-center gap-1" href="/portal/login">{" "}<i className="bi bi-box-arrow-in-right" />{" Customer Login "}</Link>{" "}<Link className="btn btn-signup" href="/pricing">{"Sign Up"}</Link>{" "}</div>{" "}</div>{" "}</div>{" "}</nav>{" "}</header>);
-  }
-  return null;
+  const currentActive = resolveActiveLink(location);
+
+  useEffect(() => {
+    const el = ref.current?.querySelector('.navbar-collapse');
+    if (el) Collapse.getInstance(el)?.hide();
+  }, [location]);
+
+  return (
+    <div ref={ref} className="v3-header-boundary">
+      <header className="site-header">
+        <nav className="navbar navbar-expand-lg py-3">
+          <div className="container">
+            <Link className="navbar-brand d-flex align-items-center gap-2 me-lg-4" href="/">
+              <img src={v3img('logo.png')} className="brand_logo" alt="GeniusPayHR" />
+            </Link>
+            <button
+              className="navbar-toggler border-0 shadow-none"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#mainNav"
+              aria-controls="mainNav"
+              aria-expanded="false"
+              aria-label="Toggle navigation"
+            >
+              <span className="navbar-toggler-icon" />
+            </button>
+            <div className="collapse navbar-collapse mt-3" id="mainNav">
+              <ul className="navbar-nav me-auto mb-2 mb-lg-0">
+                {NAV_LINKS.map((item) => (
+                  <li key={item.label} className="nav-item">
+                    <Link
+                      className={currentActive === item.label ? 'nav-link active' : 'nav-link'}
+                      href={item.href}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="header-actions d-flex align-items-center gap-3">
+                <Link className="btn btn-support" href="/demo">
+                  <span className="phone-circle">
+                    <i className="bi bi-telephone" />
+                  </span>
+                  <span>
+                    <strong>Book Demo</strong>
+                  </span>
+                </Link>
+                <Link className="btn btn-signin d-inline-flex align-items-center gap-1" href="/portal/login">
+                  <i className="bi bi-box-arrow-in-right" /> Customer Login
+                </Link>
+                <Link className="btn btn-signup" href="/pricing">
+                  Sign Up
+                </Link>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </header>
+    </div>
+  );
 }
