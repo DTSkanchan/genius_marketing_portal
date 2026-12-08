@@ -18,6 +18,11 @@ import { MockAdminAdapter } from "../admin/mock";
 
 const segment = (value: string | string[]) => encodeURIComponent(Array.isArray(value) ? value[0] : value);
 const emptyBody = (b: unknown) => b && typeof b === "object" ? b as Record<string, unknown> : {};
+const trimEmail = (b: unknown) => {
+  if (!b || typeof b !== "object" || Array.isArray(b)) return b;
+  const record = b as Record<string, unknown>;
+  return typeof record.email === "string" ? { ...record, email: record.email.trim() } : record;
+};
 
 export function createGateway(adapter: AdminAdapter): IRouter {
   const router: IRouter = Router();
@@ -125,7 +130,7 @@ export function createGateway(adapter: AdminAdapter): IRouter {
   });
   router.post("/public/newsletter-subscribe", async (req, res): Promise<void> => {
     enforceNewsletterRateLimit(req);
-    const parsed = SubscribeNewsletterBody.safeParse(req.body);
+    const parsed = SubscribeNewsletterBody.safeParse(trimEmail(req.body));
     if (!parsed.success) {
       const firstField = String(parsed.error.issues[0]?.path[0] ?? "email");
       invalid(firstField === "entryPoint" ? "entryPoint" : "email", "Enter a valid email address.");
@@ -145,7 +150,7 @@ export function createGateway(adapter: AdminAdapter): IRouter {
     res.json(reply(res, result));
   });
   router.post("/leads", async (req, res): Promise<void> => {
-    const parsed = CreateLeadBody.safeParse(req.body);
+    const parsed = CreateLeadBody.safeParse(trimEmail(req.body));
     if (!parsed.success) {
       throw new AdminFault(400, "VALIDATION", "Enter company, contact, email and phone.",
         Object.fromEntries(parsed.error.issues.map(i => [String(i.path[0] ?? "body"), i.path[0] === "phoneCountryId" ? "Select a country code for the phone number." : i.message])));
@@ -161,7 +166,7 @@ export function createGateway(adapter: AdminAdapter): IRouter {
   });
   // MOCK ONLY: the email-only newsletter has no real Admin endpoint or email delivery.
   router.post("/mock/newsletter", (req, res): void => {
-    if (!SubscribeMockNewsletterBody.safeParse(req.body).success) invalid("email", "Enter a valid email.");
+    if (!SubscribeMockNewsletterBody.safeParse(trimEmail(req.body)).success) invalid("email", "Enter a valid email.");
     res.json({ accepted: true, mock: true });
   });
   router.post("/demo-requests", async (req, res): Promise<void> => {
@@ -172,7 +177,7 @@ export function createGateway(adapter: AdminAdapter): IRouter {
     res.json(reply(res, result));
   });
   router.post("/trial-requests", async (req, res): Promise<void> => {
-    const parsed = CreateTrialRequestBody.safeParse(req.body);
+    const parsed = CreateTrialRequestBody.safeParse(trimEmail(req.body));
     if (!parsed.success) {
       throw new AdminFault(400, "VALIDATION", "Enter the required trial details.",
         Object.fromEntries(parsed.error.issues.map(i => [String(i.path[0] ?? "body"), i.path[0] === "phoneCountryId" ? "Select a country code for the phone number." : i.message])));
@@ -193,7 +198,7 @@ export function createGateway(adapter: AdminAdapter): IRouter {
     res.json(reply(res, await adapter.request("POST", `/trial-requests/${segment(req.params.trialRequestId)}/resend-otp`)));
   });
   router.post("/orders", async (req, res): Promise<void> => {
-    const parsed = CreateOrderBody.safeParse(req.body);
+    const parsed = CreateOrderBody.safeParse(trimEmail(req.body));
     if (!parsed.success) {
       throw new AdminFault(400, "VALIDATION", "Check the registration details.",
         Object.fromEntries(parsed.error.issues.map(i => [String(i.path[0] ?? "body"), i.message])));
@@ -258,7 +263,7 @@ export function createGateway(adapter: AdminAdapter): IRouter {
     res.json(context);
   });
   router.post("/portal/login", async (req, res): Promise<void> => {
-    const parsed = LoginPortalBody.safeParse(req.body);
+    const parsed = LoginPortalBody.safeParse(trimEmail(req.body));
     if (!parsed.success) invalid("email", "Enter your email and password.");
     const result = await adapter.request<AdminSession>("POST", "/portal/login", { body: parsed.data });
     reply(res, result);
@@ -316,7 +321,7 @@ export function createGateway(adapter: AdminAdapter): IRouter {
     res.json(users);
   });
   router.post("/portal/users/invite", async (req, res): Promise<void> => {
-    const parsed = InvitePortalUserBody.safeParse(req.body);
+    const parsed = InvitePortalUserBody.safeParse(trimEmail(req.body));
     if (!parsed.success) invalid("body", "Enter a name, email and supported role.");
     const a = await account(req, res);
     if (a.user.role !== "company_admin") throw new AdminFault(403, "FORBIDDEN", "Only a Company Admin can invite users.");

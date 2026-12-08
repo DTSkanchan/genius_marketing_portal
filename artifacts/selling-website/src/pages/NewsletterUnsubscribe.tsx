@@ -12,7 +12,7 @@ type UnsubscribeState =
   | { status: 'invalid'; message: string }
   | { status: 'error'; message: string };
 
-const INVALID_TOKEN_MESSAGE = 'The unsubscribe link is not valid.';
+const INVALID_TOKEN_MESSAGE = 'This unsubscribe link is not valid.';
 
 export default function NewsletterUnsubscribe() {
   const token = useMemo(

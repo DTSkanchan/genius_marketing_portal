@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import express from "express";
+import cookieParser from "cookie-parser";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { MockAdminAdapter } from "./mock.js";
@@ -11,6 +12,7 @@ import { createGateway } from "../routes/gateway.js";
 async function startGateway(adapter = new MockAdminAdapter()) {
   const app = express();
   app.use(express.json());
+  app.use(cookieParser());
   app.use("/api", createGateway(adapter));
   app.use(((err, _req, res, _next) => {
     if (err instanceof AdminFault) {
@@ -270,6 +272,119 @@ test("Contact Us (A5): forwards notes and entryPoint 'contact-us' and appends no
     assert.equal(stored?.input.entryPoint, "contact-us");
     assert.match(stored?.input.notes ?? "", /First enquiry about payroll/);
     assert.match(stored?.input.notes ?? "", /Second follow-up about half-yearly billing/);
+  } finally {
+    await close();
+  }
+});
+
+test("Gateway trims email whitespace before validation on all email-bearing routes", async () => {
+  const { baseUrl, adapter, close } = await startGateway();
+  try {
+    // 1. POST /api/public/newsletter-subscribe
+    const newsOk = await fetch(`${baseUrl}/api/public/newsletter-subscribe`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.88" },
+      body: JSON.stringify({ email: "  WCPSMOKE-MANUAL-NEWS@Example.COM  ", entryPoint: "footer-newsletter" }),
+    });
+    assert.equal(newsOk.status, 200);
+    assert.deepEqual(await newsOk.json(), { subscribed: true });
+
+    const newsBad = await fetch(`${baseUrl}/api/public/newsletter-subscribe`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.89" },
+      body: JSON.stringify({ email: "abc", entryPoint: "footer-newsletter" }),
+    });
+    assert.equal(newsBad.status, 400);
+    const newsBadBody = await newsBad.json() as { code: string; fields: Record<string, string> };
+    assert.equal(newsBadBody.code, "VALIDATION");
+    assert.ok(newsBadBody.fields.email);
+
+    // 2. POST /api/mock/newsletter
+    const mockNews = await fetch(`${baseUrl}/api/mock/newsletter`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: "  MockUser@Example.COM  " }),
+    });
+    assert.equal(mockNews.status, 200);
+    assert.deepEqual(await mockNews.json(), { accepted: true, mock: true });
+
+    // 3. POST /api/leads
+    const leadRes = await fetch(`${baseUrl}/api/leads`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        company: "Trim Co",
+        contactName: "Trim User",
+        email: "  LeadUser@Example.COM  ",
+        phone: "9876543211",
+        phoneCountryId: 1,
+      }),
+    });
+    assert.equal(leadRes.status, 200);
+    const lead = await leadRes.json() as { leadId: string };
+    assert.equal(adapter.leads.get(lead.leadId)?.input.email, "LeadUser@Example.COM");
+
+    // 4. POST /api/trial-requests
+    const trialRes = await fetch(`${baseUrl}/api/trial-requests`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        leadId: lead.leadId,
+        email: "  TrialUser@Example.COM  ",
+        mobile: "9876543211",
+        phoneCountryId: 1,
+        companyName: "Trim Co",
+        trialDays: 14,
+      }),
+    });
+    assert.equal(trialRes.status, 200);
+
+    // 5. POST /api/orders
+    const orderRes = await fetch(`${baseUrl}/api/orders`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "Idempotency-Key": "trim-order-1" },
+      body: JSON.stringify({
+        packageId: 25,
+        billingCycle: 2,
+        employeeCount: 10,
+        companyName: "Trim Order Co",
+        contactName: "Trim Owner",
+        email: "  OrderUser@Example.COM  ",
+        password: "Password1!",
+        phone: "9876543212",
+        phoneCountryId: 1,
+      }),
+    });
+    assert.equal(orderRes.status, 200);
+    const order = await orderRes.json() as { orderId: string };
+
+    // Complete mock payment to establish portal user for login + invite checks
+    const payRes = await fetch(`${baseUrl}/api/orders/${order.orderId}/mock-payment`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "Idempotency-Key": "trim-pay-1" },
+      body: JSON.stringify({}),
+    });
+    assert.equal(payRes.status, 200);
+
+    // 6. POST /api/portal/login
+    const loginRes = await fetch(`${baseUrl}/api/portal/login`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: "  OrderUser@Example.COM  ", password: "Password1!" }),
+    });
+    assert.equal(loginRes.status, 200);
+    const cookie = loginRes.headers.get("set-cookie")?.split(";")[0] ?? "";
+    assert.ok(cookie.startsWith("__Host-genius_portal="));
+
+    // 7. POST /api/portal/users/invite
+    const inviteRes = await fetch(`${baseUrl}/api/portal/users/invite`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ name: "Invited Teammate", email: "  InvitedUser@Example.COM  ", role: "billing_only" }),
+    });
+    assert.equal(inviteRes.status, 200);
+    const invited = await inviteRes.json() as { email: string };
+    assert.equal(invited.email, "inviteduser@example.com");
   } finally {
     await close();
   }
