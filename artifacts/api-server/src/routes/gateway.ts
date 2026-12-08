@@ -136,8 +136,9 @@ export function createGateway(adapter: AdminAdapter): IRouter {
     res.json(reply(res, result));
   });
   router.post("/public/newsletter-unsubscribe", async (req, res): Promise<void> => {
+    enforceNewsletterRateLimit(req);
     const parsed = UnsubscribeNewsletterBody.safeParse(req.body);
-    if (!parsed.success) invalid("token", "This unsubscribe link is not valid.");
+    if (!parsed.success) invalid("token", "The unsubscribe link is not valid");
     const result = await adapter.request<AdminNewsletterUnsubscribeResult>("POST", "/public/newsletter-unsubscribe", {
       body: parsed.data,
     });
@@ -252,7 +253,7 @@ export function createGateway(adapter: AdminAdapter): IRouter {
     const pkg = (await catalogue()).find(p => p.name === a.company.package);
     if (!pkg || !a.company.billingCycle) throw new AdminFault(404, "NOT_FOUND", "This plan is unavailable. Please return to Subscription.");
     const context: CheckoutContext = { order, packageId: pkg.id,
-      billingCycle: ({ monthly: 0, quarterly: 1, halfYearly: 2, annual: 3 } as const)[a.company.billingCycle],
+      billingCycle: ({ monthly: 0, quarterly: 1, halfyearly: 2, annual: 3 } as const)[a.company.billingCycle],
       employeeCount: a.company.employeeCount, prefill: { name: a.user.name, email: a.user.email, contact: "" } };
     res.json(context);
   });

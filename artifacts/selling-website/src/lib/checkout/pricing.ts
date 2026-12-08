@@ -25,7 +25,7 @@ export const cycleSummaryLabel = (cycle: AdminCycle): string => {
 export const parseCycle = (value: string | null): AdminCycle =>
   value === '1' || value === 'quarterly'
     ? 1
-    : value === '2' || value === 'halfYearly' || value === 'half-yearly'
+    : value === '2' || value === 'halfYearly' || value === 'halfyearly' || value === 'half-yearly'
       ? 2
       : value === '3' || value === 'annual'
         ? 3

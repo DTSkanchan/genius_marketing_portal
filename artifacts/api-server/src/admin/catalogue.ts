@@ -1,6 +1,7 @@
 import type { AdminPackage, AdminAvailability, AdminModule } from "@workspace/api-zod";
 
-export const cycleNames = { 0: "monthly", 1: "quarterly", 2: "halfYearly", 3: "annual" } as const;
+export const priceCycleKeys = { 0: "monthly", 1: "quarterly", 2: "halfYearly", 3: "annual" } as const;
+export const portalCycleNames = { 0: "monthly", 1: "quarterly", 2: "halfyearly", 3: "annual" } as const;
 export function ist(date = new Date()): string {
   return new Date(date.getTime() + 19_800_000).toISOString().replace("Z", "+05:30");
 }

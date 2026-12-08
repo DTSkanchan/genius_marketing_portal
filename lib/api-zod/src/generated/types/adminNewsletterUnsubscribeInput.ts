@@ -9,7 +9,7 @@
 export interface AdminNewsletterUnsubscribeInput {
   /**
      * @minLength 1
-     * @maxLength 500
+     * @maxLength 200
      */
   token: string;
 }

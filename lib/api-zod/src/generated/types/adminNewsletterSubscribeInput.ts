@@ -13,8 +13,8 @@ export interface AdminNewsletterSubscribeInput {
      */
   email: string;
   /**
-     * @minLength 1
      * @maxLength 100
+     * @nullable
      */
-  entryPoint: string;
+  entryPoint?: string | null;
 }

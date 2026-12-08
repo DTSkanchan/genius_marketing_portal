@@ -12,11 +12,11 @@ type UnsubscribeState =
   | { status: 'invalid'; message: string }
   | { status: 'error'; message: string };
 
-const INVALID_TOKEN_MESSAGE = 'This unsubscribe link is not valid.';
+const INVALID_TOKEN_MESSAGE = 'The unsubscribe link is not valid.';
 
 export default function NewsletterUnsubscribe() {
   const token = useMemo(
-    () => new URLSearchParams(window.location.search).get('token')?.trim() ?? '',
+    () => new URLSearchParams(window.location.search).get('token') ?? '',
     [],
   );
   const unsubscribe = useUnsubscribeNewsletter();
@@ -37,7 +37,9 @@ export default function NewsletterUnsubscribe() {
         },
         onError: (err) => {
           const api = err as { status?: number; data?: { code?: string; fields?: Record<string, string> } } | null;
-          if (api?.status === 400 || api?.data?.code === 'VALIDATION') {
+          if (api?.status === 429 || api?.data?.code === 'RATE_LIMIT') {
+            setState({ status: 'error', message: 'Please try again in a minute' });
+          } else if (api?.status === 400 || api?.data?.code === 'VALIDATION') {
             setState({ status: 'invalid', message: INVALID_TOKEN_MESSAGE });
           } else {
             setState({

@@ -250,10 +250,10 @@ components:
         code: { type: string, enum: [VALIDATION, NOT_PURCHASABLE, OTP_INVALID, OTP_EXPIRED, PAYMENT_INVALID, UNAUTHORIZED, AUTH_FAILED, FORBIDDEN, NOT_FOUND, EMAIL_EXISTS, SLOT_TAKEN, RATE_LIMIT, SERVER_ERROR] }
         fields: { type: object, additionalProperties: { type: string } }
     AdminCycle: { type: integer, enum: [0, 1, 2, 3] }
-    AdminCycleName: { type: string, enum: [monthly, quarterly, halfYearly, annual] }
+    AdminCycleName: { type: string, enum: [monthly, quarterly, halfyearly, annual] }
     AdminPrices:
       type: object
-      required: [monthly, quarterly, annual]
+      required: [monthly, quarterly, halfYearly, annual]
       properties:
         monthly: { type: [integer, "null"], minimum: 1 }
         quarterly: { type: [integer, "null"], minimum: 1 }
@@ -619,10 +619,10 @@ components:
       properties: { ok: { type: boolean } }
     AdminNewsletterSubscribeInput:
       type: object
-      required: [email, entryPoint]
+      required: [email]
       properties:
         email: { type: string, pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$', maxLength: 100 }
-        entryPoint: { type: string, minLength: 1, maxLength: 100 }
+        entryPoint: { type: [string, "null"], maxLength: 100 }
     AdminNewsletterSubscribeResult:
       type: object
       required: [subscribed]
@@ -631,7 +631,7 @@ components:
       type: object
       required: [token]
       properties:
-        token: { type: string, minLength: 1, maxLength: 500 }
+        token: { type: string, minLength: 1, maxLength: 200 }
     AdminNewsletterUnsubscribeResult:
       type: object
       required: [unsubscribed]

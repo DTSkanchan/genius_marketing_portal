@@ -7,7 +7,7 @@ import type {
 } from "@workspace/api-zod";
 import { logger } from "../lib/logger";
 import { AdminFault, contract, invalid, missing, validateInput, type AdminAdapter, type AdminReply, type CallOptions, type Method } from "./protocol";
-import { cycleNames, ist, mockAvailability, mockCities, mockLookups, mockModules, mockPackages, mockStates } from "./catalogue";
+import { portalCycleNames, priceCycleKeys, ist, mockAvailability, mockCities, mockLookups, mockModules, mockPackages, mockStates } from "./catalogue";
 
 type User = AdminPortalUser & { companyId: string; hash: string; failures: number; lockedUntil: number };
 type Order = {
@@ -52,7 +52,7 @@ function matches(password: string, hash: string): boolean {
   const [salt, key] = hash.split(":");
   return timingSafeEqual(scryptSync(password, salt, 32), Buffer.from(key, "hex"));
 }
-function plusMonths(start: string, cycle: keyof typeof cycleNames): string {
+function plusMonths(start: string, cycle: keyof typeof priceCycleKeys): string {
   const d = new Date(start);
   const day = d.getUTCDate();
   d.setUTCDate(1);
@@ -154,12 +154,17 @@ export class MockAdminAdapter implements AdminAdapter {
       }
     }
     const pkg = mockPackages.find(p => p.id === input.packageId);
-    if (!pkg) missing();
+    if (!pkg) throw new AdminFault(404, "NOT_FOUND", "Package not found.", { packageId: "Unknown package." });
     if (pkg.isCustom) throw new AdminFault(400, "NOT_PURCHASABLE", "Contact Sales for this package.");
     const tier = pkg.pricingTiers.find(t => input.employeeCount >= t.minUsers && input.employeeCount <= t.maxUsers);
     if (!tier) invalid("employeeCount", "Employee count is outside the available pricing bands.");
-    const gross = tier.prices[cycleNames[input.billingCycle]];
-    if (!gross) invalid("billingCycle", "That billing period is not available for this plan.");
+    const gross = tier.prices[priceCycleKeys[input.billingCycle]];
+    if (!gross) {
+      if (renewalCompany && input.billingCycle === 2) {
+        invalid("billingCycle", "No half-yearly price is set for this plan. Please contact support");
+      }
+      invalid("billingCycle", "That billing period is not available for this plan.");
+    }
     if (!renewalCompany && this.emailExists(input.email)) throw new AdminFault(409, "EMAIL_EXISTS", "An account with this email already exists. Sign in instead.");
     if (input.gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(input.gstin.toUpperCase())) invalid("gstin", "Enter a valid 15-character GSTIN.");
     if (input.phone && input.phone.trim()) validatePhone(input.phone, input.phoneCountryId, "phone", false);
@@ -211,7 +216,7 @@ export class MockAdminAdapter implements AdminAdapter {
         location: { country: input.countryId === 1 ? "India" : null,
           state: mockStates.find(s => s.id === input.stateId)?.name ?? null,
           city: mockCities[input.stateId ?? 0]?.find(c => c.id === input.cityId)?.name ?? null },
-        employeeCount: input.employeeCount, package: pkg.name, billingCycle: cycleNames[input.billingCycle],
+        employeeCount: input.employeeCount, package: pkg.name, billingCycle: portalCycleNames[input.billingCycle],
         startDate: ist(), endDate: plusMonths(ist(), input.billingCycle), status: "Active",
         hrmsSetupStatus: "Under Review", modulesTaken: [{ id: 2, name: "Settings" }],
         paymentDoneDate: ist(), totalPayable: order.state.gross - order.state.discount,
@@ -261,23 +266,25 @@ export class MockAdminAdapter implements AdminAdapter {
     if (path === "/public/demo-availability") return this.availability(Number(params.get("days")) || 14);
     if (path === "/public/coupons/validate") {
       this.rate("coupon", 60, 60_000);
-      const b = body as { code: string; packageId: number; billingCycle: keyof typeof cycleNames };
+      const b = body as { code: string; packageId: number; billingCycle: keyof typeof priceCycleKeys };
       const pkg = mockPackages.find(p => p.id === b.packageId);
-      if (pkg && !pkg.isCustom && !pkg.prices[cycleNames[b.billingCycle]]) {
+      const priceKey = priceCycleKeys[b.billingCycle];
+      if (pkg && !pkg.isCustom && (!pkg.prices[priceKey] || pkg.pricingTiers.some(t => !t.prices[priceKey]))) {
         invalid("billingCycle", "That billing period is not available for this plan.");
       }
       const percent = ({ WELCOME10: 10, GENIUS20: 20, ANNUAL15: 15 } as Record<string, number>)[b.code.toUpperCase()];
       return { valid: !!percent, discountPercent: percent ?? 0, message: percent ? "Coupon applied" : "Coupon is not valid" };
     }
     if (path === "/public/newsletter-subscribe") {
-      this.rate("newsletter", 60, 60_000);
-      const b = body as { email: string; entryPoint: string };
+      this.rate("newsletter", 30, 60_000);
+      const b = body as { email: string; entryPoint?: string | null };
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email.trim())) invalid("email", "Enter a valid email address.");
       return { subscribed: true };
     }
     if (path === "/public/newsletter-unsubscribe") {
+      this.rate("newsletter", 30, 60_000);
       const b = body as { token: string };
-      if (!b.token.trim() || b.token.trim() === "invalid") invalid("token", "This unsubscribe link is not valid.");
+      if (!b.token.trim() || b.token.trim() === "invalid") invalid("token", "The unsubscribe link is not valid");
       return { unsubscribed: true };
     }
     if (path === "/leads") {
@@ -285,12 +292,18 @@ export class MockAdminAdapter implements AdminAdapter {
       const b = body as AdminLeadInput;
       const checked = validatePhone(b.phone, b.phoneCountryId, "phone", true)!;
       const normalizedPhone = `${checked.phoneCode}:${checked.national}`;
-      const old = [...this.leads.values()].find(l => l.input.email.toLowerCase() === b.email.toLowerCase() || l.normalizedPhone === normalizedPhone);
+      const normalizedEmail = b.email.trim().toLowerCase();
+      const old = [...this.leads.values()].find(l => l.input.email.trim().toLowerCase() === normalizedEmail);
       if (old) {
         const incomingNotes = b.notes?.trim();
         if (incomingNotes) {
+          const singleLine = incomingNotes.replace(/[\r\n\t]+/g, " ");
+          const clipped = singleLine.length > 1000 ? `${singleLine.slice(0, 997)}...` : singleLine;
+          const stamp = ist().slice(0, 16).replace("T", " ");
+          const entryPoint = b.entryPoint?.trim() || "unknown";
+          const line = `Website contact | ${entryPoint} | ${stamp} IST: ${clipped}`;
           const existingNotes = old.input.notes?.trim();
-          old.input = { ...old.input, notes: existingNotes ? `${existingNotes}\n\n${incomingNotes}` : incomingNotes };
+          old.input = { ...old.input, notes: existingNotes ? `${existingNotes}\n${line}` : line };
         }
         return { ...old.result, isExisting: true };
       }
@@ -411,7 +424,7 @@ export class MockAdminAdapter implements AdminAdapter {
       if (!company.package) missing();
       const pkg = mockPackages.find(p => p.name === company.package);
       if (!pkg) invalid("subscription", "This subscription cannot be renewed.");
-      return this.createOrder({ packageId: pkg.id, billingCycle: ({ monthly: 0, quarterly: 1, halfYearly: 2, annual: 3 } as const)[company.billingCycle!],
+      return this.createOrder({ packageId: pkg.id, billingCycle: ({ monthly: 0, quarterly: 1, halfyearly: 2, annual: 3 } as const)[company.billingCycle!],
         employeeCount: company.employeeCount, companyName: company.name, contactName: user.name, email: user.email, password: "Renewal123" }, undefined, company.id);
     }
     if (path === "/portal/invoices") return [...this.invoices.values()].filter(i => i.companyId === company.id)

@@ -115,7 +115,9 @@ export function usePortalV3Bindings(view: PortalView) {
     nameLabel: isAdmin ? 'Admin name' : 'Your name',
     subGate,
     packageName: summary?.package ?? 'No subscription',
-    billingLabel: summary?.billingCycle ? `${summary.billingCycle[0].toUpperCase()}${summary.billingCycle.slice(1)} Billing` : 'Not available',
+    billingLabel: summary?.billingCycle
+      ? `${summary.billingCycle === 'halfyearly' ? 'Half-yearly' : `${summary.billingCycle[0].toUpperCase()}${summary.billingCycle.slice(1)}`} Billing`
+      : 'Not available',
     subStatus: summary?.status ?? 'No subscription',
     modules: company?.modulesTaken.map(f => f.name) ?? [],
     modulesGate,

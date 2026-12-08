@@ -27,10 +27,10 @@ test('S4 raw gateway contracts, required fields, duplicate lead email/phone and 
   const lead = await call('/leads', { ...contact, utmSource: 'test', utmMedium: 'email', utmCampaign: 's4',
     utmTerm: 'payroll', utmContent: 'cta', referrer: 'https://example.test/', packageInterest: '25' });
   assert.equal(lead.status, 200); assert.equal(lead.body.isExisting, false);
-  for (const changed of [{ phone: '9000080002' }, { email: 'different@example.test' }]) {
-    const duplicate = await call('/leads', { ...contact, ...changed });
-    assert.equal(duplicate.status, 200); assert.equal(duplicate.body.isExisting, true); assert.equal(duplicate.body.leadId, lead.body.leadId);
-  }
+  const sameEmail = await call('/leads', { ...contact, phone: '9000080002' });
+  assert.equal(sameEmail.status, 200); assert.equal(sameEmail.body.isExisting, true); assert.equal(sameEmail.body.leadId, lead.body.leadId);
+  const phoneOnly = await call('/leads', { ...contact, email: 'different@example.test' });
+  assert.equal(phoneOnly.status, 200); assert.equal(phoneOnly.body.isExisting, false); assert.notEqual(phoneOnly.body.leadId, lead.body.leadId);
   for (const field of ['company', 'contactName', 'email', 'phone']) {
     assert.equal((await call('/leads', { ...contact, [field]: '' })).status, 400);
     assert.equal((await call('/leads', { ...contact, [field]: '   ' })).status, 400);

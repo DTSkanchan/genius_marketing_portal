@@ -109,7 +109,7 @@ export type AdminCycleName = typeof AdminCycleName[keyof typeof AdminCycleName];
 export const AdminCycleName = {
   monthly: 'monthly',
   quarterly: 'quarterly',
-  halfYearly: 'halfYearly',
+  halfyearly: 'halfyearly',
   annual: 'annual',
 } as const;
 
@@ -197,7 +197,7 @@ export interface AdminPrices {
      * @minimum 1
      * @nullable
      */
-  halfYearly?: number | null;
+  halfYearly: number | null;
   /**
      * @minimum 1
      * @nullable
@@ -1240,10 +1240,10 @@ export interface AdminNewsletterSubscribeInput {
      */
   email: string;
   /**
-     * @minLength 1
      * @maxLength 100
+     * @nullable
      */
-  entryPoint: string;
+  entryPoint?: string | null;
 }
 
 export interface AdminNewsletterSubscribeResult {
@@ -1253,7 +1253,7 @@ export interface AdminNewsletterSubscribeResult {
 export interface AdminNewsletterUnsubscribeInput {
   /**
      * @minLength 1
-     * @maxLength 500
+     * @maxLength 200
      */
   token: string;
 }

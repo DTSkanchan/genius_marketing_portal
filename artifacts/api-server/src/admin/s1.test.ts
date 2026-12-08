@@ -118,8 +118,10 @@ test("mock: lead deduplication, valid demo slots and OTP lifecycle", async () =>
   const a = new MockAdminAdapter();
   const input = { company: "Test", contactName: "Test", email: "lead@example.test", phone: "9000000000", phoneCountryId: 1 };
   const lead = (await a.request<{ leadId: string }>("POST", "/leads", { body: input })).data;
-  const repeated = await a.request<{ leadId: string; isExisting: boolean }>("POST", "/leads", { body: { ...input, email: "other@example.test" } });
-  assert.equal(repeated.data.isExisting, true); assert.equal(repeated.data.leadId, lead.leadId);
+  const repeatedEmail = await a.request<{ leadId: string; isExisting: boolean }>("POST", "/leads", { body: { ...input, email: "LEAD@example.test", phone: "9000000001" } });
+  assert.equal(repeatedEmail.data.isExisting, true); assert.equal(repeatedEmail.data.leadId, lead.leadId);
+  const phoneOnly = await a.request<{ leadId: string; isExisting: boolean }>("POST", "/leads", { body: { ...input, email: "other@example.test" } });
+  assert.equal(phoneOnly.data.isExisting, false); assert.notEqual(phoneOnly.data.leadId, lead.leadId);
   const avail = (await a.request<{ slots: { start: string; end: string }[] }[]>("GET", "/public/demo-availability")).data[0];
   for (const count of [1, 4]) await assert.rejects(a.request("POST", "/demo-requests", {
     body: { leadId: lead.leadId, mode: "online", preferredSlots: avail.slots.slice(0, count) },

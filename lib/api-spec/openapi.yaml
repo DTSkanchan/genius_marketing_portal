@@ -93,6 +93,7 @@ paths:
             application/json:
               schema: { $ref: "./admin-contract.yaml#/components/schemas/AdminNewsletterUnsubscribeResult" }
         "400": { description: Invalid or tampered token }
+        "429": { description: Rate limited }
   /trial-requests/{trialRequestId}/resend-otp:
     post:
       operationId: resendTrialOtp
