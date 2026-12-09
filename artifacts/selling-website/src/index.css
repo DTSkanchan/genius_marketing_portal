@@ -1186,6 +1186,22 @@ html .hv3-tdot:hover:not(:disabled), html .hv3-arrow:hover:not(:disabled) { tran
   font-variant-numeric: tabular-nums;
 }
 
+.v3-pricing .pp-price.pp-price-custom span {
+  font-size: clamp(1.55rem, 2.2vw, 1.95rem);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.v3-pricing .pp-price-outside {
+  gap: 8px;
+}
+
+.v3-pricing .pp-outside-note {
+  max-width: 220px;
+  text-align: center;
+  line-height: 1.45;
+}
+
 .v3-pricing .pp-price-sub {
   margin: 0;
   font: 400 0.8rem/1.35 "Inter", "Plus Jakarta Sans", sans-serif;

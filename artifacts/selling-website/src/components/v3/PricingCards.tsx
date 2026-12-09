@@ -514,12 +514,17 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
                   </p>
                 </div>
               ) : 'outsideSlabs' in totals && totals.outsideSlabs ? (
-                <div className="pp-price-head" data-testid={`outside-slabs-${pkg.id}`}>
-                  <div className="pp-price"><span>Custom quote</span></div>
-                  <p className="pp-price-sub" style={{ fontWeight: 500, color: '#475569', textAlign: 'center' }}>
+                <div className="pp-price-head pp-price-outside" data-testid={`outside-slabs-${pkg.id}`}>
+                  <div className="pp-price pp-price-custom"><span>Custom quote</span></div>
+                  {totals.maxSlabUsers && (
+                    <span className="pp-slab-badge">
+                      {totals.maxSlabUsers.toLocaleString('en-IN')}+ employees
+                    </span>
+                  )}
+                  <p className="pp-price-sub pp-outside-note">
                     {totals.maxSlabUsers
-                      ? `Standard slabs cover up to ${totals.maxSlabUsers.toLocaleString('en-IN')} employees. Talk to Sales for ${safeCount.toLocaleString('en-IN')} employees.`
-                      : totals.error}
+                      ? `Standard slabs cover up to ${totals.maxSlabUsers.toLocaleString('en-IN')} employees.`
+                      : 'Contact our team for custom enterprise pricing.'}
                   </p>
                 </div>
               ) : (
