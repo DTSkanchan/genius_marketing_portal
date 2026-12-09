@@ -10,6 +10,7 @@ import {
   processPhoneInput,
   sortCountriesWithIndiaFirst,
 } from '@/lib/phone';
+import { SearchableSelect } from '@/components/SearchableSelect';
 import { cn } from '@/lib/utils';
 
 export function usePhoneCountries() {
@@ -84,6 +85,17 @@ export function PhoneField({
       ? countryId
       : defaultIndiaId;
 
+  const countryOptions = useMemo(
+    () =>
+      countries.map(c => ({
+        value: c.id,
+        label: formatCountryOption(c),
+        keywords: [c.name, c.code ?? '', c.phoneCode, `+${c.phoneCode.replace(/^\+/, '')}`].join(' '),
+      })),
+    [countries],
+  );
+  const countryPlaceholder = hook.isLoading ? 'Loading…' : 'Country';
+
   const handleInputChange = (raw: string) => {
     const processed = processPhoneInput(raw, countries, effectiveCountryId);
     if (processed.countryId != null && processed.countryId !== effectiveCountryId) {
@@ -108,28 +120,28 @@ export function PhoneField({
             width: '100%',
           }}
         >
-          <select
+          <SearchableSelect
             id={selectId}
-            aria-label="Country code"
+            ariaLabel="Country code"
             disabled={disabled || (!countries.length && hook.isLoading)}
-            value={effectiveCountryId != null ? String(effectiveCountryId) : ''}
-            onChange={e => onCountryChange(Number(e.target.value))}
-            className={error ? 'err' : undefined}
+            value={effectiveCountryId}
+            options={countryOptions}
+            onChange={onCountryChange}
+            placeholder={countryPlaceholder}
+            searchPlaceholder="Search country or code…"
+            emptyText="No country found."
+            className={cn(error && 'err')}
             style={{
               flex: '0 0 42%',
               minWidth: '124px',
               maxWidth: '185px',
+              border: error ? '1.5px solid #e0357a' : '1.5px solid var(--line, #e2e8f0)',
+              background: '#fafaff',
+              borderRadius: '12px',
+              padding: '0 12px',
+              fontSize: '0.9rem',
             }}
-          >
-            {!countries.length && (
-              <option value="">{hook.isLoading ? 'Loading…' : 'Country'}</option>
-            )}
-            {countries.map(c => (
-              <option key={c.id} value={String(c.id)}>
-                {formatCountryOption(c)}
-              </option>
-            ))}
-          </select>
+          />
           <input
             id={inputId}
             name={name}
@@ -182,12 +194,16 @@ export function PhoneField({
           Mobile number {!optional && '*'}
         </label>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'stretch', width: '100%' }}>
-          <select
+          <SearchableSelect
             id={selectId}
-            aria-label="Country code"
+            ariaLabel="Country code"
             disabled={disabled || (!countries.length && hook.isLoading)}
-            value={effectiveCountryId != null ? String(effectiveCountryId) : ''}
-            onChange={e => onCountryChange(Number(e.target.value))}
+            value={effectiveCountryId}
+            options={countryOptions}
+            onChange={onCountryChange}
+            placeholder={countryPlaceholder}
+            searchPlaceholder="Search country or code…"
+            emptyText="No country found."
             className={cn('form-control', error && 'is-invalid')}
             style={{
               flex: '0 0 44%',
@@ -196,16 +212,7 @@ export function PhoneField({
               paddingLeft: '10px',
               paddingRight: '8px',
             }}
-          >
-            {!countries.length && (
-              <option value="">{hook.isLoading ? 'Loading…' : 'Country'}</option>
-            )}
-            {countries.map(c => (
-              <option key={c.id} value={String(c.id)}>
-                {formatCountryOption(c)}
-              </option>
-            ))}
-          </select>
+          />
           <input
             id={inputId}
             name={name}
@@ -257,29 +264,24 @@ export function PhoneField({
         Mobile number {optional ? '(Optional)' : '*'}
       </label>
       <div className="flex items-stretch gap-2 w-full">
-        <select
+        <SearchableSelect
           id={selectId}
-          aria-label="Country code"
+          ariaLabel="Country code"
           disabled={disabled || (!countries.length && hook.isLoading)}
-          value={effectiveCountryId != null ? String(effectiveCountryId) : ''}
-          onChange={e => onCountryChange(Number(e.target.value))}
+          value={effectiveCountryId}
+          options={countryOptions}
+          onChange={onCountryChange}
+          placeholder={countryPlaceholder}
+          searchPlaceholder="Search country or code…"
+          emptyText="No country found."
           className={cn(
-            'rounded-xl border bg-muted text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50',
+            'rounded-xl border bg-muted text-foreground text-sm',
             error ? 'border-destructive' : 'border-border',
             isCompact
               ? 'h-9 px-2 text-xs w-[44%] min-w-[104px] max-w-[140px] rounded-md bg-background'
               : 'h-14 px-2.5 w-[44%] min-w-[120px] max-w-[180px]',
           )}
-        >
-          {!countries.length && (
-            <option value="">{hook.isLoading ? 'Loading…' : 'Country'}</option>
-          )}
-          {countries.map(c => (
-            <option key={c.id} value={String(c.id)}>
-              {formatCountryOption(c)}
-            </option>
-          ))}
-        </select>
+        />
         <input
           id={inputId}
           name={name}

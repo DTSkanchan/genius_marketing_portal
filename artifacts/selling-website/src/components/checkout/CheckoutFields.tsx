@@ -8,6 +8,7 @@ import { Building, ChevronDown, Mail, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatSlabLabel, formatSlabRange, offeredCycles, resolveSlabContext } from '@/lib/checkout/pricing';
 import { PhoneField } from '@/components/PhoneField';
+import { SearchableSelect } from '@/components/SearchableSelect';
 
 export const checkoutSchema = z.object({
   companyName: z.string().trim().min(1, 'Company required').max(300),
@@ -51,20 +52,59 @@ export function CheckoutFields({ form, packages, onSubmit }: { form: UseFormRetu
       <FormMessage />
     </FormItem>} />
   );
-  const select = (name: 'industryId' | 'countryId' | 'stateId' | 'cityId' | 'packageId' | 'billingCycle', label: string, options: { id: number; name: string }[], disabled = false) => (
+  const searchableSelect = (
+    name: 'countryId' | 'stateId' | 'cityId',
+    label: string,
+    options: { id: number; name: string }[],
+    disabled = false,
+  ) => {
+    const cleanLabel = label.replace(' *', '').toLowerCase();
+    return (
+      <FormField
+        key={name}
+        control={form.control}
+        name={name}
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel className="text-foreground font-semibold">{label}</FormLabel>
+            <FormControl>
+              <SearchableSelect
+                ariaLabel={label.replace(' *', '')}
+                value={options.some((o) => o.id === field.value) ? field.value : null}
+                options={options.map((o) => ({ value: o.id, label: o.name }))}
+                disabled={disabled}
+                placeholder={`Select ${cleanLabel}`}
+                searchPlaceholder={`Search ${cleanLabel}…`}
+                emptyText={`No ${cleanLabel} found.`}
+                testId={`select-${name}`}
+                className="w-full h-14 rounded-xl bg-muted border border-border px-3 text-sm shadow-sm"
+                onChange={(nextId) => {
+                  field.onChange(nextId);
+                  if (name === 'countryId') {
+                    form.setValue('stateId', 0);
+                    form.setValue('cityId', 0);
+                  }
+                  if (name === 'stateId') {
+                    form.setValue('cityId', 0);
+                  }
+                }}
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+    );
+  };
+  const select = (name: 'industryId' | 'packageId' | 'billingCycle', label: string, options: { id: number; name: string }[], disabled = false) => (
     <FormField key={name} control={form.control} name={name} render={({ field }) => <FormItem>
       <FormLabel className="text-foreground font-semibold">{label}</FormLabel>
       <div className="relative">
-        {/* Keep a stable native option tree while async dependent lookups change.
-            Radix's hidden form-select option registry could remove an already
-            detached option during this transition in the browser. */}
         <FormControl><select {...field} value={options.some(o => o.id === field.value) ? String(field.value) : ''} disabled={disabled}
           className="flex w-full appearance-none items-center h-14 rounded-xl bg-muted border border-border px-3 pr-9 text-sm shadow-sm disabled:opacity-50"
           data-testid={`select-${name}`}
           onChange={event => {
           field.onChange(Number(event.target.value));
-          if (name === 'countryId') { form.setValue('stateId', 0); form.setValue('cityId', 0); }
-          if (name === 'stateId') form.setValue('cityId', 0);
         }}>
           <option key="placeholder" value="" disabled>{`Select ${label.replace(' *', '').toLowerCase()}`}</option>
           {options.map(o => <option key={o.id} value={String(o.id)}>{o.name}</option>)}
@@ -93,9 +133,9 @@ export function CheckoutFields({ form, packages, onSubmit }: { form: UseFormRetu
     <div className="border-t border-border pt-8"><h4 className="font-display text-2xl font-bold mb-6">Company Setup</h4>
       <div className="grid md:grid-cols-2 gap-6">
         {select('industryId', 'Industry *', lookups.data?.industries ?? [], !lookups.data)}
-        {select('countryId', 'Country *', lookups.data?.countries ?? [], !lookups.data)}
-        {select('stateId', 'State *', states.data ?? [], !country || states.isFetching)}
-        {select('cityId', 'City *', cities.data ?? [], !state || cities.isFetching)}
+        {searchableSelect('countryId', 'Country *', lookups.data?.countries ?? [], !lookups.data)}
+        {searchableSelect('stateId', 'State *', states.data ?? [], !country || states.isFetching)}
+        {searchableSelect('cityId', 'City *', cities.data ?? [], !state || cities.isFetching)}
         {select('packageId', 'Package *', packages.map(p => ({ id: p.id, name: p.isCustom ? `${p.name} — Contact Sales` : p.name })))}
         {select('billingCycle', 'Billing cycle *', offeredCycles(packages).map(c => ({ id: c.id, name: c.name })))}
         <FormField control={form.control} name="employeeCount" render={({ field }) => <FormItem>

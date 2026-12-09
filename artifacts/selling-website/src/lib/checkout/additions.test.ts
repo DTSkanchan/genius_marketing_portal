@@ -22,6 +22,7 @@ import {
   NEWSLETTER_RATE_LIMIT_MESSAGE,
 } from '../../hooks/useNewsletterForm';
 import { getPageMeta } from '../page-meta';
+import { filterSearchableOptions } from '../searchable-select';
 
 const essential: AdminPackage = {
   id: 25,
@@ -207,4 +208,17 @@ test('estimate flags employee counts above all slabs with outsideSlabs and maxSl
   assert.equal(result.maxSlabUsers, 250);
   assert.match(result.error, /250/);
   assert.match(result.error, /Talk to Sales/i);
+});
+
+test('filterSearchableOptions matches country names, dial codes, ISO codes, and city/state substrings', () => {
+  const options = [
+    { value: 1, label: 'India (+91)', keywords: 'India IN 91 +91' },
+    { value: 2, label: 'United Arab Emirates (+971)', keywords: 'United Arab Emirates AE 971 +971' },
+    { value: 3, label: 'United Kingdom (+44)', keywords: 'United Kingdom GB 44 +44' },
+  ];
+  assert.deepEqual(filterSearchableOptions(options, '  +91 ').map((o) => o.value), [1]);
+  assert.deepEqual(filterSearchableOptions(options, '971').map((o) => o.value), [2]);
+  assert.deepEqual(filterSearchableOptions(options, 'united king').map((o) => o.value), [3]);
+  assert.deepEqual(filterSearchableOptions(options, '').map((o) => o.value), [1, 2, 3]);
+  assert.deepEqual(filterSearchableOptions(options, 'zzz'), []);
 });
