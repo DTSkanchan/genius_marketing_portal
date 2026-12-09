@@ -1,5 +1,5 @@
 import { Link } from 'wouter';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   useGetModules,
   useGetPackages,
@@ -9,15 +9,21 @@ import {
   type AdminPackage as Package,
 } from '@workspace/api-client-react';
 import {
+  collectControlSlabs,
+  cycleKey,
   cycleMeta,
   cycleSummaryLabel,
+  describeSlabTransition,
   estimate,
   firstOfferedCycle,
+  formatSlabLabel,
+  formatSlabRange,
   inr,
   isBillingCycleValidationError,
   offeredCycles,
   packagePriceForCycle,
   RESET_CYCLE_MESSAGE,
+  sortedTiers,
   UNAVAILABLE_CYCLE_MESSAGE,
 } from '@/lib/checkout/pricing';
 import {
@@ -234,6 +240,8 @@ export function HomeCustomPricingCard() {
 /** /pricing `.pp-list` cards (pricing.html markup), bound to the API packages. */
 export function PricingPageCards({ packages }: { packages: Package[] }) {
   const [count, setCount] = useState(10);
+  const [prevValidCount, setPrevValidCount] = useState<number | null>(null);
+  const lastValidCountRef = useRef(10);
   const [cycle, setCycle] = useState<AdminCycle>(1);
   const [coupon, setCoupon] = useState('');
   const [discounts, setDiscounts] = useState<Record<number, { percent: number; message: string; valid: boolean; signature: string }>>({});
@@ -247,6 +255,18 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
   const activeMeta = cycleMeta(cycle);
   const cycleName = cycleSummaryLabel(cycle);
   const safeCount = Number.isInteger(count) && count > 0 ? count : 0;
+  const controlSlabs = collectControlSlabs(packages);
+  const activeControlSlab = safeCount > 0
+    ? controlSlabs.find((s) => safeCount >= s.minUsers && safeCount <= s.maxUsers) ?? null
+    : null;
+
+  const updateCount = (next: number) => {
+    setCount(next);
+    if (Number.isInteger(next) && next >= 1 && next !== lastValidCountRef.current) {
+      setPrevValidCount(lastValidCountRef.current);
+      lastValidCountRef.current = next;
+    }
+  };
 
   useEffect(() => {
     if (packages.length > 0 && !availableCycles.some((c) => c.id === cycle)) {
@@ -296,7 +316,7 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
             max="1000000"
             step="1"
             value={Number.isNaN(count) ? '' : count}
-            onChange={(e) => setCount(e.target.valueAsNumber)}
+            onChange={(e) => updateCount(e.target.valueAsNumber)}
             className="pp-ctrl-input"
           />
         </div>
@@ -314,6 +334,7 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
                   className={active ? 'pp-cycle-pill is-active' : 'pp-cycle-pill'}
                   onClick={() => {
                     setCycle(c.id as AdminCycle);
+                    setPrevValidCount(null);
                     setDiscounts({});
                     setMessage('');
                     trackAnalyticsEvent('cycle_changed', { billing_cycle: String(c.id) });
@@ -354,6 +375,42 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
           </div>
           {message && <p role="status" className="pp-ctrl-status">{message}</p>}
         </div>
+
+        {controlSlabs.length > 0 && (
+          <div className="pp-slab-bar" data-testid="pricing-slab-bar">
+            <div className="pp-slab-bar-head">
+              <span className="pp-ctrl-label" id="pricing-slabs-label">Employee slabs</span>
+              <span className="pp-slab-bar-active" data-testid="pricing-active-slab">
+                {activeControlSlab
+                  ? `Active slab: ${formatSlabLabel(activeControlSlab)}`
+                  : safeCount > 0
+                    ? 'Outside standard slabs'
+                    : 'Enter an employee count'}
+              </span>
+            </div>
+            {controlSlabs.length > 1 && (
+              <div className="pp-slab-chips" role="group" aria-labelledby="pricing-slabs-label">
+                {controlSlabs.map((slab) => {
+                  const isActive =
+                    activeControlSlab?.minUsers === slab.minUsers &&
+                    activeControlSlab?.maxUsers === slab.maxUsers;
+                  return (
+                    <button
+                      key={`${slab.minUsers}-${slab.maxUsers}`}
+                      type="button"
+                      aria-pressed={isActive}
+                      className={isActive ? 'pp-slab-chip is-active' : 'pp-slab-chip'}
+                      data-testid={`slab-chip-${slab.minUsers}-${slab.maxUsers}`}
+                      onClick={() => updateCount(slab.minUsers)}
+                    >
+                      {formatSlabRange(slab)}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {query.isError && (
@@ -377,7 +434,8 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
       )}
       {packages.map((pkg, i) => {
         const applied = discounts[pkg.id]?.signature === `${cycle}:${coupon.trim()}` ? discounts[pkg.id] : undefined;
-        const totals = estimate(pkg, count, cycle, applied?.percent ?? 0);
+        const discountPercent = applied?.percent ?? 0;
+        const totals = estimate(pkg, count, cycle, discountPercent);
         const price = 'total' in totals ? inr(totals.total) : null;
         const popular = price !== null && isPopular(pkg, i, packages);
         const fill = popular || price === null;
@@ -385,6 +443,12 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
         const cta = packagePrimaryCta(pkg, checkoutHref(pkg, cycle, count, applied?.valid ? coupon.trim() : ''));
         const breakdownOpen = !!expandedBreakdowns[pkg.id];
         const validCouponCode = applied?.valid ? coupon.trim().toUpperCase() : undefined;
+        const transition =
+          prevValidCount !== null
+            ? describeSlabTransition(pkg, prevValidCount, count, cycle, discountPercent)
+            : null;
+        const pkgTiers = pkg.isCustom ? [] : sortedTiers(pkg.pricingTiers);
+        const currentCycleKey = cycleKey(cycle);
 
         return (
           <article key={pkg.id} style={{ zIndex: packages.length - i }} className={popular ? 'pp-card pp-popular' : 'pp-card'} data-testid={`card-plan-${pkg.id}`}>
@@ -422,6 +486,21 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
                   <p className="pp-price-sub">
                     Incl. 18% GST · {safeCount} {safeCount === 1 ? 'employee' : 'employees'}
                   </p>
+                  <span className="pp-slab-badge" data-testid={`slab-badge-${pkg.id}`}>
+                    {formatSlabLabel(totals.band)} slab
+                  </span>
+                  {transition && (
+                    <p
+                      role="status"
+                      className={`pp-slab-shift ${transition.direction === 'up' ? 'is-up' : 'is-down'}`}
+                      data-testid={`slab-shift-${pkg.id}`}
+                    >
+                      Moved to {formatSlabRange(transition.to)} slab
+                      {transition.totalDelta !== 0
+                        ? ` (${transition.totalDelta > 0 ? '+' : '−'}${inr(Math.abs(transition.totalDelta))})`
+                        : ''}
+                    </p>
+                  )}
                   {totals.discount > 0 && (
                     <span className="pp-savings-pill">
                       {validCouponCode ? `${validCouponCode} · ` : ''}Saved {inr(totals.discount)}
@@ -491,13 +570,47 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
 
             {!pkg.isCustom && !busy && 'total' in totals && breakdownOpen && (
               <div id={`breakdown-plan-${pkg.id}`} className="pp-breakdown-tray">
-                <PricingEstimatePanel
-                  isCustom={pkg.isCustom}
-                  employees={count}
-                  cycleName={cycleName}
-                  amounts={totals}
-                  couponCode={validCouponCode}
-                />
+                <div className={pkgTiers.length > 0 ? 'pp-breakdown-grid' : undefined}>
+                  {pkgTiers.length > 0 && (
+                    <div className="pp-slab-table" data-testid={`slab-table-${pkg.id}`}>
+                      <p className="pp-slab-table-title">
+                        Employee slabs · {cycleName} (before GST)
+                      </p>
+                      <ul>
+                        {pkgTiers.map((tier) => {
+                          const isCurrent =
+                            tier.minUsers === totals.band.minUsers &&
+                            tier.maxUsers === totals.band.maxUsers;
+                          const tierPrice = tier.prices[currentCycleKey];
+                          return (
+                            <li
+                              key={`${tier.tierId}-${tier.minUsers}-${tier.maxUsers}`}
+                              className={isCurrent ? 'pp-slab-row is-active' : 'pp-slab-row'}
+                            >
+                              <span className="pp-slab-row-range">
+                                {formatSlabLabel(tier)}
+                                {isCurrent && <span className="pp-slab-row-tag">Current</span>}
+                              </span>
+                              <span className="pp-slab-row-price">
+                                {typeof tierPrice === 'number' && tierPrice > 0
+                                  ? `${inr(tierPrice)}${activeMeta.suffix}`
+                                  : 'Unavailable'}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  )}
+                  <PricingEstimatePanel
+                    isCustom={pkg.isCustom}
+                    employees={count}
+                    cycleName={cycleName}
+                    slabLabel={formatSlabLabel(totals.band)}
+                    amounts={totals}
+                    couponCode={validCouponCode}
+                  />
+                </div>
               </div>
             )}
           </article>

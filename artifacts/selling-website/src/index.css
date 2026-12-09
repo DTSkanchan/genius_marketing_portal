@@ -1097,6 +1097,59 @@ html .hv3-tdot:hover:not(:disabled), html .hv3-arrow:hover:not(:disabled) { tran
   color: #374151;
 }
 
+.v3-pricing .pp-slab-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #ececf4;
+}
+
+.v3-pricing .pp-slab-bar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v3-pricing .pp-slab-bar-active {
+  font: 600 0.8rem/1.3 "Inter", "Plus Jakarta Sans", sans-serif;
+  color: var(--pp-main, #3352dd);
+}
+
+.v3-pricing .pp-slab-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.v3-pricing .pp-slab-chip {
+  appearance: none;
+  border: 1px solid #dfe3ef;
+  background: #f8f9fc;
+  color: #374151;
+  font: 600 0.78rem/1 "Inter", "Plus Jakarta Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+  padding: 7px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s, color 0.18s, box-shadow 0.18s;
+}
+
+.v3-pricing .pp-slab-chip:hover {
+  border-color: var(--pp-main, #3352dd);
+  color: var(--pp-main, #3352dd);
+}
+
+.v3-pricing .pp-slab-chip.is-active {
+  background: var(--pp-main, #3352dd);
+  border-color: var(--pp-main, #3352dd);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(51, 82, 221, 0.22);
+}
+
 /* Modules included list & View more */
 .v3-pricing .pp-more-wrap {
   margin-top: 12px;
@@ -1139,6 +1192,39 @@ html .hv3-tdot:hover:not(:disabled), html .hv3-arrow:hover:not(:disabled) { tran
   color: #6b7280;
 }
 
+.v3-pricing .pp-slab-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef2ff;
+  border: 1px solid #d5defd;
+  color: var(--pp-main, #3352dd);
+  font: 600 0.75rem/1.2 "Inter", "Plus Jakarta Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.v3-pricing .pp-slab-shift {
+  margin: 2px 0 0;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font: 600 0.74rem/1.3 "Inter", "Plus Jakarta Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.v3-pricing .pp-slab-shift.is-up {
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #b45309;
+}
+
+.v3-pricing .pp-slab-shift.is-down {
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
 .v3-pricing .pp-savings-pill {
   display: inline-flex;
   align-items: center;
@@ -1176,11 +1262,94 @@ html .hv3-tdot:hover:not(:disabled), html .hv3-arrow:hover:not(:disabled) { tran
   border-top: 1px solid #ececf4;
 }
 
+.v3-pricing .pp-breakdown-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
 @media (min-width: 992px) {
-  .v3-pricing .pp-breakdown-tray .gp-estimate-card {
-    max-width: 440px;
-    margin-left: auto;
+  .v3-pricing .pp-breakdown-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    gap: 20px;
   }
+}
+
+.v3-pricing .pp-slab-table {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: #f8f9fc;
+  border: 1px solid #e6e8f2;
+  text-align: left;
+}
+
+.v3-pricing .pp-slab-table-title {
+  margin: 0 0 10px;
+  font: 600 0.8rem/1.35 "Inter", "Plus Jakarta Sans", sans-serif;
+  color: #4b5563;
+}
+
+.v3-pricing .pp-slab-table ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v3-pricing .pp-slab-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font: 500 0.84rem/1.35 "Inter", "Plus Jakarta Sans", sans-serif;
+  color: #374151;
+}
+
+.v3-pricing .pp-slab-row.is-active {
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  color: #1e3a8a;
+  font-weight: 600;
+}
+
+.v3-pricing .pp-slab-row-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.v3-pricing .pp-slab-row-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--pp-main, #3352dd);
+  color: #fff;
+  font: 600 0.68rem/1.2 "Inter", "Plus Jakarta Sans", sans-serif;
+}
+
+.v3-pricing .pp-slab-row-price {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.gp-estimate-slab {
+  margin: -8px 0 14px;
+  font: 500 0.78rem/1.35 "Inter", "Plus Jakarta Sans", sans-serif;
+  color: #4b5563;
+}
+
+.gp-estimate-slab strong {
+  color: var(--pp-main, #3352dd);
+  font-weight: 600;
 }
 
 .gp-estimate-card {

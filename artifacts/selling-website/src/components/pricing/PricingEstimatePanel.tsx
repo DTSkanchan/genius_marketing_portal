@@ -58,6 +58,7 @@ export interface PricingEstimatePanelProps {
   errorAction?: ReactNode;
   employees: number;
   cycleName: string;
+  slabLabel?: string;
   amounts?: EstimateAmounts | null;
   couponCode?: string;
   /** True after an order is created in Checkout; false for pre-checkout estimates. */
@@ -72,6 +73,7 @@ export function PricingEstimatePanel({
   errorAction,
   employees,
   cycleName,
+  slabLabel,
   amounts,
   couponCode,
   confirmed = false,
@@ -136,6 +138,11 @@ export function PricingEstimatePanel({
       data-testid="pricing-estimate-panel"
     >
       <p className="gp-estimate-title">{title}</p>
+      {slabLabel && (
+        <p className="gp-estimate-slab" data-testid="estimate-slab-label">
+          Pricing slab: <strong>{slabLabel}</strong>
+        </p>
+      )}
       <dl className="gp-estimate-rows">
         {rows.map((row) => (
           <div

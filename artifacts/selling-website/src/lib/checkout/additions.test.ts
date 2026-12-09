@@ -2,13 +2,18 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { AdminPackage } from '@workspace/api-client-react';
 import {
+  collectControlSlabs,
   cycles,
   cycleSummaryLabel,
+  describeSlabTransition,
   estimate,
   firstOfferedCycle,
+  formatSlabLabel,
+  formatSlabRange,
   isBillingCycleValidationError,
   offeredCycles,
   parseCycle,
+  resolveSlabContext,
   UNAVAILABLE_CYCLE_MESSAGE,
 } from './pricing';
 import {
@@ -111,4 +116,86 @@ test('classifyNewsletterError maps rate limit, validation, and network errors', 
 test('unsubscribe route has noindex page meta', () => {
   const meta = getPageMeta('/newsletter/unsubscribe');
   assert.equal(meta?.noindex, true);
+});
+
+const multiSlab: AdminPackage = {
+  ...essential,
+  id: 29,
+  name: 'Growth HR',
+  pricingTiers: [
+    { tierId: 102, minUsers: 51, maxUsers: 100, prices: { monthly: 6999, quarterly: 19999, halfYearly: 37999, annual: 69990 } },
+    { tierId: 101, minUsers: 1, maxUsers: 50, prices: { monthly: 4999, quarterly: 14247, halfYearly: 26995, annual: 50990 } },
+    { tierId: 103, minUsers: 101, maxUsers: 250, prices: { monthly: 9999, quarterly: 28999, halfYearly: null, annual: 99990 } },
+  ],
+};
+
+const customPlan: AdminPackage = {
+  ...essential,
+  id: 30,
+  name: 'Enterprise Custom',
+  isCustom: true,
+  pricingTiers: [],
+};
+
+test('formatSlabRange and formatSlabLabel format standard, single-user, and 1000+ ranges', () => {
+  assert.equal(formatSlabRange({ minUsers: 1, maxUsers: 50 }), '1–50');
+  assert.equal(formatSlabLabel({ minUsers: 51, maxUsers: 100 }), '51–100 employees');
+  assert.equal(formatSlabLabel({ minUsers: 1, maxUsers: 1 }), '1 employee');
+  assert.equal(formatSlabRange({ minUsers: 1001, maxUsers: 5000 }), '1,001–5,000');
+});
+
+test('resolveSlabContext finds active and next slabs and handles boundaries and custom plans', () => {
+  const at50 = resolveSlabContext(multiSlab, 50);
+  assert.equal(at50.active?.minUsers, 1);
+  assert.equal(at50.active?.maxUsers, 50);
+  assert.equal(at50.next?.minUsers, 51);
+
+  const at51 = resolveSlabContext(multiSlab, 51);
+  assert.equal(at51.active?.minUsers, 51);
+  assert.equal(at51.next?.minUsers, 101);
+
+  const atHighest = resolveSlabContext(multiSlab, 200);
+  assert.equal(atHighest.active?.minUsers, 101);
+  assert.equal(atHighest.next, null);
+
+  const outOfRange = resolveSlabContext(multiSlab, 500);
+  assert.equal(outOfRange.active, null);
+  assert.equal(outOfRange.next, null);
+  assert.equal(outOfRange.tiers.length, 3);
+
+  const custom = resolveSlabContext(customPlan, 50);
+  assert.equal(custom.active, null);
+  assert.equal(custom.tiers.length, 0);
+});
+
+test('collectControlSlabs deduplicates across paid packages, skips custom, and sorts ascending', () => {
+  assert.deepEqual(collectControlSlabs([multiSlab, essential, customPlan]), [
+    { minUsers: 1, maxUsers: 50 },
+    { minUsers: 51, maxUsers: 100 },
+    { minUsers: 101, maxUsers: 250 },
+  ]);
+});
+
+test('describeSlabTransition explains 50->51 jumps, downward shifts, and ignores same-slab or unavailable cycles', () => {
+  const up = describeSlabTransition(multiSlab, 50, 51, 0);
+  assert.ok(up);
+  assert.equal(up.direction, 'up');
+  assert.equal(up.from.maxUsers, 50);
+  assert.equal(up.to.minUsers, 51);
+  assert.equal(up.grossDelta, 2000);
+  assert.equal(up.totalDelta, (6999 + Math.round(6999 * 0.18)) - (4999 + Math.round(4999 * 0.18)));
+
+  const down = describeSlabTransition(multiSlab, 51, 50, 0);
+  assert.ok(down);
+  assert.equal(down.direction, 'down');
+  assert.equal(down.grossDelta, -2000);
+
+  // Staying inside the same slab produces no transition notice
+  assert.equal(describeSlabTransition(multiSlab, 10, 50, 0), null);
+
+  // Moving into a slab where the chosen cycle is unavailable produces no transition notice
+  assert.equal(describeSlabTransition(multiSlab, 100, 101, 2), null);
+
+  // Custom plan produces no transition notice
+  assert.equal(describeSlabTransition(customPlan, 50, 51, 0), null);
 });

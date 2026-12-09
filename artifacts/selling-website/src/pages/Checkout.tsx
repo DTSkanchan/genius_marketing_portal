@@ -18,11 +18,13 @@ import {
   cycleSummaryLabel,
   estimate,
   firstOfferedCycle,
+  formatSlabLabel,
   inr,
   isBillingCycleValidationError,
   offeredCycles,
   parseCycle,
   RESET_CYCLE_MESSAGE,
+  resolveSlabContext,
 } from '@/lib/checkout/pricing';
 import { openRazorpay, type RazorpayProof } from '@/lib/checkout/razorpay';
 import { verifyAndRecover, retryable } from '@/lib/checkout/recovery';
@@ -75,6 +77,11 @@ export default function Checkout() {
   const signature = `${values.packageId}:${values.billingCycle}:${values.couponCode.trim()}`;
   const percent = coupon?.signature === signature && coupon.valid ? coupon.percent : 0;
   const preview = estimate(selected, values.employeeCount, values.billingCycle, percent);
+  const activeBand = context
+    ? resolveSlabContext(packages.data?.find(p => p.id === context.packageId), context.employeeCount).active
+    : 'band' in preview
+      ? preview.band
+      : null;
   const expired = !!context && (result?.status === 'Expired' || Date.parse(context.order.expiresAt) <= now);
   const terminal = result?.status === 'Paid' || result?.status === 'UnderReview';
   const totals = result && 'total' in result ? result : context?.order ?? ('total' in preview ? preview : null);
@@ -287,6 +294,7 @@ export default function Checkout() {
                 error={!context && 'error' in preview ? preview.error : null}
                 employees={context ? context.employeeCount : values.employeeCount}
                 cycleName={cycleSummaryLabel(context ? context.billingCycle : values.billingCycle)}
+                slabLabel={activeBand ? formatSlabLabel(activeBand) : undefined}
                 amounts={totals ? { gross: totals.gross, discount: totals.discount, net: totals.gross - totals.discount, gst: totals.gst, total: totals.total } : null}
                 couponCode={!context && coupon?.signature === signature && coupon.valid ? values.couponCode.trim() : undefined}
                 confirmed={!!context}

@@ -6,7 +6,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Building, ChevronDown, Mail, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { offeredCycles } from '@/lib/checkout/pricing';
+import { formatSlabLabel, formatSlabRange, offeredCycles, resolveSlabContext } from '@/lib/checkout/pricing';
 import { PhoneField } from '@/components/PhoneField';
 
 export const checkoutSchema = z.object({
@@ -34,6 +34,10 @@ export function CheckoutFields({ form, packages, onSubmit }: { form: UseFormRetu
   const lookups = useGetFormLookups({ query: { queryKey: getGetFormLookupsQueryKey(), retry: false } });
   const country = form.watch('countryId'), state = form.watch('stateId');
   const phoneCountryId = form.watch('phoneCountryId');
+  const selectedPackageId = form.watch('packageId');
+  const employeeCount = form.watch('employeeCount');
+  const selectedPackage = packages.find(p => p.id === selectedPackageId);
+  const employeeSlab = resolveSlabContext(selectedPackage, employeeCount);
   const states = useGetFormStates({ countryId: country }, { query: { queryKey: getGetFormStatesQueryKey({ countryId: country }), enabled: country > 0, retry: false } });
   const cities = useGetFormCities({ stateId: state }, { query: { queryKey: getGetFormCitiesQueryKey({ stateId: state }), enabled: state > 0, retry: false } });
   const text = (name: 'companyName' | 'contactName' | 'email' | 'gstin' | 'password' | 'confirmPassword', label: string, type = 'text') => (
@@ -96,7 +100,23 @@ export function CheckoutFields({ form, packages, onSubmit }: { form: UseFormRetu
         {select('billingCycle', 'Billing cycle *', offeredCycles(packages).map(c => ({ id: c.id, name: c.name })))}
         <FormField control={form.control} name="employeeCount" render={({ field }) => <FormItem>
           <FormLabel>Employee Count *</FormLabel><FormControl><Input {...field} type="number" min={1} max={1000000} step={1}
-            value={Number.isNaN(field.value) ? '' : field.value} onChange={e => field.onChange(e.target.valueAsNumber)} className="h-14 rounded-xl bg-muted border-border" /></FormControl><FormMessage />
+            value={Number.isNaN(field.value) ? '' : field.value} onChange={e => field.onChange(e.target.valueAsNumber)} className="h-14 rounded-xl bg-muted border-border" /></FormControl>
+          {selectedPackage && !selectedPackage.isCustom && employeeSlab.active && (
+            <p className="text-xs text-muted-foreground" data-testid="checkout-employee-slab">
+              Applies <strong>{formatSlabLabel(employeeSlab.active)}</strong> slab
+              {employeeSlab.next
+                ? ` · Next slab (${formatSlabRange(employeeSlab.next)}) starts at ${employeeSlab.next.minUsers.toLocaleString('en-IN')}`
+                : employeeSlab.tiers.length > 1
+                  ? ' · Highest standard slab'
+                  : ''}
+            </p>
+          )}
+          {selectedPackage && !selectedPackage.isCustom && !employeeSlab.active && employeeSlab.tiers.length > 0 && Number.isInteger(employeeCount) && employeeCount > 0 && (
+            <p className="text-xs text-muted-foreground" data-testid="checkout-employee-slab">
+              Standard slabs cover up to {employeeSlab.tiers[employeeSlab.tiers.length - 1].maxUsers.toLocaleString('en-IN')} employees.
+            </p>
+          )}
+          <FormMessage />
         </FormItem>} />
       </div>
       {lookups.isLoading && <p role="status">Loading locations and industries…</p>}

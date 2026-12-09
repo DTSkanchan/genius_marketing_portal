@@ -85,6 +85,91 @@ export function isBillingCycleValidationError(error: unknown): boolean {
 export const inr = (n: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
 
+const numFmt = new Intl.NumberFormat('en-IN');
+
+export function sortedTiers(tiers: ReadonlyArray<AdminPricingTier>): AdminPricingTier[] {
+  return [...tiers].sort((a, b) => a.minUsers - b.minUsers || a.maxUsers - b.maxUsers);
+}
+
+export function formatSlabRange(tier: Pick<AdminPricingTier, 'minUsers' | 'maxUsers'>): string {
+  const min = numFmt.format(tier.minUsers);
+  const max = numFmt.format(tier.maxUsers);
+  return tier.minUsers === tier.maxUsers ? min : `${min}–${max}`;
+}
+
+export function formatSlabLabel(tier: Pick<AdminPricingTier, 'minUsers' | 'maxUsers'>): string {
+  const unit = tier.minUsers === 1 && tier.maxUsers === 1 ? 'employee' : 'employees';
+  return `${formatSlabRange(tier)} ${unit}`;
+}
+
+export interface SlabContext {
+  active: AdminPricingTier | null;
+  next: AdminPricingTier | null;
+  tiers: AdminPricingTier[];
+}
+
+export function resolveSlabContext(
+  pkg: Pick<AdminPackage, 'isCustom' | 'pricingTiers'> | undefined,
+  employees: number,
+): SlabContext {
+  if (!pkg || pkg.isCustom) return { active: null, next: null, tiers: [] };
+  const tiers = sortedTiers(pkg.pricingTiers);
+  if (!Number.isInteger(employees) || employees < 1) {
+    return { active: null, next: tiers[0] ?? null, tiers };
+  }
+  const active = tiers.find(t => employees >= t.minUsers && employees <= t.maxUsers) ?? null;
+  const threshold = active ? active.maxUsers : employees;
+  const next = tiers.find(t => t.minUsers > threshold) ?? null;
+  return { active, next, tiers };
+}
+
+export function collectControlSlabs(
+  packages: ReadonlyArray<Pick<AdminPackage, 'isCustom' | 'pricingTiers'>>,
+): Array<{ minUsers: number; maxUsers: number }> {
+  const seen = new Map<string, { minUsers: number; maxUsers: number }>();
+  for (const pkg of packages) {
+    if (pkg.isCustom) continue;
+    for (const tier of pkg.pricingTiers) {
+      const key = `${tier.minUsers}-${tier.maxUsers}`;
+      if (!seen.has(key)) {
+        seen.set(key, { minUsers: tier.minUsers, maxUsers: tier.maxUsers });
+      }
+    }
+  }
+  return [...seen.values()].sort((a, b) => a.minUsers - b.minUsers || a.maxUsers - b.maxUsers);
+}
+
+export interface SlabTransition {
+  from: AdminPricingTier;
+  to: AdminPricingTier;
+  direction: 'up' | 'down';
+  grossDelta: number;
+  totalDelta: number;
+}
+
+export function describeSlabTransition(
+  pkg: AdminPackage | undefined,
+  prevEmployees: number,
+  nextEmployees: number,
+  cycle: AdminCycle,
+  discountPercent = 0,
+): SlabTransition | null {
+  if (!pkg || pkg.isCustom || prevEmployees === nextEmployees) return null;
+  const prev = estimate(pkg, prevEmployees, cycle, discountPercent);
+  const next = estimate(pkg, nextEmployees, cycle, discountPercent);
+  if (!('band' in prev) || !('band' in next)) return null;
+  if (prev.band.minUsers === next.band.minUsers && prev.band.maxUsers === next.band.maxUsers) {
+    return null;
+  }
+  return {
+    from: prev.band,
+    to: next.band,
+    direction: next.band.minUsers >= prev.band.minUsers ? 'up' : 'down',
+    grossDelta: next.gross - prev.gross,
+    totalDelta: next.total - prev.total,
+  };
+}
+
 export type BandEstimate =
   | { error: string; unavailableCycle?: boolean }
   | {
