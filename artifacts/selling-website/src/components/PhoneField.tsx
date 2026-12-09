@@ -132,9 +132,9 @@ export function PhoneField({
             emptyText="No country found."
             className={cn(error && 'err')}
             style={{
-              flex: '0 0 42%',
-              minWidth: '124px',
-              maxWidth: '185px',
+              flex: '0 0 44%',
+              minWidth: '132px',
+              maxWidth: '210px',
               border: error ? '1.5px solid #e0357a' : '1.5px solid var(--line, #e2e8f0)',
               background: '#fafaff',
               borderRadius: '12px',

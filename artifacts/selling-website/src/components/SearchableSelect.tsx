@@ -105,16 +105,35 @@ export function SearchableSelect({
           aria-label={ariaLabel}
           disabled={disabled}
           data-testid={testId}
-          style={style}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+            textAlign: 'left',
+            ...style,
+          }}
           className={cn(
             'flex items-center justify-between gap-2 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50 disabled:cursor-not-allowed',
             className,
           )}
         >
-          <span className={cn('truncate', !selected && 'text-muted-foreground')}>
+          <span
+            className={cn('truncate', !selected && 'text-muted-foreground')}
+            style={{
+              minWidth: 0,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
             {selected ? selected.label : placeholder}
           </span>
-          <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 opacity-60" />
+          <ChevronDown
+            aria-hidden="true"
+            className="h-4 w-4 shrink-0 opacity-60"
+            style={{ flexShrink: 0 }}
+          />
         </button>
       </PopoverTrigger>
       <PopoverContent
