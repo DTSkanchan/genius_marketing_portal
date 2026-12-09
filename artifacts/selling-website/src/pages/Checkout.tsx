@@ -286,6 +286,16 @@ export default function Checkout() {
               <p className="font-semibold mb-2">Contact Sales for this plan.</p>
               <Link href="/contact" className="underline">Contact Sales</Link>
             </div>
+          ) : !context && 'outsideSlabs' in preview && preview.outsideSlabs ? (
+            <div className="mb-6 rounded-2xl border border-border bg-muted/60 p-5" data-testid="checkout-outside-slabs">
+              <p className="font-semibold text-foreground mb-1">Custom quote required</p>
+              <p className="text-sm text-muted-foreground mb-4">{preview.error}</p>
+              <Button asChild className="w-full rounded-xl font-semibold">
+                <Link href={`/contact?packageId=${selected?.id ?? ''}&employees=${values.employeeCount}`}>
+                  Talk to Sales
+                </Link>
+              </Button>
+            </div>
           ) : (
             <div className="mb-6">
               <PricingEstimatePanel

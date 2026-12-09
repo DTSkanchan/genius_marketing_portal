@@ -513,6 +513,15 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
                     {UNAVAILABLE_CYCLE_MESSAGE}
                   </p>
                 </div>
+              ) : 'outsideSlabs' in totals && totals.outsideSlabs ? (
+                <div className="pp-price-head" data-testid={`outside-slabs-${pkg.id}`}>
+                  <div className="pp-price"><span>Custom quote</span></div>
+                  <p className="pp-price-sub" style={{ fontWeight: 500, color: '#475569', textAlign: 'center' }}>
+                    {totals.maxSlabUsers
+                      ? `Standard slabs cover up to ${totals.maxSlabUsers.toLocaleString('en-IN')} employees. Talk to Sales for ${safeCount.toLocaleString('en-IN')} employees.`
+                      : totals.error}
+                  </p>
+                </div>
               ) : (
                 <PricingEstimatePanel
                   error={totals.error}
@@ -529,6 +538,15 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
                   data-testid={`link-plan-${pkg.id}`}
                 >
                   {cta.label} <i className="bi bi-arrow-right" />
+                </Link>
+              ) : 'outsideSlabs' in totals && totals.outsideSlabs ? (
+                <Link
+                  onClick={() => trackAnalyticsEvent('plan_selected', { package_id: pkg.id })}
+                  href={`/contact?packageId=${pkg.id}&employees=${safeCount}`}
+                  className="pp-btn pp-btn-fill"
+                  data-testid={`link-plan-sales-${pkg.id}`}
+                >
+                  Talk to Sales <i className="bi bi-arrow-right" />
                 </Link>
               ) : 'unavailableCycle' in totals && totals.unavailableCycle ? (
                 <button className="pp-btn" type="button" disabled data-testid={`disabled-plan-${pkg.id}`}>

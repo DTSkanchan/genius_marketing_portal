@@ -171,7 +171,7 @@ export function describeSlabTransition(
 }
 
 export type BandEstimate =
-  | { error: string; unavailableCycle?: boolean }
+  | { error: string; unavailableCycle?: boolean; outsideSlabs?: boolean; maxSlabUsers?: number }
   | {
       gross: number;
       discount: number;
@@ -193,7 +193,17 @@ export function estimate(
     return { error: 'Enter a whole employee count between 1 and 1,000,000.' } as const;
   }
   const band = pkg.pricingTiers.find(t => employees >= t.minUsers && employees <= t.maxUsers);
-  if (!band) return { error: 'Employee count is outside all available bands. Contact Sales.' } as const;
+  if (!band) {
+    const sorted = sortedTiers(pkg.pricingTiers);
+    const maxSlabUsers = sorted.length > 0 ? sorted[sorted.length - 1].maxUsers : undefined;
+    return {
+      error: maxSlabUsers
+        ? `Standard slabs cover up to ${numFmt.format(maxSlabUsers)} employees. Talk to Sales for custom pricing.`
+        : 'Employee count is outside standard slabs. Talk to Sales for custom pricing.',
+      outsideSlabs: true,
+      maxSlabUsers,
+    } as const;
+  }
   const gross = band.prices[cycleKey(cycle)];
   if (gross === null || gross === undefined || gross <= 0) {
     return { error: UNAVAILABLE_CYCLE_MESSAGE, unavailableCycle: true } as const;

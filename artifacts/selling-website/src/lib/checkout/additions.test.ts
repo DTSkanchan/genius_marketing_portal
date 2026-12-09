@@ -199,3 +199,12 @@ test('describeSlabTransition explains 50->51 jumps, downward shifts, and ignores
   // Custom plan produces no transition notice
   assert.equal(describeSlabTransition(customPlan, 50, 51, 0), null);
 });
+
+test('estimate flags employee counts above all slabs with outsideSlabs and maxSlabUsers for Talk to Sales CTA', () => {
+  const result = estimate(multiSlab, 600, 1);
+  assert.ok('error' in result);
+  assert.equal(result.outsideSlabs, true);
+  assert.equal(result.maxSlabUsers, 250);
+  assert.match(result.error, /250/);
+  assert.match(result.error, /Talk to Sales/i);
+});
