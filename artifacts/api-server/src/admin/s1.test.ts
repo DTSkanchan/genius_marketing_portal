@@ -233,7 +233,7 @@ test("gateway HTTP: migrated S2/S3/S4 contracts, secure cookies, receipts and lo
     return { r, text, data: r.headers.get("content-type")?.includes("json") ? JSON.parse(text) : undefined };
   };
   try {
-    assert.deepEqual((await call("/health")).data, { mode: "mock", adminReachable: null });
+    assert.deepEqual((await call("/health")).data, { env: "legacy", mode: "mock", adminReachable: null });
     const catalogue = (await call("/public/packages")).data;
     assert.equal(catalogue[0].id, 25); assert.equal(catalogue[0].prices.quarterly, 14247);
     for (const p of catalogue) for (const f of ["id", "isCustom", "features", "pricingTiers"]) assert.ok(f in p);

@@ -92,7 +92,8 @@ export function createGateway(adapter: AdminAdapter): IRouter {
         if (e instanceof AdminFault && e.requestId) res.set("X-Request-Id", e.requestId);
       }
     }
-    res.json({ mode: adapter.mode, adminReachable });
+    const env = "env" in adapter && typeof adapter.env === "string" ? adapter.env : "legacy";
+    res.json({ env, mode: adapter.mode, adminReachable });
   });
   router.get("/public/packages", async (_req, res): Promise<void> => {
     const result = await adapter.request<AdminPackage[]>("GET", "/public/packages");
