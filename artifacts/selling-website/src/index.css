@@ -1175,6 +1175,36 @@ html .hv3-tdot:hover:not(:disabled), html .hv3-arrow:hover:not(:disabled) { tran
   gap: 6px;
 }
 
+.v3-pricing .pp-price-gst-line {
+  margin: 0;
+  font: 600 0.8rem/1.35 "Inter", "Plus Jakarta Sans", sans-serif;
+  color: #334155;
+  text-align: center;
+}
+
+.pr-price-wrap {
+  margin-bottom: 18px;
+}
+
+.pr-price-wrap .pr-price {
+  margin-bottom: 6px;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.pr-price-gst {
+  margin: 0;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f0f0f4;
+  font: 500 0.8rem/1.4 "Inter", "Plus Jakarta Sans", sans-serif;
+  color: #475569;
+}
+
+.pr-price-gst strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+
 .v3-pricing .pp-price {
   display: inline-flex;
   align-items: baseline;

@@ -165,6 +165,7 @@ export function HomePricingCards() {
         const popular = isPopular(pkg, i, paid);
         const pkgModules = modulesForPackage(allModules, pkg.id);
         const rawPrice = packagePriceForCycle(pkg, cycle, 10);
+        const totals = estimate(pkg, 10, cycle, 0);
         const cta = packagePrimaryCta(pkg, checkoutHref(pkg, cycle, 10));
         return (
           <article key={pkg.id} className={popular ? 'pr-card pr-popular' : 'pr-card'} data-testid={`card-plan-${pkg.id}`}>
@@ -173,8 +174,13 @@ export function HomePricingCards() {
             {' '}
             <p className="pr-desc">{pkg.tagline}</p>
             {' '}
-            {rawPrice !== null ? (
-              <div className="pr-price"><span>{inr(rawPrice)}</span><small>{activeMeta.suffix}</small></div>
+            {rawPrice !== null && 'total' in totals ? (
+              <div className="pr-price-wrap">
+                <div className="pr-price"><span>{inr(totals.gross)}</span><small>{activeMeta.suffix}</small></div>
+                <p className="pr-price-gst" data-testid={`home-gst-breakdown-${pkg.id}`}>
+                  + {inr(totals.gst)} GST (18%) · <strong>{inr(totals.total)}</strong> total
+                </p>
+              </div>
             ) : (
               <p className="pr-desc" style={{ fontWeight: 600, color: '#64748b' }} data-testid={`unavailable-cycle-${pkg.id}`}>
                 {UNAVAILABLE_CYCLE_MESSAGE}
@@ -483,6 +489,11 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
                     <span>{price}</span>
                     <small>{activeMeta.suffix}</small>
                   </div>
+                  <p className="pp-price-gst-line" data-testid={`price-gst-breakdown-${pkg.id}`}>
+                    {totals.discount > 0
+                      ? `Plan ${inr(totals.gross)} − ${inr(totals.discount)} + ${inr(totals.gst)} GST (18%)`
+                      : `Plan ${inr(totals.gross)} + ${inr(totals.gst)} GST (18%)`}
+                  </p>
                   <p className="pp-price-sub">
                     Incl. 18% GST · {safeCount} {safeCount === 1 ? 'employee' : 'employees'}
                   </p>
