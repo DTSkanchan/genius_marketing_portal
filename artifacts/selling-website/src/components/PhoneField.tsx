@@ -279,7 +279,7 @@ export function PhoneField({
             error ? 'border-destructive' : 'border-border',
             isCompact
               ? 'h-9 px-2 text-xs w-[44%] min-w-[104px] max-w-[140px] rounded-md bg-background'
-              : 'h-14 px-2.5 w-[44%] min-w-[120px] max-w-[180px]',
+              : 'h-14 px-3 w-[44%] min-w-[140px] max-w-[240px]',
           )}
         />
         <input

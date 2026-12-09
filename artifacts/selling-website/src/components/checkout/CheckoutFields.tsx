@@ -117,17 +117,19 @@ export function CheckoutFields({ form, packages, onSubmit }: { form: UseFormRetu
     <div className="grid md:grid-cols-2 gap-6">
       {text('contactName', 'Full Name *')}
       {text('companyName', 'Company *')}
-      {text('email', 'Billing Email *', 'email')}
-      <FormField control={form.control} name="phone" render={({ field, fieldState }) => (
-        <PhoneField
-          optional
-          value={field.value}
-          countryId={phoneCountryId}
-          onValueChange={v => { field.onChange(v); form.clearErrors('phone'); }}
-          onCountryChange={id => { form.setValue('phoneCountryId', id); form.clearErrors('phone'); }}
-          error={fieldState.error?.message}
-        />
-      )} />
+      <div className="md:col-span-2">{text('email', 'Billing Email *', 'email')}</div>
+      <div className="md:col-span-2">
+        <FormField control={form.control} name="phone" render={({ field, fieldState }) => (
+          <PhoneField
+            optional
+            value={field.value}
+            countryId={phoneCountryId}
+            onValueChange={v => { field.onChange(v); form.clearErrors('phone'); }}
+            onCountryChange={id => { form.setValue('phoneCountryId', id); form.clearErrors('phone'); }}
+            error={fieldState.error?.message}
+          />
+        )} />
+      </div>
     </div>
     <div className="border-t border-border pt-8"><h4 className="font-display text-2xl font-bold mb-6">Tax Information</h4>{text('gstin', 'GSTIN (Optional)')}</div>
     <div className="border-t border-border pt-8"><h4 className="font-display text-2xl font-bold mb-6">Company Setup</h4>

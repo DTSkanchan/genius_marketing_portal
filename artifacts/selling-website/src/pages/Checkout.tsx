@@ -240,19 +240,19 @@ export default function Checkout() {
   if (packages.isError) return shell(<div role="alert">Plans could not be loaded. <Button onClick={() => packages.refetch()}>Retry</Button></div>);
   if (renewalId && !context) return shell(<div role="alert">{error}<p><Link href="/portal/subscription">Back to Subscription</Link></p><Link href="/portal/login">Sign in</Link></div>);
   return <AppLayout><div className="min-h-screen pb-24 bg-background text-foreground">
-    <div className="bg-card border-b border-border pt-32 pb-8 sticky top-0 z-30"><div className="container mx-auto px-4 max-w-6xl">
+    <div className="bg-card border-b border-border pt-32 pb-8 sticky top-0 z-30"><div className="container mx-auto px-4 md:px-8 max-w-7xl">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6"><h1 className="font-display text-3xl font-extrabold text-foreground flex items-center gap-3"><Lock className="w-6 h-6 text-[var(--color-compliance)]" /> Secure Checkout</h1>
         <div className="flex flex-wrap gap-3 text-sm font-bold">{['details', 'payment', 'success'].map((s, i) => <span key={s} className={`px-4 py-2 rounded-full ${stage === s ? 'bg-slate-900 text-white dark:bg-white dark:text-foreground' : 'text-muted-foreground bg-muted'}`}>{i + 1}. {s[0].toUpperCase() + s.slice(1)}</span>)}</div>
       </div></div></div>
-    <div className="container mx-auto px-4 max-w-6xl mt-12">
+    <div className="container mx-auto px-4 md:px-8 max-w-7xl mt-12">
       {terminal ? <div className="bg-card border border-border rounded-3xl p-8 md:p-20 text-center max-w-3xl mx-auto shadow-2xl" data-testid="payment-result">
         <CheckCircle className="w-20 h-20 text-green-600 mx-auto mb-6" />
         <h2 className="font-display text-3xl font-bold">{result.status === 'UnderReview' ? 'Payment received, our team will contact you.' : 'Payment received. Sign in with the email and password you used.'}</h2>
         {result.invoiceNumber && <p className="mt-6">Invoice number: {result.invoiceNumber}</p>}
         {totals && <p className="mt-4 text-2xl font-bold">Total paid: {inr(totals.total)}</p>}
         <div className="mt-8 flex flex-wrap justify-center gap-4"><Link href="/portal/login" className="font-bold underline">Sign in</Link>{renewalId && result.status === 'Paid' && <Link href="/portal/dashboard" className="font-bold underline">Go to portal</Link>}</div>
-      </div> : <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-        <div className="lg:col-span-7 min-w-0 space-y-8"><div className="bg-card border border-border p-8 md:p-12 rounded-3xl shadow-xl">
+      </div> : <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+        <div className="lg:col-span-8 min-w-0 space-y-8"><div className="bg-card border border-border p-6 md:p-10 rounded-3xl shadow-xl">
           {!context ? <><h2 className="font-display text-3xl font-bold mb-8">Organization Details</h2><CheckoutFields form={form} packages={packages.data ?? []} onSubmit={create} /></>
             : <><h2 className="font-display text-3xl font-bold mb-8 flex items-center gap-3"><CreditCard /> Secure Payment</h2>
               <p className="break-all">Order: {context.order.orderId}</p>
@@ -270,7 +270,7 @@ export default function Checkout() {
           {message && <p role="status" className="mt-6">{message}</p>}
           {error && <p role="alert" className="mt-6 text-red-700">{error} <Link href="/portal/login" className="underline">Sign in</Link> or <Link href="/contact" className="underline">contact support</Link>.</p>}
         </div></div>
-        <div className="lg:col-span-5 min-w-0"><div className="bg-card border border-border rounded-3xl p-8 shadow-xl">
+        <div className="lg:col-span-4 min-w-0"><div className="bg-card border border-border rounded-3xl p-6 md:p-8 shadow-xl">
           <h2 className="font-display text-2xl font-bold mb-6">Plan Summary {!context && <small className="text-sm">Estimate</small>}</h2>
           <p className="mb-6 font-bold">{context ? packages.data?.find(p => p.id === context.packageId)?.name : selected?.name}</p>
           {!context && !selected?.isCustom && <>
