@@ -92,14 +92,11 @@ export function sortedTiers(tiers: ReadonlyArray<AdminPricingTier>): AdminPricin
 }
 
 export function formatSlabRange(tier: Pick<AdminPricingTier, 'minUsers' | 'maxUsers'>): string {
-  const min = numFmt.format(tier.minUsers);
-  const max = numFmt.format(tier.maxUsers);
-  return tier.minUsers === tier.maxUsers ? min : `${min}–${max}`;
+  return `Upto ${numFmt.format(tier.maxUsers)}`;
 }
 
 export function formatSlabLabel(tier: Pick<AdminPricingTier, 'minUsers' | 'maxUsers'>): string {
-  const unit = tier.minUsers === 1 && tier.maxUsers === 1 ? 'employee' : 'employees';
-  return `${formatSlabRange(tier)} ${unit}`;
+  return `${formatSlabRange(tier)} Employee`;
 }
 
 export interface SlabContext {

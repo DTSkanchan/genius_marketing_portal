@@ -500,7 +500,7 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
                     Incl. 18% GST · {safeCount} {safeCount === 1 ? 'employee' : 'employees'}
                   </p>
                   <span className="pp-slab-badge" data-testid={`slab-badge-${pkg.id}`}>
-                    {formatSlabLabel(totals.band)} slab
+                    {formatSlabLabel(totals.band)}
                   </span>
                   {transition && (
                     <p

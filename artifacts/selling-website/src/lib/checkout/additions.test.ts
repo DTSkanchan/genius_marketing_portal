@@ -139,10 +139,10 @@ const customPlan: AdminPackage = {
 };
 
 test('formatSlabRange and formatSlabLabel format standard, single-user, and 1000+ ranges', () => {
-  assert.equal(formatSlabRange({ minUsers: 1, maxUsers: 50 }), '1–50');
-  assert.equal(formatSlabLabel({ minUsers: 51, maxUsers: 100 }), '51–100 employees');
-  assert.equal(formatSlabLabel({ minUsers: 1, maxUsers: 1 }), '1 employee');
-  assert.equal(formatSlabRange({ minUsers: 1001, maxUsers: 5000 }), '1,001–5,000');
+  assert.equal(formatSlabRange({ minUsers: 1, maxUsers: 50 }), 'Upto 50');
+  assert.equal(formatSlabLabel({ minUsers: 51, maxUsers: 100 }), 'Upto 100 Employee');
+  assert.equal(formatSlabLabel({ minUsers: 1, maxUsers: 1 }), 'Upto 1 Employee');
+  assert.equal(formatSlabRange({ minUsers: 1001, maxUsers: 5000 }), 'Upto 5,000');
 });
 
 test('resolveSlabContext finds active and next slabs and handles boundaries and custom plans', () => {
