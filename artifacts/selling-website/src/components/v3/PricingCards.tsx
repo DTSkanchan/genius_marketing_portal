@@ -254,6 +254,8 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
   const [coupon, setCoupon] = useState('');
   const [discounts, setDiscounts] = useState<Record<number, { percent: number; message: string; valid: boolean; signature: string }>>({});
   const [expandedBreakdowns, setExpandedBreakdowns] = useState<Record<number, boolean>>({});
+  const [revealedCards, setRevealedCards] = useState<Record<number, boolean>>({});
+  const cardRefs = useRef<Record<number, HTMLElement | null>>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const query = useGetPackages();
@@ -281,6 +283,46 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
       setCycle(firstOfferedCycle(packages));
     }
   }, [packages.length, availableCycles, cycle]);
+
+  useEffect(() => {
+    if (packages.length === 0) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setRevealedCards(Object.fromEntries(packages.map((p) => [p.id, true])));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        const newlyVisible: number[] = [];
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const id = Number((entry.target as HTMLElement).dataset.packageId);
+          if (Number.isFinite(id)) {
+            newlyVisible.push(id);
+            io.unobserve(entry.target);
+          }
+        }
+        if (newlyVisible.length > 0) {
+          setRevealedCards((prev) => {
+            let changed = false;
+            const next = { ...prev };
+            for (const id of newlyVisible) {
+              if (!next[id]) {
+                next[id] = true;
+                changed = true;
+              }
+            }
+            return changed ? next : prev;
+          });
+        }
+      },
+      { threshold: 0.18, rootMargin: '0px 0px -6% 0px' },
+    );
+    for (const pkg of packages) {
+      const el = cardRefs.current[pkg.id];
+      if (el) io.observe(el);
+    }
+    return () => io.disconnect();
+  }, [packages]);
 
   const toggleBreakdown = (pkgId: number) =>
     setExpandedBreakdowns((prev) => ({ ...prev, [pkgId]: !prev[pkgId] }));
@@ -458,8 +500,23 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
         const pkgTiers = pkg.isCustom ? [] : sortedTiers(pkg.pricingTiers);
         const currentCycleKey = cycleKey(cycle);
 
+        const cardClass = [
+          'pp-card',
+          popular ? 'pp-popular' : '',
+          revealedCards[pkg.id] ? 'in' : '',
+        ]
+          .filter(Boolean)
+          .join(' ');
+
         return (
-          <article key={pkg.id} style={{ zIndex: packages.length - i }} className={popular ? 'pp-card pp-popular' : 'pp-card'} data-testid={`card-plan-${pkg.id}`}>
+          <article
+            key={pkg.id}
+            ref={(el) => { cardRefs.current[pkg.id] = el; }}
+            data-package-id={pkg.id}
+            style={{ zIndex: packages.length - i }}
+            className={cardClass}
+            data-testid={`card-plan-${pkg.id}`}
+          >
             {popular && <span className="pp-badge"><i className="bi bi-stars" /> Most popular</span>}
             <div className="pp-info">
               <span className="pp-num">{String(i + 1).padStart(2, '0')}</span>
