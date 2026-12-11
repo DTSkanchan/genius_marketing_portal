@@ -243,6 +243,8 @@ export function HomeCustomPricingCard() {
   );
 }
 
+const SHOW_TOP_EMPLOYEE_SLABS = false;
+
 /** /pricing `.pp-list` cards (pricing.html markup), bound to the API packages. */
 export function PricingPageCards({ packages }: { packages: Package[] }) {
   const [count, setCount] = useState(10);
@@ -382,7 +384,7 @@ export function PricingPageCards({ packages }: { packages: Package[] }) {
           {message && <p role="status" className="pp-ctrl-status">{message}</p>}
         </div>
 
-        {controlSlabs.length > 0 && (
+        {SHOW_TOP_EMPLOYEE_SLABS && controlSlabs.length > 0 && (
           <div className="pp-slab-bar" data-testid="pricing-slab-bar">
             <div className="pp-slab-bar-head">
               <span className="pp-ctrl-label" id="pricing-slabs-label">Employee slabs</span>
