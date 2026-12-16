@@ -351,3 +351,31 @@ mtime_ms = 1797442583013
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/f567acbe-844c-4f5f-935e-0f116b72e336/9ecddc88-667e-4f24-8533-1b5a46a3cd00"
 storage_version_token = "1797442585979763"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "F-1UGL_V-4jbj7qQeedz1"
+uri = "file://artifacts/selling-website/dist/website-production-build.zip"
+type = "unspecified"
+title = "Website build ZIP"
+description = "Production static files in a public/ folder."
+logical_id = "f06edb2c-aff9-48c0-8dfd-4d305f2a8f02"
+content_hash = "sha256:d0f8ffb153cb8e73acd6b38cbf310d4332878153a7884795994888f8ebfe528f"
+size = 7574596
+mtime_ms = 1797442641242
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/f06edb2c-aff9-48c0-8dfd-4d305f2a8f02/1ba63048-391f-4a88-867d-89dba0e9e67e"
+storage_version_token = "1797442643130253"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "R7Ycl73OZshuO8dYbHCrX"
+uri = "file://artifacts/selling-website/dist/api-server-production-build.zip"
+type = "unspecified"
+title = "API server build ZIP"
+description = "Production API bundle and source maps in a dist/ folder."
+logical_id = "42dd04d9-af00-4cf9-8dcb-d3ecf8ad7a0a"
+content_hash = "sha256:9c99d9148eb8c2c7710a85b3f749fde78e75e68c2737c2764067d0c4f5b79ec3"
+size = 1156529
+mtime_ms = 1797442641471
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1a0ae413-6bfd-437c-8caa-8f0d203762ca/42dd04d9-af00-4cf9-8dcb-d3ecf8ad7a0a/e96017d0-d279-45e0-81b6-2ff1159898ad"
+storage_version_token = "1797442644390387"
+content_type = "application/octet-stream"
