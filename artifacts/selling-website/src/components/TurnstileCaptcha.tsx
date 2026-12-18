@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 type TurnstileOptions = {
   sitekey: string;
   callback: (token: string) => void;
-  'error-callback': () => void;
+  'error-callback': (errorCode?: string) => void;
   'expired-callback': () => void;
   'timeout-callback': () => void;
   theme: 'light';
@@ -63,7 +63,12 @@ export function mountTurnstileWidget(
           sitekey: siteKey,
           theme: 'light',
           callback: (token) => { onError(''); onToken(token); },
-          'error-callback': () => { onToken(''); onError('CAPTCHA could not be verified. Please try again.'); },
+          'error-callback': (errorCode) => {
+            onToken('');
+            onError(errorCode === '110200'
+              ? `This hostname (${window.location.hostname}) is not authorized for Turnstile. Add it in Cloudflare Turnstile → Hostname Management, then reload.`
+              : 'CAPTCHA could not be verified. Please try again.');
+          },
           'expired-callback': () => { onToken(''); onError('CAPTCHA expired. Please verify again.'); },
           'timeout-callback': () => { onToken(''); onError('CAPTCHA timed out. Please verify again.'); },
         });
