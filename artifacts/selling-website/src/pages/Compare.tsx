@@ -123,7 +123,7 @@ export function CompareView({
               <colgroup><col style={{ width: '200px' }} />{publicPackages.map(pkg => <col key={pkg.id} />)}</colgroup>
               <thead>
                 <tr>
-                  <th className="p-4 md:p-5 bg-muted border-b border-border sticky left-0 z-20 shadow-[1px_0_0_0_var(--color-border)] align-bottom">
+                  <th className="p-4 md:p-5 bg-muted border-b border-border sticky left-0 top-0 z-40 shadow-[1px_0_0_0_var(--color-border)] align-bottom">
                     <h2 className="font-display text-3xl font-bold text-foreground mb-2">Modules included</h2>
                     <p className="text-sm text-muted-foreground font-normal">Compare what's included</p>
                   </th>
@@ -147,7 +147,7 @@ export function CompareView({
                         : 'Buy now';
                     return (
                       <th key={pkg.id} className={cn(
-                        "p-4 md:p-5 border-b border-border text-center relative align-top break-words",
+                        "p-4 md:p-5 border-b border-border text-center relative align-top break-words sticky top-0 z-30",
                         isHighlighted ? "bg-[var(--color-attendance)]/10" : "bg-card"
                       )}>
                         {isHighlighted && (

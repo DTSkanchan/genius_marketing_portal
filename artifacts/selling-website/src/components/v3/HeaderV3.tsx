@@ -83,7 +83,7 @@ export default function HeaderV3(_props: {
                   <i className="bi bi-box-arrow-in-right" /> Customer Login
                 </Link>
                 <Link className="btn btn-signup" href="/pricing">
-                  Sign Up
+                  Get Started
                 </Link>
               </div>
             </div>

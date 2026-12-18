@@ -12,7 +12,7 @@ import {
   useLoginPortal, type AdminInvoice, type AdminAccount, type PortalUserRole,
 } from '@workspace/api-client-react';
 import {
-  calendarDate, errMessage, formatDate, loginMessage, retryAfterSeconds, saveSession, statusOf, useClearPortalCache, useLogout, useLogoutOn401,
+  calendarDate, errMessage, formatDate, formatDateTime, loginMessage, retryAfterSeconds, saveSession, statusOf, useClearPortalCache, useLogout, useLogoutOn401,
 } from '@/pages/portal/portalAuth';
 import { usePortalRenewal } from '@/pages/portal/usePortalRenewal';
 import PaymentReceipt from '@/pages/portal/PaymentReceipt';
@@ -124,10 +124,10 @@ export function usePortalV3Bindings(view: PortalView) {
     totalLine: 'Per billing cycle, after discount, before GST',
     renewLine: 'Current subscription amount before GST. Renewal totals are confirmed by the API.',
     totalAmount,
-    startDate: calendarDate(summary?.startDate ?? null),
+    startDate: formatDateTime(summary?.startDate ?? null),
     endDate: calendarDate(summary?.endDate ?? null),
     employees: company ? String(company.employeeCount) : '',
-    paymentDate: company?.paymentDoneDate ? formatDate(company.paymentDoneDate) : 'No payments yet',
+    paymentDate: company?.paymentDoneDate ? formatDateTime(company.paymentDoneDate) : 'No payments yet',
     outstandingCount: unpaid,
     outstandingOther: (inv.isError ? <div className="val">Could not be loaded <RetryBtn onClick={() => inv.refetch()} id="invoices" /></div>
       : unpaid === undefined ? <div className="val portal-loading">…</div>

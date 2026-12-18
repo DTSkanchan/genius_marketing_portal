@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calendarDate, formatDate, loginMessage, retryAfterSeconds } from './portalAuth';
+import { calendarDate, formatDate, formatDateTime, loginMessage, retryAfterSeconds } from './portalAuth';
 
 test('S3 login messages do not enumerate accounts, but explain lockout and permissions', () => {
   for (const message of ['Unknown account', 'Wrong password', 'Invited user cannot sign in', 'Company deleted']) {
@@ -14,6 +14,7 @@ test('S3 Retry-After accepts seconds or HTTP dates; invoice dates use IST and ca
   const seconds = retryAfterSeconds({ headers: new Headers({ 'Retry-After': new Date(Date.now() + 10_000).toUTCString() }) });
   assert.ok(seconds >= 9 && seconds <= 10);
   assert.match(formatDate('2026-12-03T20:00:00Z'), /04.*Dec.*2026/);
+  assert.match(formatDateTime('2026-12-03T20:00:00Z'), /04.*Dec.*2026.*01:30.*am/i);
   assert.match(calendarDate('2026-12-03T05:30:00+05:30'), /03.*Dec.*2026/);
   assert.equal(calendarDate(null), 'Not available');
 });
