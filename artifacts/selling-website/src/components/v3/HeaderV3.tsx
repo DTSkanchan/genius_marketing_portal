@@ -79,11 +79,11 @@ export default function HeaderV3(_props: {
                     <strong>Book Demo</strong>
                   </span>
                 </Link>
-                <Link className="btn btn-signin d-inline-flex align-items-center gap-1" href="/portal/login">
-                  <i className="bi bi-box-arrow-in-right" /> Customer Login
-                </Link>
                 <Link className="btn btn-signup" href="/pricing">
                   Get Started
+                </Link>
+                <Link className="btn btn-signin d-inline-flex align-items-center gap-1" href="/portal/login">
+                  <i className="bi bi-box-arrow-in-right" /> Customer Login
                 </Link>
               </div>
             </div>
