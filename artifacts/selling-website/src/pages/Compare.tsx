@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useGetModules, useGetPackages } from '@workspace/api-client-react';
 import type { AdminCycle, AdminModule, AdminPackage as Package } from '@workspace/api-client-react';
@@ -16,6 +16,131 @@ import {
   packagePriceForCycle,
   UNAVAILABLE_CYCLE_MESSAGE,
 } from '@/lib/checkout/pricing';
+
+type StickyCompareLayout = {
+  visible: boolean;
+  left: number;
+  width: number;
+  scrollLeft: number;
+  columnWidths: number[];
+};
+
+function StickyComparisonHeader({
+  scrollRef,
+  tableRef,
+  packages,
+  rawPackages,
+  cycle,
+  cycleSuffix,
+}: {
+  scrollRef: RefObject<HTMLDivElement | null>;
+  tableRef: RefObject<HTMLTableElement | null>;
+  packages: ReturnType<typeof getWebsitePackages>;
+  rawPackages: Package[];
+  cycle: AdminCycle;
+  cycleSuffix: string;
+}) {
+  const [layout, setLayout] = useState<StickyCompareLayout>({
+    visible: false, left: 0, width: 0, scrollLeft: 0, columnWidths: [],
+  });
+
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    const table = tableRef.current;
+    if (!scroller || !table) return;
+
+    let frame = 0;
+    const update = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const scrollerRect = scroller.getBoundingClientRect();
+        const tableRect = table.getBoundingClientRect();
+        const headerRect = table.tHead?.getBoundingClientRect();
+        const columnWidths = Array.from(table.tHead?.rows[0]?.cells ?? [])
+          .map(cell => cell.getBoundingClientRect().width);
+        const next: StickyCompareLayout = {
+          visible: !!headerRect && headerRect.bottom <= 0 && tableRect.bottom > 88,
+          left: scrollerRect.left,
+          width: scrollerRect.width,
+          scrollLeft: scroller.scrollLeft,
+          columnWidths,
+        };
+        setLayout(previous => {
+          const sameColumns = previous.columnWidths.length === next.columnWidths.length
+            && previous.columnWidths.every((width, index) => Math.abs(width - (next.columnWidths[index] ?? 0)) < 0.5);
+          if (previous.visible === next.visible
+            && Math.abs(previous.left - next.left) < 0.5
+            && Math.abs(previous.width - next.width) < 0.5
+            && Math.abs(previous.scrollLeft - next.scrollLeft) < 0.5
+            && sameColumns) return previous;
+          return next;
+        });
+      });
+    };
+    const resizeObserver = new ResizeObserver(update);
+    resizeObserver.observe(scroller);
+    resizeObserver.observe(table);
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    scroller.addEventListener('scroll', update, { passive: true });
+    update();
+
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+      scroller.removeEventListener('scroll', update);
+    };
+  }, [scrollRef, tableRef, packages.length]);
+
+  if (!layout.visible || layout.width <= 0 || layout.columnWidths.length !== packages.length + 1) return null;
+
+  const innerWidth = layout.columnWidths.reduce((total, width) => total + width, 0);
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed top-0 z-[60] overflow-hidden border-b border-border bg-card shadow-lg"
+      data-testid="sticky-comparison-header"
+      style={{ left: layout.left, width: layout.width, height: 88 }}
+    >
+      <div
+        className="relative h-full"
+        style={{ width: innerWidth }}
+      >
+        <div
+          className="absolute inset-y-0 left-0 z-10 flex items-center border-r border-border bg-muted px-4 text-sm font-bold text-foreground"
+          style={{ width: layout.columnWidths[0] }}
+        >
+          Modules included
+        </div>
+        <div
+          className="absolute inset-y-0 top-0 flex"
+          style={{
+            left: layout.columnWidths[0],
+            transform: `translateX(-${layout.scrollLeft}px)`,
+          }}
+        >
+          {packages.map((pkg, index) => {
+            const rawPkg = rawPackages.find(p => String(p.id) === pkg.id);
+            const custom = pkg.isCustom || pkg.tier === 'custom';
+            const price = rawPkg ? packagePriceForCycle(rawPkg, cycle) : null;
+            return (
+              <div key={pkg.id} className="flex min-w-0 flex-col justify-center border-r border-border px-3 py-2" style={{ width: layout.columnWidths[index + 1] }}>
+                <span className="truncate text-sm font-bold text-foreground">{pkg.name}</span>
+                <span className="truncate text-xs text-muted-foreground">{pkg.employeeLimits}</span>
+                <span className="truncate text-xs font-semibold text-foreground">
+                  {custom ? 'Custom' : price === null ? UNAVAILABLE_CYCLE_MESSAGE : `${inr(price)} ${cycleSuffix}`}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Compare() {
   const { data: packages, isLoading: packagesLoading } = useGetPackages();
@@ -37,6 +162,8 @@ export function CompareView({
   const rawPackages = packages ?? [];
   const availableCycles = offeredCycles(rawPackages);
   const [cycle, setCycle] = useState<AdminCycle>(() => firstOfferedCycle(rawPackages, 3));
+  const comparisonScrollRef = useRef<HTMLDivElement>(null);
+  const comparisonTableRef = useRef<HTMLTableElement>(null);
 
   useEffect(() => {
     if (rawPackages.length > 0 && !availableCycles.some(c => c.id === cycle)) {
@@ -118,12 +245,20 @@ export function CompareView({
               })}
             </div>
           </div>
-          <div role="region" aria-label="Package comparison, scrollable" tabIndex={0} className="bg-card overflow-x-auto relative z-10 rounded-[3rem] border-0 shadow-2xl" data-testid="comparison-scroll">
-            <table className="comparison-table text-left border-collapse" style={{ '--package-count': Math.max(1, publicPackages.length) } as CSSProperties}>
+          <StickyComparisonHeader
+            scrollRef={comparisonScrollRef}
+            tableRef={comparisonTableRef}
+            packages={publicPackages}
+            rawPackages={rawPackages}
+            cycle={cycle}
+            cycleSuffix={activeMeta.suffix}
+          />
+          <div ref={comparisonScrollRef} role="region" aria-label="Package comparison, scrollable" tabIndex={0} className="bg-card overflow-x-auto relative z-10 rounded-[3rem] border-0 shadow-2xl" data-testid="comparison-scroll">
+            <table ref={comparisonTableRef} className="comparison-table text-left border-collapse" style={{ '--package-count': Math.max(1, publicPackages.length) } as CSSProperties}>
               <colgroup><col style={{ width: '200px' }} />{publicPackages.map(pkg => <col key={pkg.id} />)}</colgroup>
               <thead>
                 <tr>
-                  <th className="p-4 md:p-5 bg-muted border-b border-border sticky left-0 top-0 z-40 shadow-[1px_0_0_0_var(--color-border)] align-bottom">
+                  <th className="p-4 md:p-5 bg-muted border-b border-border sticky left-0 z-20 shadow-[1px_0_0_0_var(--color-border)] align-bottom">
                     <h2 className="font-display text-3xl font-bold text-foreground mb-2">Modules included</h2>
                     <p className="text-sm text-muted-foreground font-normal">Compare what's included</p>
                   </th>
@@ -147,7 +282,7 @@ export function CompareView({
                         : 'Buy now';
                     return (
                       <th key={pkg.id} className={cn(
-                        "p-4 md:p-5 border-b border-border text-center relative align-top break-words sticky top-0 z-30",
+                        "p-4 md:p-5 border-b border-border text-center relative align-top break-words",
                         isHighlighted ? "bg-[var(--color-attendance)]/10" : "bg-card"
                       )}>
                         {isHighlighted && (
