@@ -15,6 +15,7 @@ import {
 import { AdminFault, invalid, type AdminAdapter, type AdminReply } from "../admin/protocol";
 import { PortalSessions } from "../admin/session";
 import { MockAdminAdapter } from "../admin/mock";
+import { verifyTurnstileToken } from "../lib/turnstile";
 
 const segment = (value: string | string[]) => encodeURIComponent(Array.isArray(value) ? value[0] : value);
 const emptyBody = (b: unknown) => b && typeof b === "object" ? b as Record<string, unknown> : {};
@@ -157,6 +158,15 @@ export function createGateway(adapter: AdminAdapter): IRouter {
         Object.fromEntries(parsed.error.issues.map(i => [String(i.path[0] ?? "body"), i.path[0] === "phoneCountryId" ? "Select a country code for the phone number." : i.message])));
     }
     const b = parsed.data;
+    if (b.entryPoint === "contact-us") {
+      const captcha = await verifyTurnstileToken(req.get("X-Turnstile-Token"), req.ip);
+      if (captcha === "unavailable") {
+        throw new AdminFault(503, "SERVER_ERROR", "Security verification is temporarily unavailable. Please try again later.");
+      }
+      if (captcha !== "valid") {
+        throw new AdminFault(400, "VALIDATION", "Please complete the security verification.");
+      }
+    }
     for (const field of ["company", "contactName", "email", "phone"] as const) {
       if (!b[field].trim()) invalid(field, "This field is required.");
     }

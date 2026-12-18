@@ -231,11 +231,54 @@ test("Newsletter Unsubscribe (A25): valid token succeeds, invalid/missing token 
 });
 
 test("Contact Us (A5): forwards notes and entryPoint 'contact-us' and appends notes on repeat email", async () => {
+  const priorSecret = process.env.TURNSTILE_SECRET_KEY;
+  const priorFetch = globalThis.fetch;
+  process.env.TURNSTILE_SECRET_KEY = "test-turnstile-secret";
+  globalThis.fetch = async (input, init) => {
+    if (String(input) !== "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
+      return priorFetch(input, init);
+    }
+    const params = new URLSearchParams(String(init?.body ?? ""));
+    assert.equal(params.get("secret"), "test-turnstile-secret");
+    assert.ok(params.get("response"));
+    return new Response(JSON.stringify({ success: params.get("response") !== "invalid-token" }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  };
   const { baseUrl, adapter, close } = await startGateway();
   try {
-    const first = await fetch(`${baseUrl}/api/leads`, {
+    const missingCaptcha = await fetch(`${baseUrl}/api/leads`, {
       method: "POST",
       headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        contactName: "Rohan Mehta",
+        email: "rohan@acme.in",
+        phone: "9876543210",
+        phoneCountryId: 1,
+        company: "Acme India",
+        notes: "First enquiry about payroll",
+        entryPoint: "contact-us",
+      }),
+    });
+    assert.equal(missingCaptcha.status, 400);
+    const rejectedCaptcha = await fetch(`${baseUrl}/api/leads`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "X-Turnstile-Token": "invalid-token" },
+      body: JSON.stringify({
+        contactName: "Rohan Mehta",
+        email: "rohan@acme.in",
+        phone: "9876543210",
+        phoneCountryId: 1,
+        company: "Acme India",
+        notes: "First enquiry about payroll",
+        entryPoint: "contact-us",
+      }),
+    });
+    assert.equal(rejectedCaptcha.status, 400);
+    const first = await fetch(`${baseUrl}/api/leads`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "X-Turnstile-Token": "first-valid-token" },
       body: JSON.stringify({
         contactName: "Rohan Mehta",
         email: "rohan@acme.in",
@@ -252,7 +295,7 @@ test("Contact Us (A5): forwards notes and entryPoint 'contact-us' and appends no
 
     const second = await fetch(`${baseUrl}/api/leads`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", "X-Turnstile-Token": "second-valid-token" },
       body: JSON.stringify({
         contactName: "Rohan Mehta",
         email: "rohan@acme.in",
@@ -274,6 +317,35 @@ test("Contact Us (A5): forwards notes and entryPoint 'contact-us' and appends no
     assert.match(stored?.input.notes ?? "", /Second follow-up about half-yearly billing/);
   } finally {
     await close();
+    globalThis.fetch = priorFetch;
+    if (priorSecret === undefined) delete process.env.TURNSTILE_SECRET_KEY;
+    else process.env.TURNSTILE_SECRET_KEY = priorSecret;
+  }
+});
+
+test("Contact Us (A5): fails closed when Turnstile is not configured", async () => {
+  const priorSecret = process.env.TURNSTILE_SECRET_KEY;
+  delete process.env.TURNSTILE_SECRET_KEY;
+  const { baseUrl, close } = await startGateway();
+  try {
+    const response = await fetch(`${baseUrl}/api/leads`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "X-Turnstile-Token": "valid-looking-token" },
+      body: JSON.stringify({
+        contactName: "Rohan Mehta",
+        email: "rohan@acme.in",
+        phone: "9876543210",
+        phoneCountryId: 1,
+        company: "Acme India",
+        notes: "First enquiry about payroll",
+        entryPoint: "contact-us",
+      }),
+    });
+    assert.equal(response.status, 503);
+  } finally {
+    await close();
+    if (priorSecret === undefined) delete process.env.TURNSTILE_SECRET_KEY;
+    else process.env.TURNSTILE_SECRET_KEY = priorSecret;
   }
 });
 

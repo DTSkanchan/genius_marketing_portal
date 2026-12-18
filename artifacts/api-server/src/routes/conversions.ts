@@ -16,6 +16,7 @@ import {
   type PortalSession,
 } from "@workspace/api-zod";
 import { packages, coupons } from "../lib/mockData";
+import { verifyTurnstileToken } from "../lib/turnstile";
 import {
   companies, portalUsers, invoices, addBillingMonths, BILLING_MONTHS, portalAccount,
   createMockSession, publicUser,
@@ -95,6 +96,18 @@ function renewalAccess(req: Parameters<typeof portalAccount>[0], order: OrderRec
 }
 
 router.post("/leads", async (req, res): Promise<void> => {
+  const body = req.body && typeof req.body === "object" ? req.body as Record<string, unknown> : {};
+  if (body.entryPoint === "contact-us") {
+    const captcha = await verifyTurnstileToken(req.get("X-Turnstile-Token"), req.ip);
+    if (captcha === "unavailable") {
+      res.status(503).json({ error: "Security verification is temporarily unavailable. Please try again later." });
+      return;
+    }
+    if (captcha !== "valid") {
+      res.status(400).json({ error: "Please complete the security verification." });
+      return;
+    }
+  }
   const parsed = CreateLeadBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });

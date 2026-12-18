@@ -14,6 +14,7 @@ import { analyticsTheme, trackAnalyticsEvent } from '@/lib/tracking';
 import { leadAttribution, publicFormError } from '@/lib/public-forms';
 import { PhoneField, usePhoneCountries } from '@/components/PhoneField';
 import { extractPhoneServerError, validateNationalPhone } from '@/lib/phone';
+import TurnstileCaptcha from '@/components/TurnstileCaptcha';
 
 const contactSchema = z.object({
   contactName: z.string().min(2, "Name is required"),
@@ -24,7 +25,9 @@ const contactSchema = z.object({
 });
 
 export default function Contact() {
-  const createLead = useCreateLead();
+  const [captchaToken, setCaptchaToken] = useState('');
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const createLead = useCreateLead({ request: { headers: { 'X-Turnstile-Token': captchaToken } } });
   const { toast } = useToast();
   const { countries, defaultIndiaId } = usePhoneCountries();
   const [phoneCountryId, setPhoneCountryId] = useState<number | null>(null);
@@ -64,8 +67,12 @@ export default function Contact() {
         });
         toast({ title: "Message Sent", description: "Our team will reach out to you shortly." });
         form.reset();
+        setCaptchaToken('');
+        setCaptchaResetKey(key => key + 1);
       },
       onError: (error) => {
+        setCaptchaToken('');
+        setCaptchaResetKey(key => key + 1);
         const serverPhoneErr = extractPhoneServerError(error);
         if (serverPhoneErr) {
           form.setError('phone', { message: serverPhoneErr });
@@ -176,7 +183,8 @@ export default function Contact() {
                       <FormMessage />
                     </FormItem>
                   )} />
-                  <Button type="submit" className="w-full h-16 rounded-2xl text-lg font-bold bg-[var(--color-core-hr)] hover:bg-[var(--color-core-hr)]/90 text-white border-0 shadow-xl shadow-[var(--color-core-hr)]/25 hover:-translate-y-0.5 transition-transform mt-8" disabled={createLead.isPending}>
+                  <TurnstileCaptcha onTokenChange={setCaptchaToken} resetKey={captchaResetKey} />
+                  <Button type="submit" className="w-full h-16 rounded-2xl text-lg font-bold bg-[var(--color-core-hr)] hover:bg-[var(--color-core-hr)]/90 text-white border-0 shadow-xl shadow-[var(--color-core-hr)]/25 hover:-translate-y-0.5 transition-transform mt-8" disabled={createLead.isPending || !captchaToken}>
                     {createLead.isPending ? "Sending..." : <span className="flex items-center gap-2">Send Message <Send className="w-5 h-5"/></span>}
                   </Button>
                 </form>
